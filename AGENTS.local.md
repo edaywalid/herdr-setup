@@ -137,3 +137,6 @@
 - GitHub panel "Check out" = tools/pr-worktree.sh: PR in <worktrees>/<repo>/pr-<n> on local branch pr-<n>,
   opened as a space; the repo's own checkout is never switched.
 - Ports quick commands also read package.json of the template's folders (microclub -> HR-Events).
+- Today/prayers: "now" state for now_minutes (30) after each adhan, Fajr until sunrise ("ends at sunrise");
+  Friday Dhuhr = Jumuʿa; reminder remind_minutes_before (10, 0 = off); after Isha's window the row shows
+  tomorrow. Times are computed locally (no network).
