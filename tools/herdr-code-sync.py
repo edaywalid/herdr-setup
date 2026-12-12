@@ -156,6 +156,16 @@ def build_layout(src_path):
     return d
 
 
+def snapshot(message):
+    """Commits everything in APP when it's a git repo (no-op otherwise, or when nothing changed)."""
+    if not os.path.isdir(os.path.join(APP, ".git")):
+        return
+    subprocess.run(["git", "-C", APP, "add", "-A"], check=False)
+    r = subprocess.run(["git", "-C", APP, "commit", "-q", "-m", message], capture_output=True, text=True)
+    if r.returncode == 0:
+        say(f"git: {message}")
+
+
 def main():
     # 1. Fetch.
     if os.path.isdir(os.path.join(CACHE, ".git")):
@@ -206,7 +216,8 @@ def main():
         shutil.rmtree(stage)
         return
 
-    # 3. Back up.
+    # 3. Back up (and commit what's there, when ~/.config/herdr-app is a git repo).
+    snapshot(f"Before upstream sync {rev.split()[0]}")
     stamp = datetime.datetime.now().strftime("%Y-%m-%d-%H%M")
     backup = os.path.join(HOME, f".config/herdr-app.bak-{stamp}.tgz")
     with tarfile.open(backup, "w:gz") as tar:
@@ -273,6 +284,7 @@ def main():
             if subprocess.run(["herdr-app", "check", d], capture_output=True).returncode != 0:
                 failed.append(m)
     say("all mods pass herdr-app check" if not failed else f"CHECK FAILED: {', '.join(failed)} (backup: {backup})")
+    snapshot(f"Upstream sync {rev.split()[0]}" + ("" if not failed else f" (check failed: {', '.join(failed)})"))
 
 
 if __name__ == "__main__":

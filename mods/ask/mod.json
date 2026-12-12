@@ -1,6 +1,6 @@
 {
   "place": "none",
   "title": "New agent",
-  "overlay": { "width": 560, "height": 300 },
+  "overlay": { "width": 560, "height": 420 },
   "palette": [{ "title": "New agent with a task", "command": "mod.open", "args": { "name": "ask" }, "words": "ask agent task claude codex antigravity new" }]
 }
