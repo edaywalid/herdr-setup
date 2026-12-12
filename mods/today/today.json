@@ -1,0 +1,26 @@
+{
+  "prayer": {
+    "city": "Algiers",
+    "latitude": 36.7538,
+    "longitude": 3.0588,
+    "fajr_angle": 18,
+    "isha_angle": 17,
+    "asr": "standard",
+    "offsets_minutes": {
+      "fajr": 0,
+      "sunrise": 0,
+      "dhuhr": 1,
+      "asr": 0,
+      "maghrib": 3,
+      "isha": 0
+    },
+    "alert": true,
+    "pause_music": true
+  },
+  "calendar": {
+    "heads_up_minutes": 5
+  },
+  "study": {
+    "folder": "~/study/s9"
+  }
+}

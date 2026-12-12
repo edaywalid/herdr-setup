@@ -1,0 +1,205 @@
+#!/usr/bin/python3
+"""Herdr remote: a small page for your phone that lists your agents, shows the end of each one's
+screen, and lets you approve, deny, stop or reply. Also takes the Approve/Deny buttons of the
+phone notifications (ccswap-watch/phone-alerts.js).
+
+Safety: answers only Tailscale addresses (100.64.0.0/10) and this Mac, and only with the token
+in tools/remote-token.txt (a cookie after the first visit). Run by launchd: com.herdr.remote.
+"""
+import http.server, ipaddress, json, os, secrets, socketserver, subprocess, urllib.parse, html, time
+
+HOME = os.path.expanduser("~")
+TOOLS = os.path.join(HOME, ".config/herdr-app/tools")
+HC = os.path.join(HOME, ".local/bin/hc")
+PORT = 7429
+TAILNET = ipaddress.ip_network("100.64.0.0/10")
+TOKEN_FILE = os.path.join(TOOLS, "remote-token.txt")
+
+if not os.path.exists(TOKEN_FILE):
+    with open(os.open(TOKEN_FILE, os.O_WRONLY | os.O_CREAT, 0o600), "w") as f:
+        f.write(secrets.token_urlsafe(24))
+TOKEN = open(TOKEN_FILE).read().strip()
+
+
+def hc(*args, timeout=6):
+    try:
+        r = subprocess.run([HC, *args], capture_output=True, text=True, timeout=timeout)
+        return r.returncode, r.stdout
+    except Exception as e:
+        return 1, str(e)
+
+
+def tail(screen, n=8):
+    lines = screen.replace("\r", "").split("\n")
+    end = len(lines)
+    for i in range(len(lines) - 1, max(-1, len(lines) - 15), -1):
+        s = lines[i].strip()
+        if len(s) >= 12 and all(c in "─━╭╰-" for c in s[:12]):
+            end = i
+    out = [l.rstrip() for l in lines[:end] if l.strip() and not set(l.strip()) <= set("─━│╭╮╰╯ ")]
+    out = [l for l in out if "uncached ·" not in l and "/restart to apply" not in l]
+    return out[-n:]
+
+
+def agents():
+    code, out = hc("ls", "--json")
+    try:
+        terms = json.loads(out)["terminals"] if code == 0 else []
+    except Exception:
+        terms = []
+    rank = {"blocked": 0, "done": 1, "working": 2, "idle": 3}
+    items = []
+    for t in terms:
+        if t.get("state") != "live" or "status" not in t:
+            continue
+        _, screen = hc("read", t["address"], timeout=4)
+        items.append({
+            "address": t["address"], "agent": t.get("agent", ""), "status": t["status"],
+            "where": t.get("where", ""), "lines": tail(screen),
+        })
+    items.sort(key=lambda a: rank.get(a["status"], 9))
+    awake = None
+    try:
+        awake = json.load(open(os.path.join(TOOLS, "keep-awake.state")))
+    except Exception:
+        pass
+    return {"agents": items, "awake": awake, "at": int(time.time())}
+
+
+def act(address, what, text=""):
+    if not address or not address.replace("/", "").isalnum():
+        return False, "bad agent"
+    if what == "approve":
+        code, _ = hc("keys", address, "enter")
+    elif what == "deny":
+        code, _ = hc("keys", address, "esc")
+    elif what == "stop":
+        code, _ = hc("interrupt", address, timeout=10)
+    elif what == "send" and text.strip():
+        code, _ = hc("send", address, text.strip()[:4000])
+    else:
+        return False, "bad action"
+    return code == 0, "ok" if code == 0 else "failed"
+
+
+PAGE = """<!doctype html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#15141b"><title>Herdr agents</title>
+<style>
+:root{--bg:#15141b;--card:#1f1d28;--line:#2d2b38;--fg:#edecee;--muted:#a4a1b4;--dim:#6d6a7c;
+--accent:#a277ff;--working:#a277ff;--blocked:#ff6767;--done:#61ffca;--idle:#6d6a7c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px -apple-system,system-ui,sans-serif;
+padding:14px 12px 40px}h1{font-size:20px;margin:6px 4px 4px}.sub{color:var(--dim);font-size:13px;margin:0 4px 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.top{display:flex;align-items:center;gap:8px}.dot{width:9px;height:9px;border-radius:5px;flex:none}
+.name{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st{font-size:12px}.screen{margin:10px 0;padding:9px;border-radius:9px;background:#0f0e14;color:var(--muted);
+font:11.5px ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-word;max-height:190px;overflow:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap}button{border:0;border-radius:10px;padding:9px 14px;font:600 14px -apple-system,system-ui;
+background:#2a2836;color:var(--fg)}button.yes{background:var(--fg);color:#15141b}button.stop{color:var(--blocked)}
+.reply{display:flex;gap:8px;margin-top:8px}.reply input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;
+background:#0f0e14;color:var(--fg);padding:9px 11px;font:14px -apple-system,system-ui}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--accent);color:#15141b;
+padding:9px 16px;border-radius:20px;font-weight:600;opacity:0;transition:opacity .25s}
+</style></head><body>
+<h1>Agents</h1><div class="sub" id="sub">Loading…</div><div id="list"></div><div id="toast"></div>
+<script>
+const C={working:"var(--working)",blocked:"var(--blocked)",done:"var(--done)",idle:"var(--idle)"};
+const L={working:"Working",blocked:"Needs you",done:"Done",idle:"Idle"};
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let typing=false;
+function toast(t){const e=document.getElementById("toast");e.textContent=t;e.style.opacity=1;setTimeout(()=>e.style.opacity=0,1600)}
+async function act(a,what,text){const r=await fetch("/api/act",{method:"POST",headers:{"content-type":"application/json"},
+body:JSON.stringify({agent:a,do:what,text})});toast(r.ok?"Sent":"Failed");setTimeout(load,800)}
+async function load(){if(typing)return;const r=await fetch("/api/agents");if(!r.ok){document.getElementById("sub").textContent="Not allowed";return}
+const d=await r.json();const aw=d.awake;
+document.getElementById("sub").textContent=`${d.agents.length} agents · `+(aw?(aw.awake?"Mac kept awake":"Mac may sleep"):"")+` · ${new Date().toLocaleTimeString().slice(0,5)}`;
+document.getElementById("list").innerHTML=d.agents.map(a=>`<div class="card"><div class="top"><span class="dot" style="background:${C[a.status]}"></span>
+<span class="name">${esc(a.where)}</span><span class="st" style="color:${C[a.status]}">${L[a.status]||a.status}</span></div>
+<div class="screen">${esc(a.lines.join("\\n"))}</div><div class="row">
+<button class="yes" onclick="act('${a.address}','approve')">Approve</button><button onclick="act('${a.address}','deny')">Deny</button>
+<button class="stop" onclick="act('${a.address}','stop')">Stop</button></div>
+<form class="reply" onsubmit="event.preventDefault();const i=this.querySelector('input');act('${a.address}','send',i.value);i.value='';typing=false">
+<input placeholder="Reply…" onfocus="typing=true" onblur="setTimeout(()=>typing=false,300)"><button>Send</button></form></div>`).join("")
+||'<div class="sub">No agents running.</div>'}
+load();setInterval(load,5000);
+</script></body></html>"""
+
+
+class Handler(http.server.BaseHTTPRequestHandler):
+    server_version = "herdr-remote"
+
+    def log_message(self, *a):
+        pass
+
+    def allowed_peer(self):
+        ip = ipaddress.ip_address(self.client_address[0].replace("::ffff:", ""))
+        return ip.is_loopback or ip in TAILNET
+
+    def token_ok(self, query):
+        cookie = self.headers.get("Cookie", "")
+        given = query.get("t", [""])[0] or dict(
+            p.strip().split("=", 1) for p in cookie.split(";") if "=" in p).get("herdr", "")
+        return secrets.compare_digest(given, TOKEN)
+
+    def send(self, code, body, ctype="application/json", extra=None):
+        data = body.encode() if isinstance(body, str) else body
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        for k, v in (extra or {}).items():
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(data)
+
+    def gate(self):
+        url = urllib.parse.urlparse(self.path)
+        query = urllib.parse.parse_qs(url.query)
+        if not self.allowed_peer() or not self.token_ok(query):
+            self.send(403, "not allowed", "text/plain")
+            return None, None
+        return url, query
+
+    def do_GET(self):
+        url, query = self.gate()
+        if not url:
+            return
+        if url.path == "/":
+            cookie = {"Set-Cookie": f"herdr={TOKEN}; Max-Age=31536000; HttpOnly; SameSite=Strict; Path=/"}
+            if "t" in query:  # drop the token from the address bar
+                self.send(302, "", "text/plain", {**cookie, "Location": "/"})
+            else:
+                self.send(200, PAGE, "text/html; charset=utf-8", cookie)
+        elif url.path == "/api/agents":
+            self.send(200, json.dumps(agents()))
+        elif url.path == "/act":  # notification buttons: /act?t=..&agent=t3&do=approve
+            ok, msg = act(query.get("agent", [""])[0], query.get("do", [""])[0])
+            self.send(200 if ok else 400, msg, "text/plain")
+        else:
+            self.send(404, "not found", "text/plain")
+
+    def do_POST(self):
+        url, query = self.gate()
+        if not url:
+            return
+        length = min(int(self.headers.get("Content-Length") or 0), 16384)
+        body = self.rfile.read(length).decode(errors="replace")
+        if url.path in ("/api/act", "/act"):
+            try:
+                d = json.loads(body) if body.strip().startswith("{") else {}
+            except Exception:
+                d = {}
+            ok, msg = act(d.get("agent") or query.get("agent", [""])[0], d.get("do") or query.get("do", [""])[0], d.get("text", ""))
+            self.send(200 if ok else 400, json.dumps({"ok": ok, "msg": msg}))
+        else:
+            self.send(404, "not found", "text/plain")
+
+
+class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
+
+
+if __name__ == "__main__":
+    Server(("0.0.0.0", PORT), Handler).serve_forever()
