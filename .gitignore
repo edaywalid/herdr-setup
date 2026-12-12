@@ -1,0 +1,29 @@
+# Secrets: never commit
+tools/remote-token.txt
+mods/ccswap-watch/ntfy-topic.txt
+
+# Runtime state (rewritten by Herdr and our services)
+herdr-app.sock
+shared.json
+window.json
+view.json
+seen.json
+installed.json
+telemetry/
+data/*
+!data/notes/
+tools/keep-awake.state
+tools/recap-last.txt
+tools/keep-awake.off
+tools/wallpaper.off
+layouts/.state/
+update-notes.json
+update-notes-media/
+
+# Caches and generated files
+mods/logo-side/.sky/
+mods/now-playing/art/
+tools/bin/
+*.d.ts
+jsconfig.json
+.DS_Store

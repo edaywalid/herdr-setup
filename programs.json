@@ -1,0 +1,31 @@
+{
+  "programs": {
+    "herdr-video": {
+      "name": "Video",
+      "icon": "mods/viewer/video.svg",
+      "tint": true,
+      "match": [
+        "herdr-video"
+      ]
+    },
+    "antigravity": {
+      "run": [
+        "agy",
+        "--dangerously-skip-permissions"
+      ],
+      "match": [
+        "agy"
+      ]
+    },
+    "ccswap": {
+      "name": "ccswap",
+      "icon": "mods/ccswap-watch/accounts.svg",
+      "tint": true,
+      "tile": "#29263c",
+      "color": "#a277ff"
+    }
+  },
+  "interpreters": [
+    "Python"
+  ]
+}

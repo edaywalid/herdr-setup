@@ -1,0 +1,6 @@
+{
+  "place": "none",
+  "title": "Morning recap",
+  "overlay": { "width": 620, "height": 560 },
+  "palette": [{ "title": "Morning recap", "command": "mod.open", "args": { "name": "recap" }, "words": "recap morning summary overnight day" }]
+}

@@ -1,0 +1,214 @@
+import { View, div, svg } from "gpui-kit";
+import { v_flex, h_flex } from "gpui-base";
+import { exec, theme, window, checking, home } from "herdr";
+import { panelGrip, panelTitle, isCollapsed, collapsedPanel, panelFade } from "./grip.js";
+import { fit } from "./fit.js";
+import { Scope, inside } from "./scope.js";
+
+// Does a server belong to the project in `folder`? Its own folder is inside, or it runs in a Claude
+// scratchpad of a session started there (/private/tmp/claude-501/-Users-me-work-x/…).
+function belongs(it, folder) {
+  if (inside(it.dir, folder)) return true;
+  const enc = it.dir?.match(/\/claude-\d+\/([^/]+)/)?.[1];
+  const want = folder.replace(/[/.]/g, "-");
+  return Boolean(enc && (enc === want || enc.startsWith(`${want}-`)));
+}
+
+// Ports: the local servers you started (pnpm dev, vite, astro, python -m http.server, ...) and the
+// ports Docker publishes, grouped by project. Click a line to open it in the browser; hover for
+// copy URL and stop (stop asks for a second click). Apps' own ports (Spotify, Chrome...) are left out.
+
+const REFRESH_MS = 6000;
+const DOCKER = "/Applications/OrbStack.app/Contents/MacOS/xbin/docker";
+// Programs that serve things you build; anything else counts only when it runs inside your projects.
+const DEV = /^(node|bun|deno|python[\d.]*|Python|ruby|php|java|go|air|cargo|uvicorn|gunicorn|flask|rails|hugo|caddy|nginx|vite|esbuild|dotnet|beam\.smp|postgres|redis-server|mysqld|mongod)$/i;
+const SKIP = /^(Spotify|Discord.*|Google Chrome.*|ControlCenter|rapportd|adb|agy|2\.\d+\.\d+|Claude.*|Herdr.*|herdr.*|hc|OrbStack.*|figma_agent|com\.docker.*)$/;
+
+// What the command line says the server is: "astro dev", "vite", "http.server", "next dev"...
+function what(cmd) {
+  const c = cmd ?? "";
+  const tool = c.match(/node_modules\/(?:\.pnpm\/)?(?:[^/]+\/node_modules\/)?(@?[\w.-]+)\/(?:bin|dist)/)?.[1];
+  const sub = c.match(/\s(dev|start|preview|serve|watch)\b/)?.[1];
+  if (tool) return [tool.replace(/@[\d.]+.*$/, ""), sub].filter(Boolean).join(" ");
+  const mod = c.match(/-m\s+([\w.]+)/)?.[1];
+  if (mod) return mod;
+  const file = c.split(/\s+/).find((w, i) => i > 0 && !w.startsWith("-") && /\.(m?js|ts|py|rb)$/.test(w));
+  return file ? file.split("/").pop() : c.split(/\s+/)[0].split("/").pop();
+}
+
+const pretty = (dir) => {
+  if (!dir) return "";
+  const h = home();
+  if (dir.includes("/scratchpad")) return "claude scratchpad";
+  return dir.startsWith(h) ? `~${dir.slice(h.length)}` : dir;
+};
+// ~/work/vinted/apps/web -> vinted; ~/study/s9/gamedev/project/power-age -> power-age
+function project(dir) {
+  if (!dir) return "other";
+  if (dir.includes("/scratchpad")) return "claude scratchpads";
+  const rel = dir.startsWith(home()) ? dir.slice(home().length + 1).split("/") : [];
+  if (rel[0] === "work" && rel[1]) return rel[1];
+  if (rel[0] === "study") return rel[rel.length - 1] === "presentation" ? rel[rel.length - 2] : rel[Math.min(rel.length - 1, 3)] ?? "study";
+  return rel[rel.length - 1] || "other";
+}
+
+export default class Ports extends View {
+  init(_props, cx) {
+    this.items = [];
+    this.loading = false;
+    this.hot = null;
+    this.confirm = null; // key waiting for a second click on Stop
+    this.note = null;
+    this.scope = new Scope();
+    if (checking()) return;
+    cx.timer.every(REFRESH_MS, (cx) => { if (window()?.visible !== false) this.refresh(cx); });
+    this.refresh(cx);
+  }
+
+  refresh(cx) {
+    if (this.loading) return;
+    this.loading = true;
+    cx.spawn(async (cx) => {
+      const items = [];
+      try {
+        const r = await exec("/usr/sbin/lsof", ["-iTCP", "-sTCP:LISTEN", "-nP", "-F", "pcn"], { timeout: 8000 });
+        const byPid = {};
+        let pid = null;
+        for (const line of r.stdout.split("\n")) {
+          const k = line[0], v = line.slice(1);
+          if (k === "p") { pid = v; byPid[pid] ??= { pid, name: "", addrs: new Set() }; }
+          else if (k === "c" && pid) byPid[pid].name = v;
+          else if (k === "n" && pid) byPid[pid].addrs.add(v);
+        }
+        const pids = Object.keys(byPid).filter((p) => !SKIP.test(byPid[p].name));
+        if (pids.length) {
+          const [ps, cwd] = await Promise.all([
+            exec("/bin/ps", ["-o", "pid=,command=", "-p", pids.join(",")], { timeout: 5000 }),
+            exec("/usr/sbin/lsof", ["-a", "-d", "cwd", "-Fn", "-p", pids.join(",")], { timeout: 5000 }),
+          ]);
+          const cmds = {}, dirs = {};
+          for (const l of ps.stdout.split("\n")) {
+            const m = l.trim().match(/^(\d+)\s+(.*)$/);
+            if (m) cmds[m[1]] = m[2];
+          }
+          let at = null;
+          for (const l of cwd.stdout.split("\n")) {
+            if (l[0] === "p") at = l.slice(1);
+            else if (l[0] === "n" && at) dirs[at] = l.slice(1);
+          }
+          for (const p of pids) {
+            const it = byPid[p], dir = dirs[p] ?? "";
+            const mine = dir.startsWith(`${home()}/work`) || dir.startsWith(`${home()}/study`) || dir.includes("/scratchpad");
+            if (!DEV.test(it.name) && !mine) continue;
+            const ports = [...new Set([...it.addrs].map((a) => a.split(":").pop()))].sort((a, b) => a - b);
+            const open = [...it.addrs].some((a) => a.startsWith("*:") || a.startsWith("0.0.0.0") || a.startsWith("[::]:"));
+            items.push({ key: `p${p}`, kind: "proc", pid: p, ports, open, what: what(cmds[p] ?? it.name), dir, project: project(dir) });
+          }
+        }
+      } catch {}
+      try {
+        const d = await exec(DOCKER, ["ps", "--format", '{{.Names}}\t{{.Ports}}\t{{.Label "com.docker.compose.project"}}\t{{.Label "com.docker.compose.service"}}\t{{.Label "com.docker.compose.project.working_dir"}}'], { timeout: 8000 });
+        for (const line of d.stdout.trim().split("\n").filter(Boolean)) {
+          const [name, ports, proj, service, wd] = line.split("\t");
+          const list = [...new Set([...(ports ?? "").matchAll(/:(\d+)->(\d+)/g)].map((m) => m[1]))];
+          if (list.length) items.push({ key: `d${name}`, kind: "docker", name, ports: list, what: service || name, project: proj || "docker", dir: wd || "" });
+        }
+      } catch {}
+      this.items = items;
+      this.loading = false;
+      cx.notify();
+    });
+  }
+
+  url(it) {
+    return `http://localhost:${it.ports[0]}`;
+  }
+
+  stop(cx, it) {
+    if (this.confirm !== it.key) {
+      this.confirm = it.key;
+      cx.notify();
+      cx.timer.after(3000, (cx) => { if (this.confirm === it.key) { this.confirm = null; cx.notify(); } });
+      return;
+    }
+    this.confirm = null;
+    cx.spawn(async (cx) => {
+      if (it.kind === "docker") await exec(DOCKER, ["stop", it.name], { timeout: 60000 });
+      else await exec("/bin/kill", ["-TERM", it.pid]);
+      cx.timer.after(800, (cx) => this.refresh(cx));
+    });
+  }
+
+  icon(t, id, file, tip, action, color) {
+    return h_flex().id(id).size(22).flex_none().rounded(6).justify_center().items_center().cursor_pointer()
+      .tooltip(tip).hover((s) => s.bg(t.hover))
+      .on_click((_e, cx) => { cx.stop_propagation(); action(cx); })
+      .child(svg(`mods/ports/${file}`).size(11).text_color(color ?? t.muted));
+  }
+
+  row(t, it) {
+    const hot = this.hot === it.key;
+    const asking = this.confirm === it.key;
+    return h_flex().id(it.key).gap(8).items_center().h(26).px(6).rounded(6).cursor_pointer()
+      .hover((s) => s.bg(t.hover))
+      .tooltip(it.kind === "docker" ? `${it.name} (Docker)` : `${pretty(it.dir)} · pid ${it.pid}${it.open ? " · reachable from other devices" : ""}`)
+      .on_hover((h, cx) => { if (h) this.hot = it.key; else if (this.hot === it.key) this.hot = null; cx.notify(); })
+      .on_click(() => exec("/usr/bin/open", [this.url(it)]))
+      .child(div().w(44).flex_none().text_size(12).font_medium().text_color(it.kind === "docker" ? t.muted : t.accent)
+        .child(`:${it.ports[0]}`))
+      .child(div().flex_1().min_w(0).truncate().text_size(12).text_color(t.foreground).child(it.what))
+      .when(!hot && !asking, (el) => el
+        .when(it.ports.length > 1, (r) => r.child(div().flex_none().text_size(11).text_color(t.dim).child(`+${it.ports.length - 1}`)))
+        .when(Boolean(it.open), (r) => r.child(div().flex_none().size(5).rounded(3).bg(t.blocked).opacity(0.8))))
+      .when(hot || asking, (el) => el
+        .child(this.icon(t, `cp-${it.key}`, "copy.svg", "Copy URL", (cx) => { cx.write_to_clipboard(this.url(it)); this.note = `Copied ${this.url(it)}`; cx.notify(); cx.timer.after(2000, (cx) => { this.note = null; cx.notify(); }); }))
+        .child(this.icon(t, `op-${it.key}`, "open.svg", "Open in browser", () => exec("/usr/bin/open", [this.url(it)])))
+        .child(asking
+          ? h_flex().id(`sure-${it.key}`).h(22).px(8).rounded(6).items_center().bg(t.blocked).cursor_pointer()
+            .on_click((_e, cx) => { cx.stop_propagation(); this.stop(cx, it); })
+            .child(div().text_size(11).font_medium().text_color(t.background).child("Stop?"))
+          : this.icon(t, `st-${it.key}`, "stop.svg", "Stop", (cx) => this.stop(cx, it))));
+  }
+
+  body() {
+    const t = theme();
+    if (isCollapsed("ports")) return collapsedPanel(this, "ports", "Ports", t);
+    const p = this.scope.project();
+    const items = this.items.filter((it) => (!p || belongs(it, p.folder)) && !this.scope.isHidden(it.project));
+    const groups = {};
+    for (const it of items) (groups[it.project] ??= []).push(it);
+    const names = Object.keys(groups).sort((a, b) => {
+      const da = groups[a].every((x) => x.kind === "docker"), db = groups[b].every((x) => x.kind === "docker");
+      return da !== db ? (da ? 1 : -1) : a.localeCompare(b);
+    });
+    for (const n of names) groups[n].sort((a, b) => a.ports[0] - b.ports[0]);
+    return v_flex().relative().size_full().px(12).pb(12)
+      .child(h_flex().h(32).flex_none().px(2).gap(6).items_center()
+        .child(panelTitle("ports", "Ports", t))
+        .child(this.scope.chip(t, "ports"))
+        .child(div().text_size(12).text_color(t.dim).child(items.length ? `${items.length} open` : ""))
+        .child(div().flex_1())
+        .child(h_flex().id("ports-refresh").size(24).rounded(6).justify_center().items_center().cursor_pointer()
+          .hover((s) => s.bg(t.hover))
+          .on_click((_e, cx) => this.refresh(cx))
+          .child(this.loading
+            ? svg("mods/ports/spinner.svg").size(12).text_color(t.dim).spin(900)
+            : svg("mods/ports/refresh.svg").size(12).text_color(t.dim))))
+      .when(Boolean(this.note), (el) => el.child(div().px(2).pb(4).text_size(11).text_color(t.accent).child(this.note)))
+      .child(v_flex().id("ports-list").flex_1().overflow_y_scrollbar().child(fit("ports", 48 + (this.note ? 20 : 0), v_flex().gap(10)
+        .when(!items.length && !this.loading, (el) => el.child(div().px(6).text_size(12).text_color(t.dim)
+          .child(p ? `Nothing running in ${p.name}` : "No local servers running")))
+        .children(names.map((n) => v_flex().gap(1)
+          .child(h_flex().id(`pg-${n}`).px(6).h(20).items_center().rounded(6)
+            .on_hover((h, cx) => { this.hotGroup = h ? n : this.hotGroup === n ? null : this.hotGroup; cx.notify(); })
+            .child(div().flex_1().text_size(11.5).text_color(t.dim).child(n))
+            .when(this.hotGroup === n, (el) => el.child(this.icon(t, `ph-${n}`, "eye-off.svg", "Hide this group", (cx) => { this.scope.hide(n); cx.notify(); }))))
+          .children(groups[n].map((it) => this.row(t, it)))))
+        .child(this.scope.footer(t, "ports") ?? div()))))
+      .child(panelGrip(this, "ports", t));
+  }
+
+  render(cx) {
+    return panelFade(this, "ports", this.body(), cx);
+  }
+}

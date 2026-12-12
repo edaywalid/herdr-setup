@@ -1,0 +1,30 @@
+{
+  "layouts": {
+    "herdr-logos": {
+      "pane_gaps": "8"
+    },
+    "herdr-glass": {
+      "pane_gaps": "8"
+    }
+  },
+  "zoom": 1.100000023841858,
+  "sounds": {
+    "enabled": true,
+    "done": "sounds/done.mp3",
+    "blocked": "sounds/blocked.mp3"
+  },
+  "font": "JetBrainsMono Nerd Font Mono",
+  "font_size": 14.0,
+  "font_weight": 500,
+  "font_weight_bold": 800,
+  "font_ligatures": false,
+  "terminal_rtl": false,
+  "terminal_line_height": 1.0,
+  "terminal_cell_width": 1.0,
+  "terminal_scroll_speed": 1.0,
+  "minimum_contrast": 1.0,
+  "theme": {
+    "light": "paper",
+    "dark": "aura"
+  }
+}
