@@ -370,22 +370,6 @@
                   "type": "column",
                   "children": [
                     {
-                      "id": "p-today",
-                      "type": "block",
-                      "content": {
-                        "mod": "today",
-                        "props": {
-                          "bare": true
-                        }
-                      },
-                      "size": {
-                        "px": 331
-                      },
-                      "min": 120,
-                      "background": "background",
-                      "radius": 11
-                    },
-                    {
                       "id": "p-files",
                       "type": "block",
                       "content": {
@@ -415,7 +399,6 @@
                         "weight": 1
                       },
                       "min": 120,
-                      "hidden": true,
                       "background": "background",
                       "radius": 11
                     },
@@ -471,6 +454,23 @@
                       "radius": 11
                     },
                     {
+                      "id": "p-today",
+                      "type": "block",
+                      "content": {
+                        "mod": "today",
+                        "props": {
+                          "bare": true
+                        }
+                      },
+                      "size": {
+                        "px": 331
+                      },
+                      "min": 120,
+                      "hidden": true,
+                      "background": "background",
+                      "radius": 11
+                    },
+                    {
                       "id": "p-music",
                       "type": "block",
                       "content": {
@@ -506,7 +506,7 @@
                     }
                   ],
                   "size": {
-                    "px": 300
+                    "px": 320
                   },
                   "min": 280,
                   "max": 900,
