@@ -121,3 +121,8 @@
 - Side panels, UI audit 2026-12-12: click = solo (only that panel; again closes), ⇧-click / "panel-add-<id>" adds below.
   Top bar is icons only (30px, highlighted when open, name in tooltip). Column width per top panel
   (PANEL_WIDTHS, a drag of the edge is remembered per panel in logo-tabs localStorage "panels.widths").
+- ~/.config/herdr-app is a local git repo (.gitignore keeps out tools/remote-token.txt, ntfy-topic.txt, runtime
+  state, caches, tools/bin). herdr-code-sync.py commits before and after each sync. Never push without asking.
+- New agent (mods/ask): "Separate worktree" (⌘W) runs tools/new-worktree.sh <repo> agent/<task-slug> <worktrees dir>
+  (fetches origin's default branch, refuses an existing branch/dir), then space.new in that checkout with the task.
+  Multi-repo projects (bortocall) show a repo picker: main clones only (.git is a dir), worktrees excluded.
