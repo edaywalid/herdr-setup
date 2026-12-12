@@ -137,6 +137,8 @@
 - GitHub panel "Check out" = tools/pr-worktree.sh: PR in <worktrees>/<repo>/pr-<n> on local branch pr-<n>,
   opened as a space; the repo's own checkout is never switched.
 - Ports quick commands also read package.json of the template's folders (microclub -> HR-Events).
-- Today/prayers: "now" state for now_minutes (30) after each adhan, Fajr until sunrise ("ends at sunrise");
-  Friday Dhuhr = Jumuʿa; reminder remind_minutes_before (10, 0 = off); after Isha's window the row shows
-  tomorrow. Times are computed locally (no network).
+- Today/prayers: official times from api.aladhan.com calendarByCity (city/country/method 19 = Algeria's
+  Ministry; only city+country sent), cached per month in data/prayer/<city>-<y>-<m>.json; local calc is the
+  fallback (source: "local" forces it). The current prayer stays shown until the next one starts (Fajr until
+  sunrise, Isha until Fajr), badge "now" for now_minutes (30) then "time". Friday Dhuhr = Jumuʿa; reminder
+  remind_minutes_before (10, 0 = off). Header shows the Hijri date from the API.
