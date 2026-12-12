@@ -97,10 +97,28 @@ export default class Today extends View {
     const today = prayerTimes(now, p);
     const tomorrow = prayerTimes(new Date(now.getTime() + 86400000), p);
     const base = dayStart(now);
-    const list = NAMES.map((name, i) => ({ name, at: base + today[i] * 60000, min: today[i] }));
-    const next = list.find((x) => x.name !== "Sunrise" && x.at > now.getTime())
-      ?? { name: "Fajr", at: base + 86400000 + tomorrow[0] * 60000, min: tomorrow[0] };
-    return { list, next };
+    const friday = now.getDay() === 5;
+    const label = (name) => (name === "Dhuhr" && friday ? "Jumuʿa" : name);
+    const list = NAMES.map((name, i) => ({ name, label: label(name), at: base + today[i] * 60000, min: today[i] }));
+    const t = now.getTime();
+    const next = list.find((x) => x.name !== "Sunrise" && x.at > t)
+      ?? { name: "Fajr", label: "Fajr", at: base + 86400000 + tomorrow[0] * 60000, min: tomorrow[0] };
+    // The prayer whose time it is: shown as "now" for a while after its adhan (now_minutes, default 30),
+    // and Fajr until sunrise, when its time ends.
+    const windowMs = (p.now_minutes ?? 30) * 60000;
+    const sunrise = list[1];
+    const started = list.filter((x) => x.name !== "Sunrise" && x.at <= t).pop();
+    let current = null;
+    if (started) {
+      const ends = started.name === "Fajr" ? sunrise.at : null;
+      const live = ends ? t < ends : t - started.at < windowMs;
+      if (live) current = { ...started, ends };
+    }
+    // Once today's last prayer is over, the row shows tomorrow's times.
+    const tomorrowList = NAMES.map((name, i) => ({ name, label: name === "Dhuhr" && new Date(t + 86400000).getDay() === 5 ? "Jumuʿa" : name,
+      at: base + 86400000 + tomorrow[i] * 60000, min: tomorrow[i] }));
+    const row = !current && next.at >= base + 86400000 ? tomorrowList : list;
+    return { list, next, current, row, tomorrow: row === tomorrowList };
   }
 
   alerts(cx) {
@@ -112,9 +130,15 @@ export default class Today extends View {
         if (x.name === "Sunrise") continue;
         const key = `p-${x.at}`;
         const since = now.getTime() - x.at;
+        // A reminder a few minutes before (remind_minutes_before, 0 = off).
+        const before = (p.remind_minutes_before ?? 10) * 60000;
+        if (before > 0 && -since <= before && -since > before - 60000 && !this.told[`r-${key}`]) {
+          this.told[`r-${key}`] = true;
+          notify({ title: `${x.label} in ${Math.round(before / 60000)} min`, body: `${x.label} at ${hhmm(x.min)}`, level: "info", timeout: 20000 });
+        }
         if (since >= 0 && since < 60000 && !this.told[key]) {
           this.told[key] = true;
-          notify({ title: `${x.name} · ${hhmm(x.min)}`, body: `It's time for ${x.name} in ${p.city ?? "your city"}`, level: "info", timeout: 60000 });
+          notify({ title: `${x.label} · ${hhmm(x.min)}`, body: `It's time for ${x.label} in ${p.city ?? "your city"}`, level: "info", timeout: 60000 });
           if (p.pause_music !== false) {
             exec("/bin/sh", ["-c", 'pgrep -x Spotify >/dev/null && osascript -e \'tell application "Spotify" to pause\'']).catch(() => {});
           }
@@ -154,22 +178,44 @@ export default class Today extends View {
     const base = dayStart(now);
     const upcoming = this.events.filter((e) => e.end > now.getTime()).slice(0, 6);
 
-    const prayerBlock = !pr ? div() : v_flex().gap(8).px(4)
-      .child(h_flex().items_end().gap(8)
+    const city = this.cfg?.prayer?.city ?? "";
+    const cur = pr?.current;
+    const ago = (ms) => {
+      const m = Math.floor(ms / 60000);
+      return m < 1 ? "just now" : m === 1 ? "1 min ago" : `${m} min ago`;
+    };
+    // While a prayer's time is on: its name with "now", when it began (or, for Fajr, when it ends),
+    // and the next one underneath. Otherwise the next prayer and the time left.
+    const hero = !pr ? div() : cur
+      ? v_flex().gap(2)
+        .child(div().text_size(11.5).text_color(t.dim).child(`Now · ${city}`))
+        .child(h_flex().gap(8).items_center()
+          .child(div().text_size(20).font_semibold().text_color(t.foreground).child(cur.label))
+          .child(div().px(7).py(1).rounded(8).bg(t.accent).text_size(10.5).font_medium().text_color(t.accent_foreground).child("now"))
+          .child(div().flex_1())
+          .child(div().text_size(12.5).text_color(t.muted)
+            .child(cur.ends ? `ends at sunrise in ${left(cur.ends - now.getTime())}` : `began ${ago(now.getTime() - cur.at)}`)))
+        .child(div().text_size(11.5).text_color(t.dim).child(`Next: ${pr.next.label} ${hhmm(pr.next.min)}, in ${left(pr.next.at - now.getTime())}`))
+      : h_flex().items_end().gap(8)
         .child(v_flex()
-          .child(div().text_size(11.5).text_color(t.dim).child(`Next · ${this.cfg.prayer.city ?? ""}`))
+          .child(div().text_size(11.5).text_color(t.dim).child(`Next · ${city}`))
           .child(h_flex().gap(8).items_end()
-            .child(div().text_size(20).font_semibold().text_color(t.foreground).child(pr.next.name))
+            .child(div().text_size(20).font_semibold().text_color(t.foreground).child(pr.next.label))
             .child(div().pb(2).text_size(13).text_color(t.muted).child(hhmm(pr.next.min)))))
         .child(div().flex_1())
-        .child(div().pb(2).text_size(13).font_medium().text_color(t.accent).child(`in ${left(pr.next.at - now.getTime())}`)))
+        .child(div().pb(2).text_size(13).font_medium().text_color(t.accent).child(`in ${left(pr.next.at - now.getTime())}`));
+    const prayerBlock = !pr ? div() : v_flex().gap(8).px(4)
+      .child(hero)
+      .when(Boolean(pr.tomorrow), (el) => el.child(div().text_size(10.5).text_color(t.dim).child("Tomorrow")))
       .child(h_flex().gap(4)
-        .children(pr.list.filter((x) => x.name !== "Sunrise").map((x) => {
-          const on = x.name === pr.next.name && x.at === pr.next.at;
-          const past = x.at <= now.getTime();
+        .children(pr.row.filter((x) => x.name !== "Sunrise").map((x) => {
+          const isNow = cur && x.name === cur.name;
+          const isNext = x.name === pr.next.name && x.at === pr.next.at;
+          const past = x.at <= now.getTime() && !isNow;
           return v_flex().id(`pr-${x.name}`).flex_1().py(5).items_center().rounded(7)
-            .bg(on ? t.selected : "#00000000")
-            .child(div().text_size(10.5).text_color(on ? t.accent : t.dim).child(x.name))
+            .bg(isNow ? t.selected : "#00000000")
+            .border_1().border_color(isNext && !isNow ? t.border : "#00000000")
+            .child(div().text_size(10.5).text_color(isNow || isNext ? t.accent : t.dim).child(x.label))
             .child(div().text_size(12).font_medium().text_color(past ? t.dim : t.foreground).child(hhmm(x.min)));
         })));
 

@@ -15,7 +15,9 @@
       "isha": 0
     },
     "alert": true,
-    "pause_music": true
+    "pause_music": true,
+    "now_minutes": 30,
+    "remind_minutes_before": 10
   },
   "calendar": {
     "heads_up_minutes": 5
