@@ -56,7 +56,8 @@ export default class FilesMod extends View {
 
 const key = memo => JSON.stringify(location(memo));
 const PER_FOLDER = 500, TOTAL = 5000, ROW = 26, INDENT = 16;
-const MODES = [["files", "Files"], ["changes", "Changes"], ["search", "Search"], ["prs", "PRs"]];
+// No PRs tab here: pull requests live in the GitHub panel (all repos, review requests, check out in a worktree).
+const MODES = [["files", "Files"], ["changes", "Changes"], ["search", "Search"]];
 
 async function directory(path, on) {
   const script = 'n=0; for p in "$1"/* "$1"/.[!.]* "$1"/..?*; do [ -e "$p" ] || [ -L "$p" ] || continue; name=${p##*/}; [ "$name" = .git ] && continue; if [ -d "$p" ]; then kind=d; else kind=f; fi; printf "%s\\0%s\\0" "$kind" "$name"; n=$((n+1)); [ "$n" -gt 500 ] && break; done; test -d "$1"';

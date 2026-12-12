@@ -101,7 +101,7 @@ PATCHES = {
 }
 # Upstream files we changed a lot (panels Docker/Ports/Today/Music, content-sized panels, fold fixes):
 # a 3-way merge of our live file, the upstream version it came from (tools/sync-base) and the new one.
-MERGED = ("logo-tabs/main.js",)
+MERGED = ("logo-tabs/main.js", "files-grip/main.js", "files-grip/mod.json")
 BASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sync-base")
 # Our side panels, added to the layout before Accounts when missing: (block id, mod).
 EXTRA_PANELS = (("p-docker", "docker-watch"), ("p-ports", "ports"), ("p-github", "github"), ("p-notes", "notes"), ("p-today", "today"), ("p-music", "now-playing"))

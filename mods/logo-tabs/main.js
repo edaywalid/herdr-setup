@@ -91,7 +91,9 @@ export default class Tabs extends View {
         const c = await nextCommand();
         if (c === "sidebar") { toggleSidebar(); cx.notify(); continue; }
         // ⌘⇧E, ⌘⇧F, ⌃⇧G: the Files panel in that mode, opened if it's off.
-        if (c === "explorer" || c === "search" || c === "scm" || c === "prs") {
+        // Pull requests are the GitHub panel's now (the Files panel has no PRs tab).
+        if (c === "prs") { this.toggle("github"); cx.notify(); continue; }
+        if (c === "explorer" || c === "search" || c === "scm") {
           if (!this.open.includes("files")) this.toggle("files");
           if (collapsedPanels().includes("files")) setShared("panels.collapsed", collapsedPanels().filter(id => id !== "files"));
           setShared("files.show", { mode: { explorer: "files", scm: "changes", search: "search", prs: "prs" }[c], n: Date.now() });

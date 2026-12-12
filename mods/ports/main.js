@@ -137,28 +137,45 @@ export default class Ports extends View {
     this.commandsKey = key;
     const list = [];
     if (!p) { this.commands = list; return; }
+    // Where to look for package.json scripts: the repo the focused terminal is in, then the template's folders.
+    const roots = [];
     try {
       const tpl = JSON.parse(await readTextFile(`${appHome()}/mods/templates/templates.json`)).projects ?? [];
       const proj = tpl.find((x) => inside(expand(x.folder), p.folder) || inside(p.folder, expand(x.folder)));
       for (const tab of proj?.tabs ?? []) {
+        if (tab.folder) roots.push(expand(tab.folder));
         if (!tab.argv?.length || AGENTS.test(tab.argv[0])) continue;
         list.push({ name: tab.name || tab.argv.join(" "), argv: tab.argv, folder: expand(tab.folder ?? proj.folder) });
       }
+      if (proj) roots.push(expand(proj.folder));
     } catch {}
     if (cwd && inside(cwd, p.folder)) {
       try {
-        const root = (await exec("/usr/bin/git", ["-C", cwd, "rev-parse", "--show-toplevel"], { timeout: 4000 })).stdout.trim() || cwd;
-        const pkg = JSON.parse(await readTextFile(`${root}/package.json`) ?? "{}");
+        const top = (await exec("/usr/bin/git", ["-C", cwd, "rev-parse", "--show-toplevel"], { timeout: 4000 })).stdout.trim();
+        roots.unshift(top || cwd);
+      } catch {}
+    }
+    const seen = new Set();
+    for (const root of roots) {
+      if (seen.has(root)) continue;
+      seen.add(root);
+      try {
+        const text = await readTextFile(`${root}/package.json`);
+        if (!text) continue;
+        const pkg = JSON.parse(text);
         const lock = async (f) => (await exec("/bin/test", ["-e", `${root}/${f}`])).code === 0;
         const pm = (await lock("pnpm-lock.yaml")) ? "pnpm" : (await lock("yarn.lock")) ? "yarn" : (await lock("bun.lockb")) || (await lock("bun.lock")) ? "bun" : "npm";
-        const repo = root === p.folder ? null : root.split("/").pop();
+        // Label by repo only when the project has more than one place with scripts.
+        const repo = seen.size > 1 || root !== roots.find((r) => r) ? root.split("/").pop() : null;
         for (const name of SCRIPTS) {
           if (!pkg.scripts?.[name]) continue;
-          if (list.some((c) => c.folder === root && c.argv.at(-1) === name)) continue;
-          list.push({ name, repo, argv: pm === "npm" ? ["npm", "run", name] : [pm, name], folder: root });
+          if (list.some((c) => c.folder === root && (c.argv.at(-1) === name || c.name === name))) continue;
+          list.push({ name, repo: root === p.folder ? null : repo, argv: pm === "npm" ? ["npm", "run", name] : [pm, name], folder: root });
         }
       } catch {}
     }
+    // One repo only: no need to repeat its name on every button.
+    if (new Set(list.map((c) => c.folder)).size <= 1) for (const c of list) c.repo = null;
     this.commands = list;
   }
 
