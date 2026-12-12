@@ -105,7 +105,7 @@
   set px 34 (no weight gifts: they produced NaN sizes). layout.set alone loses to saved drag "clicks", so every
   size change is also sent with layout.resize (resizeAll).
 - logo-tabs is synced by 3-way merge (tools/sync-base/logo-tabs/main.js is the upstream base), not regex patches.
-- Living background: ccswap-watch/wallpaper.js tints layout colors by time of day (off: tools/wallpaper.off).
+- Living background: ccswap-watch/wallpaper.js tints layout colors by time of day (off: tools/wallpaper.off). Theme is hexxt-theme (dark) from hexxt-git/herdr-code since 2026-12-12; glass colors are its neutral blacks.
 - Sounds: sounds/done.mp3, sounds/blocked.mp3 (generated with ffmpeg), set in settings.json.
 - Accounts: pace forecast ("~18h" in yellow = at this pace the window is full before it resets).
 - `herdr-app check mods/viewer` can print "interrupted" under load (prism.js is big): rerun, not a bug.

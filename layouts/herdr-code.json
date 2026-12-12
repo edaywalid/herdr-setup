@@ -279,7 +279,7 @@
         }
       ],
       "size": {
-        "px": 291
+        "px": 287
       },
       "min": 44,
       "max": 480,
@@ -370,6 +370,22 @@
                   "type": "column",
                   "children": [
                     {
+                      "id": "p-ccswap",
+                      "type": "block",
+                      "content": {
+                        "mod": "ccswap-watch",
+                        "props": {
+                          "bare": true
+                        }
+                      },
+                      "size": {
+                        "px": 450
+                      },
+                      "min": 120,
+                      "background": "background",
+                      "radius": 11
+                    },
+                    {
                       "id": "p-files",
                       "type": "block",
                       "content": {
@@ -413,9 +429,9 @@
                         }
                       },
                       "size": {
-                        "px": 436
+                        "px": 78
                       },
-                      "min": 120,
+                      "min": 78,
                       "hidden": true,
                       "background": "background",
                       "radius": 11
@@ -433,6 +449,7 @@
                         "px": 633
                       },
                       "min": 120,
+                      "hidden": true,
                       "background": "background",
                       "radius": 11
                     },
@@ -446,7 +463,7 @@
                         }
                       },
                       "size": {
-                        "weight": 1
+                        "px": 169
                       },
                       "min": 120,
                       "hidden": true,
@@ -486,27 +503,10 @@
                       "hidden": true,
                       "background": "background",
                       "radius": 11
-                    },
-                    {
-                      "id": "p-ccswap",
-                      "type": "block",
-                      "content": {
-                        "mod": "ccswap-watch",
-                        "props": {
-                          "bare": true
-                        }
-                      },
-                      "size": {
-                        "px": 454
-                      },
-                      "min": 120,
-                      "hidden": true,
-                      "background": "background",
-                      "radius": 11
                     }
                   ],
                   "size": {
-                    "px": 300
+                    "px": 320
                   },
                   "min": 280,
                   "max": 900,
@@ -548,14 +548,14 @@
   "background": "#00000000",
   "theme": {
     "light": "paper",
-    "dark": "aura"
+    "dark": "hexxt-theme"
   },
   "colors": {
-    "background": "#181321e0",
-    "border": "#a277ff2e",
+    "background": "#0f0e11e0",
+    "border": "#ffffff18",
     "canvas": "#00000000",
-    "chrome": "#100d17b8",
-    "surface": "#1b1626e6"
+    "chrome": "#0a090cb8",
+    "surface": "#121115e6"
   },
   "terminal_padding": [
     10,

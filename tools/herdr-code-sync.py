@@ -132,13 +132,16 @@ def find(node, wanted):
 
 
 def build_layout(src_path):
-    """Their layout, our look: Aura, Herdr Glass's frosted colors, Docker panel, no Nutrition."""
+    """Their layout and theme, our frosted glass, our extra panels, no Nutrition."""
     d = json.load(open(src_path))
     glass = json.load(open(os.path.join(APP, "layouts/herdr-glass.json")))
-    d["theme"] = {"light": "paper", "dark": "aura"}
-    for k in ("window_blur", "colors", "terminal_padding"):
+    # Their theme (hexxt-theme in the dark), on our frosted glass: neutral translucent blacks to match it.
+    d["theme"] = d.get("theme") or {"light": "paper", "dark": "hexxt-theme"}
+    for k in ("window_blur", "terminal_padding"):
         if k in glass:
             d[k] = glass[k]
+    d["colors"] = {"background": "#0f0f0fe0", "border": "#ffffff18", "canvas": "#00000000",
+                   "chrome": "#0a0a0ab8", "surface": "#121212e6"}
     d["background"] = glass.get("background", "#00000000")
     col = find(d, "panel")
     if col:
@@ -266,7 +269,7 @@ def main():
     progs["interpreters"] = sorted(set(progs.get("interpreters", [])) | set(up.get("interpreters", [])))
     json.dump(progs, open(prog_path, "w"), indent=2)
     for name in os.listdir(os.path.join(src, "themes")):
-        if name != "aura.json":
+        if name not in ("aura.json",):
             shutil.copy(os.path.join(src, "themes", name), os.path.join(APP, "themes", name))
     for name in os.listdir(os.path.join(src, "layouts")):
         if name.endswith(".png"):
