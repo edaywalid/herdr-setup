@@ -5,7 +5,8 @@
 
 import { View, div, image, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { props, closeOverlay, openOverlay, run, theme, checking, focused, shared, setShared, writeTextFile, appHome, panes, agents, terminals, settings } from "herdr";
+import { props, closeOverlay, openOverlay, run, theme, checking, focused, shared, setShared, writeTextFile, appHome, panes, agents, terminals, settings, exec, home } from "herdr";
+import { summarize } from "./summary.js";
 
 // Near-black cards with hairlines in dark appearances; light ones take the theme's own colours.
 const look = t => settings().dark
@@ -151,6 +152,24 @@ export default class Toast extends View {
     const front = active[active.length - 1];
     const f = focused();
     this.seen ??= new Set();
+    this.asked ??= new Set();
+    // An agent's "finished" / "needs you" card: its last message (or its question) in place of the body,
+    // read from its screen on this Mac; the body's place (space · tab) moves into the title.
+    for (const n of q) {
+      const term = n.action?.args?.terminal;
+      if (!term || this.asked.has(n.id) || !["success", "warning"].includes(n.level)) continue;
+      this.asked.add(n.id);
+      cx.spawn(async (cx) => {
+        try {
+          const r = await exec(`${home()}/.local/bin/hc`, ["read", term], { timeout: 4000 });
+          const gist = r.code === 0 ? summarize(r.stdout) : null;
+          if (!gist) return;
+          setShared("toast.queue", queue().map((x) => x.id !== n.id ? x
+            : { ...x, title: x.body ? `${x.title} · ${x.body.split("\n", 1)[0]}` : x.title, body: gist }));
+          cx.notify();
+        } catch {}
+      });
+    }
     for (const n of q) {
       const a = n.action?.args ?? {};
       const here = f && ((a.terminal && (a.terminal === f.terminal || a.terminal === f.agent)) || (a.pane && a.pane === f.pane));

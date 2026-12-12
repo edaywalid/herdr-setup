@@ -6,7 +6,7 @@ phone notifications (ccswap-watch/phone-alerts.js).
 Safety: answers only Tailscale addresses (100.64.0.0/10) and this Mac, and only with the token
 in tools/remote-token.txt (a cookie after the first visit). Run by launchd: com.herdr.remote.
 """
-import http.server, ipaddress, json, os, secrets, socketserver, subprocess, urllib.parse, html, time
+import http.server, ipaddress, json, os, re, secrets, socketserver, subprocess, urllib.parse, html, time
 
 HOME = os.path.expanduser("~")
 TOOLS = os.path.join(HOME, ".config/herdr-app/tools")
@@ -57,6 +57,40 @@ def tail(screen, n=8):
     return out[-n:]
 
 
+BULLET = re.compile(r"^\s{0,2}[⏺●•✦]\s+")
+TOOL = re.compile(r"^[A-Z][\w-]*\(|^(Read|Write|Edit|Update|Bash|Search|Grep|Glob|Task|Fetch|Called|Ran|List)\b")
+NOISE = re.compile(r"^(✻|✶|✳|·|\*)\s|tokens\)|esc to interrupt|shift\+tab|/restart to apply|uncached ·|^─{3,}|^[>❯]\s*$")
+
+
+def gist(screen):
+    """Same as mods/my-toast/summary.js: the agent's last message, its question if it asks one."""
+    lines = screen.replace("\r", "").split("\n")
+    start = next((i for i in range(len(lines) - 1, -1, -1)
+                  if BULLET.match(lines[i]) and not TOOL.match(BULLET.sub("", lines[i]))), -1)
+    if start < 0:
+        return None
+    paras = [[BULLET.sub("", lines[start]).strip()]]
+    for l in lines[start + 1:]:
+        if BULLET.match(l) or NOISE.search(l.strip()):
+            break
+        if l.strip():
+            paras[-1].append(l.strip())
+        elif paras[-1]:
+            paras.append([])
+    texts = [re.sub(r"\s+", " ", " ".join(p)).replace("**", "").replace("`", "").strip() for p in paras]
+    texts = [t for t in texts if t]
+    if not texts:
+        return None
+    asked = [t for t in texts if t.endswith("?")]
+    text = asked[-1] if asked else texts[0]
+    if not asked:
+        for m in re.finditer(r"[.!?:](\s|$)", text):
+            if m.start() >= 15:
+                text = text[:m.start() + 1]
+                break
+    return text if len(text) <= 160 else text[:157].rstrip() + "…"
+
+
 def agents():
     code, out = hc("ls", "--json")
     try:
@@ -71,7 +105,7 @@ def agents():
         _, screen = hc("read", t["address"], timeout=4)
         items.append({
             "address": t["address"], "agent": t.get("agent", ""), "status": t["status"],
-            "where": t.get("where", ""), "lines": tail(screen),
+            "where": t.get("where", ""), "lines": tail(screen), "gist": gist(screen),
         })
     items.sort(key=lambda a: rank.get(a["status"], 9))
     awake = None
@@ -109,7 +143,7 @@ padding:14px 12px 40px}h1{font-size:20px;margin:6px 4px 4px}.sub{color:var(--dim
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
 .top{display:flex;align-items:center;gap:8px}.dot{width:9px;height:9px;border-radius:5px;flex:none}
 .name{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.st{font-size:12px}.screen{margin:10px 0;padding:9px;border-radius:9px;background:#0f0e14;color:var(--muted);
+.st{font-size:12px}.gist{margin-top:8px;font-size:14px;line-height:1.35;color:var(--fg)}.screen{margin:10px 0;padding:9px;border-radius:9px;background:#0f0e14;color:var(--muted);
 font:11.5px ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-word;max-height:190px;overflow:auto}
 .row{display:flex;gap:8px;flex-wrap:wrap}button{border:0;border-radius:10px;padding:9px 14px;font:600 14px -apple-system,system-ui;
 background:#2a2836;color:var(--fg)}button.yes{background:var(--fg);color:#15141b}button.stop{color:var(--blocked)}
@@ -132,6 +166,7 @@ const d=await r.json();const aw=d.awake;
 document.getElementById("sub").textContent=`${d.agents.length} agents · `+(aw?(aw.awake?"Mac kept awake":"Mac may sleep"):"")+` · ${new Date().toLocaleTimeString().slice(0,5)}`;
 document.getElementById("list").innerHTML=d.agents.map(a=>`<div class="card"><div class="top"><span class="dot" style="background:${C[a.status]}"></span>
 <span class="name">${esc(a.where)}</span><span class="st" style="color:${C[a.status]}">${L[a.status]||a.status}</span></div>
+${a.gist?`<div class="gist">${esc(a.gist)}</div>`:""}
 <div class="screen">${esc(a.lines.join("\\n"))}</div><div class="row">
 <button class="yes" onclick="act('${a.address}','approve')">Approve</button><button onclick="act('${a.address}','deny')">Deny</button>
 <button class="stop" onclick="act('${a.address}','stop')">Stop</button></div>

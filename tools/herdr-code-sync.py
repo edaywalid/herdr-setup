@@ -101,7 +101,7 @@ PATCHES = {
 }
 # Upstream files we changed a lot (panels Docker/Ports/Today/Music, content-sized panels, fold fixes):
 # a 3-way merge of our live file, the upstream version it came from (tools/sync-base) and the new one.
-MERGED = ("logo-tabs/main.js", "files-grip/main.js", "files-grip/mod.json")
+MERGED = ("logo-tabs/main.js", "files-grip/main.js", "files-grip/mod.json", "my-toast/main.js")
 BASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sync-base")
 # Our side panels, added to the layout before Accounts when missing: (block id, mod).
 EXTRA_PANELS = (("p-docker", "docker-watch"), ("p-ports", "ports"), ("p-github", "github"), ("p-notes", "notes"), ("p-today", "today"), ("p-music", "now-playing"))
@@ -198,6 +198,16 @@ def main():
                 text = f.read()
             with open(path, "w") as f:
                 f.write(fn(text))
+        # Files we added inside their mods (my-toast/summary.js, ...): kept, never overwritten.
+        for m in os.listdir(stage):
+            live = os.path.join(APP, "mods", m)
+            if not os.path.isdir(live):
+                continue
+            for name in os.listdir(live):
+                src, dst = os.path.join(live, name), os.path.join(stage, m, name)
+                if os.path.isfile(src) and not name.startswith(".") and not name.endswith(".d.ts") \
+                        and name != "jsconfig.json" and not os.path.exists(dst):
+                    shutil.copy2(src, dst)
         new_bases = {}
         for rel in MERGED:
             path = os.path.join(stage, rel)
