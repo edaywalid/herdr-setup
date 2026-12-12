@@ -20,6 +20,22 @@ if not os.path.exists(TOKEN_FILE):
         f.write(secrets.token_urlsafe(24))
 TOKEN = open(TOKEN_FILE).read().strip()
 
+# Pairing: this Mac asks for a 6-digit code (GET /api/pair-code from 127.0.0.1 only); a phone on the
+# tailnet types it at /pair within 10 minutes and gets the login cookie. One use, 5 tries.
+PAIR = {"code": None, "until": 0, "tries": 0}
+
+PAIR_PAGE = """<!doctype html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Pair with Herdr</title>
+<style>body{margin:0;background:#0f0f0f;color:#fafafa;font:16px -apple-system,system-ui,sans-serif;display:flex;
+min-height:100vh;align-items:center;justify-content:center}form{display:flex;flex-direction:column;gap:14px;width:260px}
+h1{font-size:20px;margin:0}p{color:#a1a1a1;margin:0;font-size:14px}input{font:600 28px ui-monospace,Menlo,monospace;
+letter-spacing:8px;text-align:center;padding:12px;border-radius:12px;border:1px solid #ffffff24;background:#121212;color:#fafafa}
+button{padding:12px;border:0;border-radius:12px;font:600 16px -apple-system,system-ui;background:#fafafa;color:#0a0a0a}
+.err{color:#d63e5e}</style></head><body><form method="post" action="/pair">
+<h1>Pair with Herdr</h1><p>Type the code shown on your Mac.</p>%s
+<input name="code" inputmode="numeric" maxlength="6" autofocus autocomplete="one-time-code">
+<button>Pair</button></form></body></html>"""
+
 
 def hc(*args, timeout=6):
     try:
@@ -162,11 +178,22 @@ class Handler(http.server.BaseHTTPRequestHandler):
         return url, query
 
     def do_GET(self):
+        raw = urllib.parse.urlparse(self.path)
+        if raw.path == "/api/pair-code":
+            ip = ipaddress.ip_address(self.client_address[0].replace("::ffff:", ""))
+            if not ip.is_loopback:
+                return self.send(403, "not allowed", "text/plain")
+            PAIR.update(code=f"{secrets.randbelow(10**6):06d}", until=time.time() + 600, tries=0)
+            return self.send(200, json.dumps({"code": PAIR["code"], "minutes": 10}))
+        if raw.path == "/pair":
+            if not self.allowed_peer():
+                return self.send(403, "not allowed", "text/plain")
+            return self.send(200, PAIR_PAGE % "", "text/html; charset=utf-8")
         url, query = self.gate()
         if not url:
             return
         if url.path == "/":
-            cookie = {"Set-Cookie": f"herdr={TOKEN}; Max-Age=31536000; HttpOnly; SameSite=Strict; Path=/"}
+            cookie = {"Set-Cookie": f"herdr={TOKEN}; Max-Age=31536000; HttpOnly; SameSite=Lax; Path=/"}
             if "t" in query:  # drop the token from the address bar
                 self.send(302, "", "text/plain", {**cookie, "Location": "/"})
             else:
@@ -180,6 +207,19 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.send(404, "not found", "text/plain")
 
     def do_POST(self):
+        if urllib.parse.urlparse(self.path).path == "/pair":
+            if not self.allowed_peer():
+                return self.send(403, "not allowed", "text/plain")
+            length = min(int(self.headers.get("Content-Length") or 0), 256)
+            code = urllib.parse.parse_qs(self.rfile.read(length).decode(errors="replace")).get("code", [""])[0].strip()
+            live = PAIR["code"] and time.time() < PAIR["until"] and PAIR["tries"] < 5
+            if live and secrets.compare_digest(code, PAIR["code"]):
+                PAIR.update(code=None, until=0)
+                cookie = f"herdr={TOKEN}; Max-Age=31536000; HttpOnly; SameSite=Lax; Path=/"
+                return self.send(302, "", "text/plain", {"Set-Cookie": cookie, "Location": "/"})
+            PAIR["tries"] += 1
+            msg = '<p class="err">Wrong or expired code. Ask your Mac for a new one.</p>'
+            return self.send(200, PAIR_PAGE % msg, "text/html; charset=utf-8")
         url, query = self.gate()
         if not url:
             return
