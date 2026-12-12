@@ -9,15 +9,18 @@
     "offsets_minutes": {
       "fajr": 0,
       "sunrise": 0,
-      "dhuhr": 1,
+      "dhuhr": 0,
       "asr": 0,
-      "maghrib": 3,
+      "maghrib": 0,
       "isha": 0
     },
     "alert": true,
     "pause_music": true,
     "now_minutes": 30,
-    "remind_minutes_before": 10
+    "remind_minutes_before": 10,
+    "source": "aladhan",
+    "country": "Algeria",
+    "method": 19
   },
   "calendar": {
     "heads_up_minutes": 5

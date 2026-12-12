@@ -1,6 +1,6 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { exec, theme, window, checking, appHome, home, readTextFile, run, spaces, notify } from "herdr";
+import { exec, theme, window, checking, appHome, home, readTextFile, writeTextFile, run, spaces, notify } from "herdr";
 import { panelGrip, panelTitle, isCollapsed, collapsedPanel, panelFade } from "./grip.js";
 import { fit } from "./fit.js";
 
@@ -73,6 +73,9 @@ export default class Today extends View {
     cx.spawn(async (cx) => {
       try { this.cfg = JSON.parse(await readTextFile(`${appHome()}/${CONFIG}`)); this.cfgErr = null; }
       catch (e) { this.cfgErr = `today.json: ${String(e?.message ?? e).split("\n")[0]}`; }
+      // Official prayer times for this month, and the ones next to it (yesterday's Isha, tomorrow's Fajr).
+      const d = new Date();
+      for (const off of [0, -1, 1]) await this.loadOfficial(new Date(d.getFullYear(), d.getMonth() + off, 15));
       try {
         const r = await exec(`${appHome()}/${CAL}`, [], { timeout: 60000 });
         if (r.stdout.includes('"error":"denied"')) this.calErr = "Allow calendar access: System Settings > Privacy & Security > Calendars";
@@ -91,34 +94,76 @@ export default class Today extends View {
     });
   }
 
+  // Official times: aladhan.com's monthly calendar for the city with the country's method (Algeria: 19,
+  // the Ministry of Religious Affairs), fetched once a month and kept in data/prayer/. Only the city and
+  // country are sent. Falls back to the local calculation when it can't be had.
+  async loadOfficial(date) {
+    const p = this.cfg?.prayer;
+    if (!p || p.source === "local") return;
+    const y = date.getFullYear(), m = date.getMonth() + 1;
+    const key = `${y}-${m}`;
+    if (this.official?.[key] || this.fetching?.[key]) return;
+    (this.fetching ??= {})[key] = true;
+    const file = `${appHome()}/data/prayer/${(p.city ?? "city").toLowerCase()}-${key}.json`;
+    let text = null;
+    try { text = await readTextFile(file); } catch {}
+    if (!text) {
+      const url = `https://api.aladhan.com/v1/calendarByCity/${y}/${m}?city=${encodeURIComponent(p.city ?? "")}`
+        + `&country=${encodeURIComponent(p.country ?? "")}&method=${p.method ?? 19}`;
+      try {
+        const r = await exec("/usr/bin/curl", ["-fsS", "--max-time", "15", url], { timeout: 20000 });
+        if (r.code === 0 && JSON.parse(r.stdout).code === 200) {
+          text = r.stdout;
+          await exec("/bin/mkdir", ["-p", `${appHome()}/data/prayer`]);
+          await writeTextFile(file, text, null).catch(() => {});
+        }
+      } catch {}
+    }
+    this.fetching[key] = false;
+    if (!text) return;
+    try {
+      const days = {};
+      for (const d of JSON.parse(text).data) {
+        const mins = ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"].map((n) => {
+          const [h, mm] = d.timings[n].split(" ")[0].split(":").map(Number);
+          return h * 60 + mm;
+        });
+        days[d.date.gregorian.date] = { mins, hijri: `${Number(d.date.hijri.day)} ${d.date.hijri.month.en} ${d.date.hijri.year}` };
+      }
+      (this.official ??= {})[key] = days;
+      this.source = "official";
+    } catch {}
+  }
+
+  // A day's six times in minutes after midnight: official when known, else computed.
+  timesFor(date) {
+    const dd = `${String(date.getDate()).padStart(2, "0")}-${String(date.getMonth() + 1).padStart(2, "0")}-${date.getFullYear()}`;
+    const day = this.official?.[`${date.getFullYear()}-${date.getMonth() + 1}`]?.[dd];
+    return day ?? { mins: prayerTimes(date, this.cfg.prayer), hijri: null };
+  }
+
   prayers(now) {
     const p = this.cfg?.prayer;
     if (!p) return null;
-    const today = prayerTimes(now, p);
-    const tomorrow = prayerTimes(new Date(now.getTime() + 86400000), p);
-    const base = dayStart(now);
-    const friday = now.getDay() === 5;
-    const label = (name) => (name === "Dhuhr" && friday ? "Jumuʿa" : name);
-    const list = NAMES.map((name, i) => ({ name, label: label(name), at: base + today[i] * 60000, min: today[i] }));
     const t = now.getTime();
-    const next = list.find((x) => x.name !== "Sunrise" && x.at > t)
-      ?? { name: "Fajr", label: "Fajr", at: base + 86400000 + tomorrow[0] * 60000, min: tomorrow[0] };
-    // The prayer whose time it is: shown as "now" for a while after its adhan (now_minutes, default 30),
-    // and Fajr until sunrise, when its time ends.
-    const windowMs = (p.now_minutes ?? 30) * 60000;
-    const sunrise = list[1];
-    const started = list.filter((x) => x.name !== "Sunrise" && x.at <= t).pop();
-    let current = null;
-    if (started) {
-      const ends = started.name === "Fajr" ? sunrise.at : null;
-      const live = ends ? t < ends : t - started.at < windowMs;
-      if (live) current = { ...started, ends };
-    }
-    // Once today's last prayer is over, the row shows tomorrow's times.
-    const tomorrowList = NAMES.map((name, i) => ({ name, label: name === "Dhuhr" && new Date(t + 86400000).getDay() === 5 ? "Jumuʿa" : name,
-      at: base + 86400000 + tomorrow[i] * 60000, min: tomorrow[i] }));
-    const row = !current && next.at >= base + 86400000 ? tomorrowList : list;
-    return { list, next, current, row, tomorrow: row === tomorrowList };
+    const base = dayStart(now);
+    const day = (offset) => {
+      const date = new Date(base + offset * 86400000 + 12 * 3600000);
+      const { mins, hijri } = this.timesFor(date);
+      const fri = date.getDay() === 5;
+      return { hijri, list: NAMES.map((name, i) => ({ name, label: name === "Dhuhr" && fri ? "Jumuʿa" : name,
+        at: base + offset * 86400000 + mins[i] * 60000, min: mins[i] })) };
+    };
+    const today = day(0), list = today.list;
+    const prayed = (l) => l.filter((x) => x.name !== "Sunrise");
+    const next = prayed(list).find((x) => x.at > t) ?? prayed(day(1).list)[0];
+    // The prayer whose time it is, until the next one starts: Fajr until sunrise (then none until
+    // Dhuhr), Isha through the night until Fajr. "Fresh" for now_minutes after its adhan.
+    let current = prayed(list).filter((x) => x.at <= t).pop() ?? prayed(day(-1).list).pop();
+    if (current?.name === "Fajr" && t >= list[1].at) current = null;
+    if (current) current = { ...current, ends: current.name === "Fajr" ? list[1].at : null,
+      fresh: t - current.at < (p.now_minutes ?? 30) * 60000 };
+    return { list, next, current, row: list, hijri: today.hijri };
   }
 
   alerts(cx) {
@@ -182,7 +227,9 @@ export default class Today extends View {
     const cur = pr?.current;
     const ago = (ms) => {
       const m = Math.floor(ms / 60000);
-      return m < 1 ? "just now" : m === 1 ? "1 min ago" : `${m} min ago`;
+      if (m < 1) return "just now";
+      if (m < 60) return m === 1 ? "1 min ago" : `${m} min ago`;
+      return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m ago`;
     };
     // While a prayer's time is on: its name with "now", when it began (or, for Fajr, when it ends),
     // and the next one underneath. Otherwise the next prayer and the time left.
@@ -191,7 +238,8 @@ export default class Today extends View {
         .child(div().text_size(11.5).text_color(t.dim).child(`Now · ${city}`))
         .child(h_flex().gap(8).items_center()
           .child(div().text_size(20).font_semibold().text_color(t.foreground).child(cur.label))
-          .child(div().px(7).py(1).rounded(8).bg(t.accent).text_size(10.5).font_medium().text_color(t.accent_foreground).child("now"))
+          .child(div().px(7).py(1).rounded(8).bg(cur.fresh ? t.accent : t.raised).text_size(10.5).font_medium()
+            .text_color(cur.fresh ? t.accent_foreground : t.muted).child(cur.fresh ? "now" : "time"))
           .child(div().flex_1())
           .child(div().text_size(12.5).text_color(t.muted)
             .child(cur.ends ? `ends at sunrise in ${left(cur.ends - now.getTime())}` : `began ${ago(now.getTime() - cur.at)}`)))
@@ -206,7 +254,7 @@ export default class Today extends View {
         .child(div().pb(2).text_size(13).font_medium().text_color(t.accent).child(`in ${left(pr.next.at - now.getTime())}`));
     const prayerBlock = !pr ? div() : v_flex().gap(8).px(4)
       .child(hero)
-      .when(Boolean(pr.tomorrow), (el) => el.child(div().text_size(10.5).text_color(t.dim).child("Tomorrow")))
+
       .child(h_flex().gap(4)
         .children(pr.row.filter((x) => x.name !== "Sunrise").map((x) => {
           const isNow = cur && x.name === cur.name;
@@ -240,7 +288,7 @@ export default class Today extends View {
       .child(h_flex().h(32).flex_none().px(2).gap(6).items_center()
         .child(panelTitle("today", "Today", t))
         .child(div().text_size(12).text_color(t.dim)
-          .child(`${DAYS[now.getDay()]} ${now.getDate()} ${MONTHS[now.getMonth()]}`)))
+          .child(`${DAYS[now.getDay()]} ${now.getDate()} ${MONTHS[now.getMonth()]}${pr?.hijri ? ` · ${pr.hijri}` : ""}`)))
       .when(Boolean(this.cfgErr), (el) => el.child(div().px(4).text_size(11.5).text_color(t.blocked).child(this.cfgErr)))
       .child(v_flex().id("today-scroll").flex_1().overflow_y_scrollbar().child(fit("today", 48 + (this.cfgErr ? 20 : 0), v_flex().gap(14)
         .child(prayerBlock)
