@@ -1,9 +1,9 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { exec, theme, window, checking, home } from "herdr";
+import { exec, theme, window, checking, home, appHome, readTextFile, focused, run } from "herdr";
 import { panelGrip, panelTitle, isCollapsed, collapsedPanel, panelFade } from "./grip.js";
 import { fit } from "./fit.js";
-import { Scope, inside } from "./scope.js";
+import { Scope, inside, currentProject } from "./scope.js";
 
 // Does a server belong to the project in `folder`? Its own folder is inside, or it runs in a Claude
 // scratchpad of a session started there (/private/tmp/claude-501/-Users-me-work-x/…).
@@ -52,6 +52,12 @@ function project(dir) {
   return rel[rel.length - 1] || "other";
 }
 
+// Quick commands for the project you're in: its template's non-agent tabs (templates.json) and the
+// usual package.json scripts of the repo the focused terminal is in. A click runs one in a new tab.
+const SCRIPTS = ["dev", "start", "test", "build", "lint", "typecheck", "storybook"];
+const AGENTS = /^(claude|codex|agy|antigravity|opencode|omp|pi|cursor-agent|gemini)$/;
+const expand = (p) => (p?.startsWith("~") ? home() + p.slice(1) : p);
+
 export default class Ports extends View {
   init(_props, cx) {
     this.items = [];
@@ -60,6 +66,8 @@ export default class Ports extends View {
     this.confirm = null; // key waiting for a second click on Stop
     this.note = null;
     this.scope = new Scope();
+    this.commands = [];
+    this.commandsKey = null;
     if (checking()) return;
     cx.timer.every(REFRESH_MS, (cx) => { if (window()?.visible !== false) this.refresh(cx); });
     this.refresh(cx);
@@ -115,9 +123,51 @@ export default class Ports extends View {
         }
       } catch {}
       this.items = items;
+      await this.loadCommands();
       this.loading = false;
       cx.notify();
     });
+  }
+
+  async loadCommands() {
+    const p = currentProject();
+    const cwd = focused()?.cwd ?? null;
+    const key = `${p?.folder}|${cwd}`;
+    if (key === this.commandsKey) return;
+    this.commandsKey = key;
+    const list = [];
+    if (!p) { this.commands = list; return; }
+    try {
+      const tpl = JSON.parse(await readTextFile(`${appHome()}/mods/templates/templates.json`)).projects ?? [];
+      const proj = tpl.find((x) => inside(expand(x.folder), p.folder) || inside(p.folder, expand(x.folder)));
+      for (const tab of proj?.tabs ?? []) {
+        if (!tab.argv?.length || AGENTS.test(tab.argv[0])) continue;
+        list.push({ name: tab.name || tab.argv.join(" "), argv: tab.argv, folder: expand(tab.folder ?? proj.folder) });
+      }
+    } catch {}
+    if (cwd && inside(cwd, p.folder)) {
+      try {
+        const root = (await exec("/usr/bin/git", ["-C", cwd, "rev-parse", "--show-toplevel"], { timeout: 4000 })).stdout.trim() || cwd;
+        const pkg = JSON.parse(await readTextFile(`${root}/package.json`) ?? "{}");
+        const lock = async (f) => (await exec("/bin/test", ["-e", `${root}/${f}`])).code === 0;
+        const pm = (await lock("pnpm-lock.yaml")) ? "pnpm" : (await lock("yarn.lock")) ? "yarn" : (await lock("bun.lockb")) || (await lock("bun.lock")) ? "bun" : "npm";
+        const repo = root === p.folder ? null : root.split("/").pop();
+        for (const name of SCRIPTS) {
+          if (!pkg.scripts?.[name]) continue;
+          if (list.some((c) => c.folder === root && c.argv.at(-1) === name)) continue;
+          list.push({ name, repo, argv: pm === "npm" ? ["npm", "run", name] : [pm, name], folder: root });
+        }
+      } catch {}
+    }
+    this.commands = list;
+  }
+
+  runCommand(cx, c) {
+    run("tab.new", { name: c.repo ? `${c.repo} ${c.name}` : c.name, folder: c.folder, argv: c.argv, focus: false });
+    this.note = `Started ${c.name} in a new tab`;
+    cx.notify();
+    cx.timer.after(2500, (cx) => { this.note = null; cx.notify(); });
+    cx.timer.after(3000, (cx) => this.refresh(cx));
   }
 
   url(it) {
@@ -196,6 +246,19 @@ export default class Ports extends View {
             : svg("mods/ports/refresh.svg").size(12).text_color(t.dim))))
       .when(Boolean(this.note), (el) => el.child(div().px(2).pb(4).text_size(11).text_color(t.accent).child(this.note)))
       .child(v_flex().id("ports-list").flex_1().overflow_y_scrollbar().child(fit("ports", 48 + (this.note ? 20 : 0), v_flex().gap(10)
+        .when(this.commands.length > 0 && Boolean(p), (el) => el.child(h_flex().flex_wrap().gap(6).px(4)
+          .children(this.commands.map((c, i) => {
+            // A dev server already serving from that folder: show its port, and open it rather than start another.
+            const live = /^(dev|start|preview|.* dev)$/.test(c.name)
+              ? this.items.find((it) => it.kind === "proc" && belongs(it, c.folder)) : null;
+            return h_flex().id(`run-${i}`).h(24).pl(7).pr(9).gap(5).items_center().rounded(12)
+              .bg(live ? t.selected : t.raised).cursor_pointer().hover((s) => s.bg(t.hover))
+              .tooltip(live ? `Running on :${live.ports[0]}. Click to open it.` : `${c.argv.join(" ")} in ${c.folder.replace(home(), "~")}`)
+              .on_click((_e, cx) => (live ? exec("/usr/bin/open", [this.url(live)]) : this.runCommand(cx, c)))
+              .child(live ? div().size(6).rounded(3).bg(t.done) : svg("mods/ports/play.svg").size(9).text_color(t.done))
+              .child(div().text_size(11.5).text_color(t.foreground).child(c.repo ? `${c.repo}: ${c.name}` : c.name))
+              .when(Boolean(live), (el) => el.child(div().text_size(11).text_color(t.dim).child(`:${live.ports[0]}`)));
+          }))))
         .when(!items.length && !this.loading, (el) => el.child(div().px(6).text_size(12).text_color(t.dim)
           .child(p ? `Nothing running in ${p.name}` : "No local servers running")))
         .children(names.map((n) => v_flex().gap(1)

@@ -126,3 +126,6 @@
 - New agent (mods/ask): "Separate worktree" (⌘W) runs tools/new-worktree.sh <repo> agent/<task-slug> <worktrees dir>
   (fetches origin's default branch, refuses an existing branch/dir), then space.new in that checkout with the task.
   Multi-repo projects (bortocall) show a repo picker: main clones only (.git is a dir), worktrees excluded.
+- Ports panel quick commands: chips from the project's templates.json non-agent tabs + package.json scripts
+  (dev/start/test/build/lint/typecheck/storybook, pm from lockfile) of the focused terminal's git root; click =
+  tab.new focus:false. A dev/start chip whose folder already serves a port shows ":port" and opens it instead.
