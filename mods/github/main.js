@@ -82,6 +82,7 @@ export default class GitHub extends View {
         const d = JSON.parse(r.stdout).data;
         this.mine = d.viewer.pullRequests.nodes;
         this.review = d.search.nodes.filter((p) => p?.number);
+        this.loaded = true;
         this.error = null;
       } catch (e) {
         this.error = String(e?.message ?? e).split("\n")[0];
@@ -145,7 +146,7 @@ export default class GitHub extends View {
     const key = `${kind}-${pr.url}`;
     const hot = this.hot === key;
     const c = checks(pr);
-    const color = c === "fail" ? t.blocked : c === "run" ? t.ansi3 : c === "pass" ? t.done : t.dim;
+    const color = c === "fail" ? t.blocked : c === "run" ? t.ansi3 : c === "pass" ? t.ansi2 : t.dim;
     const approved = pr.reviewDecision === "APPROVED", changes = pr.reviewDecision === "CHANGES_REQUESTED";
     const sub = kind === "review" ? `${pr.repository.name} · ${pr.author?.login ?? ""}` : pr.repository.name;
     return h_flex().id(key).gap(8).items_center().h(38).px(6).rounded(6).cursor_pointer()
@@ -159,7 +160,7 @@ export default class GitHub extends View {
         .child(div().truncate().text_size(12).text_color(pr.isDraft ? t.muted : t.foreground).child(pr.title))
         .child(div().truncate().text_size(11).text_color(t.dim).child(`#${pr.number} · ${sub}${pr.isDraft ? " · draft" : ""}`)))
       .when(!hot, (el) => el
-        .when(approved || changes, (r) => r.child(div().flex_none().text_size(10.5).text_color(approved ? t.done : t.blocked).child(approved ? "approved" : "changes")))
+        .when(approved || changes, (r) => r.child(div().flex_none().text_size(10.5).text_color(approved ? t.ansi2 : t.blocked).child(approved ? "approved" : "changes")))
         .child(div().w(26).flex_none().text_right().text_size(11).text_color(t.dim).child(ago(pr.updatedAt))))
       .when(hot, (el) => el
         .child(this.icon(t, `cp-${key}`, "copy.svg", "Copy link", (cx) => {
@@ -189,7 +190,7 @@ export default class GitHub extends View {
         .child(div().text_size(11.5).text_color(t.dim).child(label))
         .child(div().text_size(11.5).text_color(t.dim).opacity(0.7).child(String(list.length))))
       .when(!folded, (el) => el
-        .when(!list.length, (r) => r.child(div().px(6).py(4).text_size(12).text_color(t.dim).child("None")))
+        .when(!list.length, (r) => r.child(div().px(6).py(4).text_size(12).text_color(t.dim).child(this.loaded ? "None" : "Loading…")))
         .children(list.map((pr) => this.row(t, pr, id))));
   }
 

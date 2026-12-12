@@ -272,10 +272,11 @@ export default class Ports extends View {
               .bg(live ? t.selected : t.raised).cursor_pointer().hover((s) => s.bg(t.hover))
               .tooltip(live ? `Running on :${live.ports[0]}. Click to open it.` : `${c.argv.join(" ")} in ${c.folder.replace(home(), "~")}`)
               .on_click((_e, cx) => (live ? exec("/usr/bin/open", [this.url(live)]) : this.runCommand(cx, c)))
-              .child(live ? div().size(6).rounded(3).bg(t.done) : svg("mods/ports/play.svg").size(9).text_color(t.done))
+              .child(live ? div().size(6).rounded(3).bg(t.ansi2) : svg("mods/ports/play.svg").size(9).text_color(t.ansi2))
               .child(div().text_size(11.5).text_color(t.foreground).child(c.repo ? `${c.repo}: ${c.name}` : c.name))
               .when(Boolean(live), (el) => el.child(div().text_size(11).text_color(t.dim).child(`:${live.ports[0]}`)));
           }))))
+        .when(!items.length && this.loading && !this.items.length, (el) => el.child(div().px(6).text_size(12).text_color(t.dim).child("Loading…")))
         .when(!items.length && !this.loading, (el) => el.child(div().px(6).text_size(12).text_color(t.dim)
           .child(p ? `Nothing running in ${p.name}` : "No local servers running")))
         .children(names.map((n) => v_flex().gap(1)
