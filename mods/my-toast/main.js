@@ -161,7 +161,7 @@ export default class Toast extends View {
       this.asked.add(n.id);
       cx.spawn(async (cx) => {
         try {
-          const r = await exec(`${home()}/.local/bin/hc`, ["read", term], { timeout: 4000 });
+          const r = await exec(`${home()}/.local/bin/hc`, ["read", term, "--lines", "150"], { timeout: 4000 });
           const gist = r.code === 0 ? summarize(r.stdout) : null;
           if (!gist) return;
           setShared("toast.queue", queue().map((x) => x.id !== n.id ? x

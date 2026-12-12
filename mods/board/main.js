@@ -2,7 +2,7 @@ import { View, div } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
 import { agents, exec, run, props, closeOverlay, theme, checking, readTextFile, appHome, home } from "herdr";
 import { Entrance, fadeIn } from "./motion.js";
-import { summarize } from "./summary.js";
+import { summarize, choices } from "./summary.js";
 
 // Agent board: every agent in every space, most urgent first, with the last lines of its screen.
 // Pick one to see more, answer it (Approve = Enter, Deny = Esc, or type a reply), or open it.
@@ -35,6 +35,10 @@ function tail(screen, n) {
     .slice(-n);
 }
 
+// What to call an agent: its tab's name, unless that's just a number, then the terminal's title.
+const nameOf = (a) => (a.tab_name && !/^\d+$/.test(a.tab_name) ? a.tab_name : (a.title || "").replace(/^[^\p{L}\p{N}]+/u, "") || a.program?.name || a.address);
+const STATUSY = /^(✻|✶|✳|\*|·)\s|for \d+[smh]|tokens\)|esc to interrupt/;
+
 export default class Board extends View {
   init(_props, cx) {
     this.fade = new Entrance(cx);
@@ -44,7 +48,7 @@ export default class Board extends View {
     this.screens = {}; // address -> last screen text
     this.awake = null;
     this.flash = null;
-    this.reply = InputState.new({ placeholder: "Reply to this agent…" });
+    this.reply = InputState.new({ placeholder: "Write to this agent…" });
     this.reply.on("submit", () => this.send(cx));
     this.reply.on("focus", (_e, cx) => { this.typing = true; cx.notify(); });
     this.reply.on("blur", (_e, cx) => { this.typing = false; cx.notify(); });
@@ -67,7 +71,7 @@ export default class Board extends View {
       const all = this.list();
       await Promise.all(all.map(async (a) => {
         try {
-          const r = await exec(HC, ["read", a.address], { timeout: 4000 });
+          const r = await exec(HC, ["read", a.address, "--lines", "150"], { timeout: 4000 });
           if (r.code === 0) this.screens[a.address] = r.stdout;
         } catch {}
       }));
@@ -129,7 +133,7 @@ export default class Board extends View {
   row(t, a, i, on) {
     const color = t[a.status] ?? t.dim;
     const screen = this.screens[a.address] ?? "";
-    const last = summarize(screen) ?? tail(screen, 1)[0]?.trim() ?? "";
+    const last = summarize(screen) ?? tail(screen, 6).map((l) => l.trim()).filter((l) => l && !STATUSY.test(l)).pop() ?? "";
     return h_flex().id(`ag-${a.address}`).h(46).px(10).gap(10).items_center().rounded(8).cursor_pointer()
       .bg(on ? t.selected : "#00000000")
       .hover((s) => s.bg(on ? t.selected : t.hover))
@@ -141,7 +145,7 @@ export default class Board extends View {
         .when(a.status === "working", (el) => el.loop("opacity", { from: 0.35, to: 1, period: 1100 })))
       .child(v_flex().flex_1().min_w(0)
         .child(h_flex().gap(6).items_center()
-          .child(div().truncate().text_size(12.5).font_medium().text_color(t.foreground).child(a.tab_name || a.title || a.address))
+          .child(div().truncate().text_size(12.5).font_medium().text_color(t.foreground).child(nameOf(a)))
           .child(div().flex_none().text_size(11).text_color(t.dim).child(a.space_name)))
         .child(div().truncate().text_size(11).text_color(t.muted).child(last || a.program?.name || "")))
       .child(v_flex().flex_none().items_end()
@@ -152,30 +156,44 @@ export default class Board extends View {
   detail(t, a) {
     if (!a) {
       return v_flex().flex_1().justify_center().items_center().text_size(12.5).text_color(t.dim)
-        .child("No agents running. Start one with ⌘T or Open project (⌥⌘N).");
+        .child("No agents running. Start one with ⌘⇧N.");
     }
-    const lines = tail(this.screens[a.address] ?? "", 16);
+    const screen = this.screens[a.address] ?? "";
+    const gist = summarize(screen);
+    const asking = a.status === "blocked" ? choices(screen) : [];
     const color = t[a.status] ?? t.dim;
+    const lines = tail(screen, 14).filter((l) => !STATUSY.test(l.trim()));
+    // What you can do depends on what the agent is doing: answer its question, stop it, or write to it.
+    const actions = a.status === "working"
+      ? h_flex().gap(8).items_center()
+        .child(div().flex_1().text_size(12).text_color(t.muted).child("Working… you can stop it or send it a note."))
+        .child(this.button(t, "b-stop", "Stop", (cx) => this.keys(cx, a, "interrupt", "Stopped"), { color: t.blocked }))
+      : asking.length
+        ? v_flex().gap(6)
+          .child(div().text_size(12).text_color(t.muted).child("It's asking you to choose:"))
+          .child(h_flex().flex_wrap().gap(6)
+            .children(asking.map((c, i) => this.button(t, `b-c${c.key}`, c.label.length > 48 ? `${c.label.slice(0, 46)}…` : c.label,
+              (cx) => this.keys(cx, a, c.key, `Answered "${c.label.slice(0, 30)}"`), { primary: i === 0, hint: c.key }))))
+        : null;
     return v_flex().size_full().min_h(0).gap(10)
       .child(h_flex().gap(8).items_center()
         .child(div().size(8).rounded(4).bg(color))
-        .child(div().truncate().text_size(14).font_semibold().text_color(t.foreground).child(a.tab_name || a.title))
-        .child(div().text_size(12).text_color(t.dim).child(`${a.space_name} · ${a.program?.name ?? a.app ?? ""} · ${a.address}`))
+        .child(div().truncate().text_size(14).font_semibold().text_color(t.foreground).child(nameOf(a)))
+        .child(div().flex_none().text_size(12).text_color(t.dim).child(`${a.space_name} · ${a.program?.name ?? a.app ?? ""}`))
         .child(div().flex_1())
-        .child(div().text_size(11.5).text_color(color).child(`${LABEL[a.status] ?? a.status} ${ago(a.since)}`)))
-      .child(v_flex().id("ag-screen").flex_1().min_h(0).overflow_hidden().p(12).rounded(10).bg(t.canvas ?? t.background)
+        .child(div().flex_none().text_size(11.5).text_color(color).child(`${LABEL[a.status] ?? a.status} · ${ago(a.since)}`)))
+      .when(Boolean(gist), (el) => el.child(div().px(12).py(10).rounded(10).bg(t.raised)
+        .text_size(13).text_color(t.foreground).child(gist)))
+      .child(v_flex().id("ag-screen").flex_1().min_h(0).p(12).gap(1).rounded(10).bg(t.canvas ?? t.background)
         .border_1().border_color(t.border).overflow_y_scrollbar()
-        .child(div().flex_1())
-        .children(lines.map((l, i) => div().id(`ln-${i}`).font_family("monospace").text_size(11.5)
-          .text_color(t.muted).whitespace_nowrap().overflow_hidden().child(l || " "))))
-      .child(h_flex().h(36).px(10).gap(8).items_center().rounded(9).bg(this.typing ? t.selected : t.hover)
-        .child(Input.new(this.reply).flex_1().h_full().text_size(12.5).text_color(t.foreground))
-        .child(div().text_size(10.5).text_color(t.dim).child("↵ send")))
+        .child(div().pb(4).text_size(10.5).text_color(t.dim).child("End of its screen"))
+        .children(lines.map((l, i) => div().id(`ln-${i}`).font_family("Menlo").text_size(11)
+          .text_color(t.muted).child(l.trim() ? l : " "))))
+      .when(Boolean(actions), (el) => el.child(actions))
       .child(h_flex().gap(8).items_center()
-        .child(this.button(t, "b-yes", "Approve", (cx) => this.keys(cx, a, "enter", "Approved"), { primary: true, hint: "⌘↵" }))
-        .child(this.button(t, "b-no", "Deny", (cx) => this.keys(cx, a, "esc", "Denied")))
-        .child(this.button(t, "b-stop", "Stop", (cx) => this.keys(cx, a, "interrupt", "Stopped"), { color: t.blocked }))
-        .child(div().flex_1())
+        .child(h_flex().flex_1().h(36).px(10).gap(8).items_center().rounded(9).bg(this.typing ? t.selected : t.hover)
+          .child(Input.new(this.reply).flex_1().h_full().text_size(12.5).text_color(t.foreground))
+          .child(div().text_size(10.5).text_color(t.dim).child("↵ send")))
         .child(this.button(t, "b-open", "Open", () => this.open(a), { hint: "↵" })));
   }
 
@@ -185,9 +203,7 @@ export default class Board extends View {
     const a = this.current();
     const counts = all.reduce((m, x) => ({ ...m, [x.status]: (m[x.status] ?? 0) + 1 }), {});
     const aw = this.awake;
-    const awakeText = !aw ? "" : aw.awake
-      ? (aw.why === "working" ? "Mac kept awake: agents working" : "Mac kept awake a few more minutes")
-      : aw.why === "paused" ? "Keep-awake paused" : "Mac may sleep: no agent working";
+    const awakeText = aw?.awake && aw.why === "working" ? "Mac stays awake while they work" : "";
     return fadeIn(v_flex().id("board").track_focus(this.focus).size_full().p(14).gap(12)
       .on_key_down((e, cx) => {
         const k = e.keystroke;
@@ -199,7 +215,10 @@ export default class Board extends View {
         if (k === "down" && n) { this.at = (this.at + 1) % n; cx.notify(); }
         else if (k === "up" && n) { this.at = (this.at - 1 + n) % n; cx.notify(); }
         else if (k === "enter") this.open(a);
-        else if (k === "cmd-enter") this.keys(cx, a, "enter", "Approved");
+        else if (/^[1-9]$/.test(k ?? "") && a?.status === "blocked") {
+          const c = choices(this.screens[a.address] ?? "").find((x) => x.key === k);
+          if (c) this.keys(cx, a, c.key, `Answered "${c.label.slice(0, 30)}"`);
+        }
         else if (k === "escape") closeOverlay(props().overlay);
         else if (k === "r" || k === "/") { this.reply.focus(); cx.stop_propagation(); }
       })
@@ -217,7 +236,7 @@ export default class Board extends View {
           .child(v_flex().id("ag-list").flex_1().min_h(0).gap(2).overflow_y_scrollbar()
             .children(all.map((x, i) => this.row(t, x, i, i === this.at))))
           .child(div().px(4).text_size(10.5).text_color(t.dim)
-            .child("↑↓ pick · ↵ open · ⌘↵ approve · R reply · esc close")))
+            .child("↑↓ pick · ↵ open · 1-9 answer · R write · esc close")))
         .child(v_flex().h_full().flex_1().min_w(0).min_h(0).child(this.detail(t, a)))), this.fade);
   }
 }

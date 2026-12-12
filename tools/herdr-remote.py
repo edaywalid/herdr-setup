@@ -65,13 +65,24 @@ NOISE = re.compile(r"^(✻|✶|✳|·|\*)\s|tokens\)|esc to interrupt|shift\+tab
 def gist(screen):
     """Same as mods/my-toast/summary.js: the agent's last message, its question if it asks one."""
     lines = screen.replace("\r", "").split("\n")
+    def step(i):
+        return re.search(r" · \d+(\.\d+)?[smh]\b", lines[i]) or (i + 1 < len(lines) and lines[i + 1].lstrip().startswith("⎿"))
     start = next((i for i in range(len(lines) - 1, -1, -1)
-                  if BULLET.match(lines[i]) and not TOOL.match(BULLET.sub("", lines[i]))), -1)
+                  if BULLET.match(lines[i]) and not TOOL.match(BULLET.sub("", lines[i])) and not step(i)), -1)
     if start < 0:
-        return None
+        out = []
+        for l in reversed(lines):
+            l = l.strip()
+            if not l or NOISE.search(l) or l[:1] in "─━╭╰│" or re.search(r"new task\?|auto mode|⏵", l):
+                if out:
+                    break
+                continue
+            out.insert(0, l)
+        text = re.sub(r"\s+", " ", " ".join(out)).replace("**", "").replace("`", "").strip()
+        return (text if len(text) <= 160 else text[:157].rstrip() + "…") if len(text) >= 8 else None
     paras = [[BULLET.sub("", lines[start]).strip()]]
     for l in lines[start + 1:]:
-        if BULLET.match(l) or NOISE.search(l.strip()):
+        if BULLET.match(l) or NOISE.search(l.strip()) or l.lstrip().startswith("⎿"):
             break
         if l.strip():
             paras[-1].append(l.strip())
@@ -91,6 +102,23 @@ def gist(screen):
     return text if len(text) <= 160 else text[:157].rstrip() + "…"
 
 
+def choices(screen):
+    """Same as summary.js choices(): the options an agent is asking you to pick, when it shows a prompt."""
+    found, cursor = [], False
+    for l in screen.replace("\r", "").split("\n")[-25:]:
+        m = re.match(r"^\s*[│|]?\s*([❯›>]\s*)?(\d)[.)]\s+(.+?)\s*[│|]?\s*$", l)
+        if m:
+            if found and int(m.group(2)) != int(found[-1]["key"]) + 1:
+                found, cursor = [], False
+            found.append({"key": m.group(2), "label": re.sub(r"\s*\(esc\)\s*$", "", m.group(3)).strip()})
+            cursor = cursor or bool(m.group(1))
+        elif found and l.strip() and not re.match(r"^\s*[│|]?\s*$", l):
+            if len(found) >= 2 and cursor:
+                break
+            found, cursor = [], False
+    return found if len(found) >= 2 and found[0]["key"] == "1" and cursor else []
+
+
 def agents():
     code, out = hc("ls", "--json")
     try:
@@ -102,10 +130,11 @@ def agents():
     for t in terms:
         if t.get("state") != "live" or "status" not in t:
             continue
-        _, screen = hc("read", t["address"], timeout=4)
+        _, screen = hc("read", t["address"], "--lines", "150", timeout=4)
         items.append({
             "address": t["address"], "agent": t.get("agent", ""), "status": t["status"],
             "where": t.get("where", ""), "lines": tail(screen), "gist": gist(screen),
+            "choices": choices(screen) if t["status"] == "blocked" else [],
         })
     items.sort(key=lambda a: rank.get(a["status"], 9))
     awake = None
@@ -119,7 +148,9 @@ def agents():
 def act(address, what, text=""):
     if not address or not address.replace("/", "").isalnum():
         return False, "bad agent"
-    if what == "approve":
+    if what.isdigit() and len(what) == 1:
+        code, _ = hc("keys", address, what)
+    elif what == "approve":
         code, _ = hc("keys", address, "enter")
     elif what == "deny":
         code, _ = hc("keys", address, "esc")
@@ -143,7 +174,7 @@ padding:14px 12px 40px}h1{font-size:20px;margin:6px 4px 4px}.sub{color:var(--dim
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
 .top{display:flex;align-items:center;gap:8px}.dot{width:9px;height:9px;border-radius:5px;flex:none}
 .name{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.st{font-size:12px}.gist{margin-top:8px;font-size:14px;line-height:1.35;color:var(--fg)}.screen{margin:10px 0;padding:9px;border-radius:9px;background:#0f0e14;color:var(--muted);
+.st{font-size:12px}details{margin-top:8px}summary{color:var(--dim);font-size:12px}.ask{margin:10px 0 6px;color:var(--muted);font-size:13px}.gist{margin-top:8px;font-size:14px;line-height:1.35;color:var(--fg)}.screen{margin:10px 0;padding:9px;border-radius:9px;background:#0f0e14;color:var(--muted);
 font:11.5px ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-word;max-height:190px;overflow:auto}
 .row{display:flex;gap:8px;flex-wrap:wrap}button{border:0;border-radius:10px;padding:9px 14px;font:600 14px -apple-system,system-ui;
 background:#2a2836;color:var(--fg)}button.yes{background:var(--fg);color:#15141b}button.stop{color:var(--blocked)}
@@ -167,11 +198,11 @@ document.getElementById("sub").textContent=`${d.agents.length} agents · `+(aw?(
 document.getElementById("list").innerHTML=d.agents.map(a=>`<div class="card"><div class="top"><span class="dot" style="background:${C[a.status]}"></span>
 <span class="name">${esc(a.where)}</span><span class="st" style="color:${C[a.status]}">${L[a.status]||a.status}</span></div>
 ${a.gist?`<div class="gist">${esc(a.gist)}</div>`:""}
-<div class="screen">${esc(a.lines.join("\\n"))}</div><div class="row">
-<button class="yes" onclick="act('${a.address}','approve')">Approve</button><button onclick="act('${a.address}','deny')">Deny</button>
-<button class="stop" onclick="act('${a.address}','stop')">Stop</button></div>
+<details><summary>End of its screen</summary><div class="screen">${esc(a.lines.join("\\n"))}</div></details>
+${a.choices.length?`<div class="ask">It's asking you to choose:</div><div class="row">${a.choices.map((c,i)=>`<button class="${i?"":"yes"}" onclick="act('${a.address}','${c.key}')">${esc(c.label)}</button>`).join("")}</div>`
+ : a.status==="working"?`<div class="row"><button class="stop" onclick="act('${a.address}','stop')">Stop</button></div>`:""}
 <form class="reply" onsubmit="event.preventDefault();const i=this.querySelector('input');act('${a.address}','send',i.value);i.value='';typing=false">
-<input placeholder="Reply…" onfocus="typing=true" onblur="setTimeout(()=>typing=false,300)"><button>Send</button></form></div>`).join("")
+<input placeholder="Write to it…" onfocus="typing=true" onblur="setTimeout(()=>typing=false,300)"><button>Send</button></form></div>`).join("")
 ||'<div class="sub">No agents running.</div>'}
 load();setInterval(load,5000);
 </script></body></html>"""
