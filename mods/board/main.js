@@ -2,6 +2,7 @@ import { View, div } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
 import { agents, exec, run, props, closeOverlay, theme, checking, readTextFile, appHome, home } from "herdr";
 import { Entrance, fadeIn } from "./motion.js";
+import { summarize } from "./summary.js";
 
 // Agent board: every agent in every space, most urgent first, with the last lines of its screen.
 // Pick one to see more, answer it (Approve = Enter, Deny = Esc, or type a reply), or open it.
@@ -127,7 +128,8 @@ export default class Board extends View {
 
   row(t, a, i, on) {
     const color = t[a.status] ?? t.dim;
-    const last = tail(this.screens[a.address] ?? "", 1)[0]?.trim() ?? "";
+    const screen = this.screens[a.address] ?? "";
+    const last = summarize(screen) ?? tail(screen, 1)[0]?.trim() ?? "";
     return h_flex().id(`ag-${a.address}`).h(46).px(10).gap(10).items_center().rounded(8).cursor_pointer()
       .bg(on ? t.selected : "#00000000")
       .hover((s) => s.bg(on ? t.selected : t.hover))
