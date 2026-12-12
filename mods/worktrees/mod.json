@@ -1,0 +1,6 @@
+{
+  "place": "none",
+  "title": "Worktrees",
+  "overlay": { "width": 760, "height": 560 },
+  "palette": [{ "title": "Worktrees", "command": "mod.open", "args": { "name": "worktrees" }, "words": "worktree branches cleanup merged remove git" }]
+}

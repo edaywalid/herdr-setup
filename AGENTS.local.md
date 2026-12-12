@@ -142,3 +142,11 @@
   fallback (source: "local" forces it). The current prayer stays shown until the next one starts (Fajr until
   sunrise, Isha until Fajr), badge "now" for now_minutes (30) then "time". Friday Dhuhr = Jumuʿa; reminder
   remind_minutes_before (10, 0 = off). Header shows the Hijri date from the API.
+- Backup remote: github.com/edaywalid/herdr-setup (PRIVATE). Push after commits.
+- Agent summaries: mods/my-toast/summary.js (copied to board; Python twin gist() in herdr-remote.py): last
+  agent message, its question when it asks one. my-toast enriches level success/warning toasts that carry
+  action.args.terminal; phone ntfy text stays generic (privacy), the remote page shows the summary.
+- Worktrees window (mods/worktrees, ⌥⌘W, palette "Worktrees") over tools/worktrees.py: list/remove; removal
+  refuses uncommitted changes and any process whose cwd is inside (lsof); branch deleted only if merged
+  (git -d, or GitHub says merged for squash merges). "Clean up N merged" removes merged + prunes missing.
+- herdr-code-sync keeps files we add inside upstream mods; MERGED includes my-toast/main.js.

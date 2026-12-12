@@ -69,7 +69,8 @@
     "cmd-alt-,": "now-playing.prev",
     "cmd-shift-a": "mod.open:board",
     "cmd-shift-n": "mod.open:ask",
-    "cmd-alt-d": "mod.open:db"
+    "cmd-alt-d": "mod.open:db",
+    "cmd-alt-w": "mod.open:worktrees"
   },
   "terminal": {
     "cmd-f": "terminal.search",
