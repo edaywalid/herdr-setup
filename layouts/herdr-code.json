@@ -382,7 +382,6 @@
                         "px": 331
                       },
                       "min": 120,
-                      "hidden": true,
                       "background": "background",
                       "radius": 11
                     },
@@ -433,6 +432,7 @@
                         "px": 434
                       },
                       "min": 120,
+                      "hidden": true,
                       "background": "background",
                       "radius": 11
                     },
@@ -506,7 +506,7 @@
                     }
                   ],
                   "size": {
-                    "px": 320
+                    "px": 300
                   },
                   "min": 280,
                   "max": 900,
@@ -551,11 +551,11 @@
     "dark": "hexxt-theme"
   },
   "colors": {
-    "background": "#0f0e11e0",
+    "background": "#0e0d12e0",
     "border": "#ffffff18",
     "canvas": "#00000000",
-    "chrome": "#0a090cb8",
-    "surface": "#121115e6"
+    "chrome": "#09090cb8",
+    "surface": "#111015e6"
   },
   "terminal_padding": [
     10,
