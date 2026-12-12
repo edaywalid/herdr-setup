@@ -11,7 +11,7 @@
     { "title": "Search code (fuzzy)", "command": "files-grip.code", "group": "Files", "words": "find grep lines symbol" },
     { "title": "Files", "command": "logo-tabs.explorer", "group": "Files", "words": "explorer tree" },
     { "title": "Changes", "command": "logo-tabs.scm", "group": "Git", "words": "source control commit stage scm" },
-    { "title": "Pull requests", "command": "logo-tabs.prs", "group": "Git", "words": "prs github review" },    { "title": "Stage all changes", "command": "files-grip.act:stage-all", "group": "Git", "words": "add" },
+    { "title": "Pull requests", "command": "logo-tabs.panel-github", "group": "Git", "words": "prs github review" },    { "title": "Stage all changes", "command": "files-grip.act:stage-all", "group": "Git", "words": "add" },
     { "title": "Switch branch", "command": "files-grip.branches", "group": "Git", "words": "checkout branch create" },
     { "title": "Fetch", "command": "files-grip.act:fetch", "group": "Git", "words": "remote" },
     { "title": "Pull", "command": "files-grip.act:pull", "group": "Git", "words": "remote update" },

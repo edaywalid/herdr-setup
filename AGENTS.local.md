@@ -129,3 +129,11 @@
 - Ports panel quick commands: chips from the project's templates.json non-agent tabs + package.json scripts
   (dev/start/test/build/lint/typecheck/storybook, pm from lockfile) of the focused terminal's git root; click =
   tab.new focus:false. A dev/start chip whose folder already serves a port shows ":port" and opens it instead.
+- Viewer: Herdr terminals put mods/files-grip/bin/open first in PATH (~/.zshrc line), so `open <file>` there
+  shows PDFs/images/CSV/video in a viewer tab; outside Herdr it is the system open. Never make Herdr a system
+  default app for file types (user wants macOS behaviour unchanged outside Herdr).
+- Files panel has no PRs tab (MODES edited; "Pull requests" palette + logo-tabs.prs open the GitHub panel).
+  files-grip/main.js and mod.json are 3-way merged on sync (bases in tools/sync-base/files-grip).
+- GitHub panel "Check out" = tools/pr-worktree.sh: PR in <worktrees>/<repo>/pr-<n> on local branch pr-<n>,
+  opened as a space; the repo's own checkout is never switched.
+- Ports quick commands also read package.json of the template's folders (microclub -> HR-Events).

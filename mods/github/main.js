@@ -1,6 +1,6 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { exec, theme, window, checking, home, run, spaces, knownAgents } from "herdr";
+import { exec, theme, window, checking, home, run, spaces, knownAgents, appHome, readTextFile } from "herdr";
 import { panelGrip, panelTitle, isCollapsed, collapsedPanel, panelFade } from "./grip.js";
 import { fit } from "./fit.js";
 import { Scope, inside } from "./scope.js";
@@ -106,6 +106,34 @@ export default class GitHub extends View {
     });
   }
 
+  // The PR's branch in its own worktree (tools/pr-worktree.sh), opened as a space: the repo's own
+  // checkout, and any agent working in it, is never switched.
+  checkout(cx, pr) {
+    const dir = this.repos[pr.repository.nameWithOwner];
+    if (!dir || this.busy) return;
+    this.busy = pr.url;
+    this.note = `Checking out #${pr.number}…`;
+    cx.notify();
+    cx.spawn(async (cx) => {
+      let root = "~/.herdr/worktrees";
+      try { root = JSON.parse(await readTextFile(`${appHome()}/settings.json`))?.worktrees?.directory ?? root; } catch {}
+      const r = await exec(`${appHome()}/tools/pr-worktree.sh`, [dir, String(pr.number), root], { timeout: 120000 })
+        .catch((e) => ({ code: 1, stderr: String(e) }));
+      const dest = r.stdout?.trim().split("\n").pop();
+      this.busy = null;
+      if (r.code === 0 && dest) {
+        const open = spaces().find((s) => s.folder === dest);
+        if (open) run("space.select", { id: open.id });
+        else run("space.new", { name: `${pr.repository.name} #${pr.number}`, folder: dest });
+        this.note = null;
+      } else {
+        this.note = (r.stderr || "checkout failed").trim().split("\n").pop().slice(0, 80);
+        cx.timer.after(6000, (cx) => { this.note = null; cx.notify(); });
+      }
+      cx.notify();
+    });
+  }
+
   icon(t, id, file, tip, action) {
     return h_flex().id(id).size(22).flex_none().rounded(6).justify_center().items_center().cursor_pointer()
       .tooltip(tip).hover((s) => s.bg(t.hover))
@@ -140,6 +168,8 @@ export default class GitHub extends View {
           cx.notify();
           cx.timer.after(1500, (cx) => { this.note = null; cx.notify(); });
         }))
+        .when(Boolean(this.repos[pr.repository.nameWithOwner]), (r) => r.child(this.icon(t, `co-${key}`, "branch.svg",
+          "Check out in its own worktree (opens as a space)", (cx) => this.checkout(cx, pr))))
         .child(this.icon(t, `hd-${key}`, "eye-off.svg", `Hide ${pr.repository.name}`, (cx) => { this.scope.hide(pr.repository.nameWithOwner); cx.notify(); }))
         .child(this.icon(t, `ag-${key}`, "agent.svg", this.repos[pr.repository.nameWithOwner] ? "Review with an agent" : "Review with an agent (no local checkout found)",
           (cx) => this.reviewWithAgent(cx, pr))));
