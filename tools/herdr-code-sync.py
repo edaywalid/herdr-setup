@@ -167,6 +167,9 @@ def snapshot(message):
     r = subprocess.run(["git", "-C", APP, "commit", "-q", "-m", message], capture_output=True, text=True)
     if r.returncode == 0:
         say(f"git: {message}")
+        # The private backup (github.com/edaywalid/herdr-setup), when this repo has one.
+        if subprocess.run(["git", "-C", APP, "remote", "get-url", "origin"], capture_output=True).returncode == 0:
+            subprocess.run(["git", "-C", APP, "push", "-q"], capture_output=True, timeout=120)
 
 
 def main():

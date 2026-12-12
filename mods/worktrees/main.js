@@ -103,7 +103,7 @@ export default class Worktrees extends View {
   badge(t, w) {
     const k = this.kind(w);
     const [text, color] = {
-      inuse: ["in use", t.working], merged: ["merged", t.done], changes: [`${w.dirty} change${w.dirty === 1 ? "" : "s"}`, t.ansi3],
+      inuse: ["in use", t.working], merged: ["merged", t.ansi5], changes: [`${w.dirty} change${w.dirty === 1 ? "" : "s"}`, t.ansi3],
       open: [`PR #${w.pr?.number}`, t.accent], none: ["no PR", t.dim], missing: ["missing", t.blocked],
     }[k];
     return div().flex_none().px(7).py(1).rounded(8).bg(t.raised).text_size(10.5).text_color(color).child(text);

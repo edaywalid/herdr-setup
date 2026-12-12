@@ -82,7 +82,7 @@ export default class DockerWatch extends View {
       .on_hover((h, cx) => { if (h) this.hot = key; else if (this.hot === key) this.hot = null; cx.notify(); })
       .child(busy
         ? svg("mods/docker-watch/spinner.svg").size(10).text_color(t.dim).spin(900)
-        : div().size(6).flex_none().rounded(3).bg(up ? t.done : `${t.foreground}26`))
+        : div().size(6).flex_none().rounded(3).bg(up ? t.ansi2 : `${t.foreground}26`))
       .child(div().flex_1().min_w(0).truncate().text_size(12).text_color(up ? t.foreground : t.muted).child(c.service))
       .when(!hot, (el) => el
         .when(c.ports.length > 0 && up, (r) => r.child(div().flex_none().text_size(12).text_color(t.dim).child(c.ports.slice(0, 2).join(" "))))
@@ -93,7 +93,7 @@ export default class DockerWatch extends View {
         .when(up, (r) => r.child(this.icon(t, `rs-${key}`, "restart.svg", "Restart", (cx) => this.act(cx, key, ["restart", c.name]))))
         .child(up
           ? this.icon(t, `st-${key}`, "stop.svg", "Stop", (cx) => this.act(cx, key, ["stop", c.name]))
-          : this.icon(t, `go-${key}`, "play.svg", "Start", (cx) => this.act(cx, key, ["start", c.name]), t.done)));
+          : this.icon(t, `go-${key}`, "play.svg", "Start", (cx) => this.act(cx, key, ["start", c.name]), t.ansi2)));
   }
 
   group(t, name, items) {
@@ -119,7 +119,7 @@ export default class DockerWatch extends View {
         .when(hot && !busy, (el) => el.child(this.icon(t, `gh-${key}`, "eye-off.svg", "Hide this project", (cx) => { this.scope.hide(name || "other"); cx.notify(); })))
         .when(hot && !busy, (el) => el.child(running
           ? this.icon(t, `gst-${key}`, "stop.svg", "Stop all", (cx) => this.act(cx, key, ["stop", ...ids.filter((n, i) => items[i].state === "running")]))
-          : this.icon(t, `ggo-${key}`, "play.svg", "Start all", (cx) => this.act(cx, key, ["start", ...ids]), t.done))))
+          : this.icon(t, `ggo-${key}`, "play.svg", "Start all", (cx) => this.act(cx, key, ["start", ...ids]), t.ansi2))))
       .when(!folded, (el) => el.children(items.map((c) => this.row(t, c))));
   }
 
@@ -155,7 +155,7 @@ export default class DockerWatch extends View {
       .child(v_flex().id("docker-list").flex_1().overflow_y_scrollbar()
         .child(fit("docker", 48 + (this.error ? 18 : 0), v_flex().gap(10)
           .when(!items.length && !this.error, (el) => el.child(div().px(6).text_size(12).text_color(t.dim)
-            .child(p ? `No containers in ${p.name}` : "No containers")))
+            .child(this.loading && !this.items.length ? "Loading…" : p ? `No containers in ${p.name}` : "No containers")))
           .children(names.map((n) => this.group(t, n, groups[n])))
           .child(this.scope.footer(t, "docker") ?? div()))))
       .child(panelGrip(this, "docker", t));
