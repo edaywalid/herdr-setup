@@ -32,7 +32,7 @@
         "name": "Browser",
         "argv": [
           "/opt/homebrew/bin/cha",
-          "https://lite.duckduckgo.com/lite/"
+          "file:///Users/user/.config/herdr-app/tools/browser/home.html"
         ]
       },
       "words": "browser web chawan search internet"

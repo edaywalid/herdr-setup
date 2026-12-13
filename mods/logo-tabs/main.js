@@ -49,7 +49,7 @@ const PANEL_WIDTHS = { files: 340, changes: 340, notes: 320, docker: 320, ports:
 // Panels that show a program running in a background terminal (hc name = the panel id, no tab): its argv.
 const TERM_PANELS = {
   discord: (h) => [`${h}/go/bin/discordo`],
-  browser: () => ["/opt/homebrew/bin/cha", "https://lite.duckduckgo.com/lite/"],
+  browser: (h) => ["/opt/homebrew/bin/cha", `file://${h}/.config/herdr-app/tools/browser/home.html`],
 };
 const collapsedPanels = () => shared("panels.collapsed") ?? [];
 // A size someone dragged is kept as a "click" that outranks layout.set: resizing records the new one.
