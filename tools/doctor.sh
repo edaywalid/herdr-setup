@@ -110,7 +110,6 @@ if p=$(find_bin docker /Applications/OrbStack.app/Contents/MacOS/xbin/docker /op
 else
   warn "Docker / OrbStack" "Optional — powers Docker panel, DB peek & Ports containers"
 fi
-if p=$(find_bin psql /opt/homebrew/bin/psql /opt/homebrew/opt/libpq/bin/psql); then ok "psql" "Database peek (⌥⌘D)"; else warn "psql" "Optional — brew install libpq (for Database peek)"; fi
 if p=$(find_bin tailscale "$HOME/.local/bin/tailscale" /Applications/Tailscale.app/Contents/MacOS/Tailscale); then
   ok "Tailscale" "Phone Remote web UI (:7429)"
 else
@@ -119,7 +118,7 @@ fi
 if p=$(find_bin discordo /opt/homebrew/bin/discordo /usr/local/bin/discordo "$HOME/go/bin/discordo"); then
   ok "discordo" "Discord side panel & tab ($p)"
 else
-  warn "discordo" "Optional — brew install discordo (for Discord panel)"
+  warn "discordo" "Optional — go install github.com/ayn2op/discordo@latest (Discord panel)"
 fi
 
 # AI agents found

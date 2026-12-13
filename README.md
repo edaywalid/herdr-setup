@@ -1,27 +1,10 @@
-<p align="center">
-  <img src="assets/banner.png" alt="herdr-setup — Herdr Desktop macOS Workspace" width="100%" />
-</p>
+# herdr-setup
 
-<p align="center">
-  <img src="https://img.shields.io/badge/macOS-14%2B-0a0a0a?style=flat-square&logo=apple&logoColor=fafafa" alt="macOS 14+" />
-  <img src="https://img.shields.io/badge/Herdr_Desktop-0.1.21%2B-a277ff?style=flat-square" alt="Herdr Desktop" />
-  <img src="https://img.shields.io/badge/Custom_Mods-14-61ffca?style=flat-square" alt="14 Custom Mods" />
-  <img src="https://img.shields.io/badge/Services-3_LaunchAgents-407ed6?style=flat-square" alt="3 LaunchAgents" />
-</p>
+**Coding agents, editor, live side panels, and phone control — in one Herdr window.**
 
-<p align="center">
-  <a href="#workflow">Workflow</a> ·
-  <a href="#features">Features</a> ·
-  <a href="#requirements">Requirements</a> ·
-  <a href="#setup">Setup</a> ·
-  <a href="#shortcuts">Shortcuts</a> ·
-  <a href="#repository-structure">Structure</a> ·
-  <a href="#maintenance--upstream-sync">Upstream Sync</a>
-</p>
+`herdr-setup` is a modular macOS configuration for [Herdr Desktop](https://herdr.dev), built on top of [`herdr-code`](https://github.com/hexxt-git/herdr-config). It combines a frosted-glass workspace with 14 custom mods for multi-agent workflows (**Claude Code**, **Codex**, **Antigravity**, **oh-my-pi**), Docker/Ports/GitHub/Postgres tooling, isolated git worktrees, prayer times & calendar, RTL Arabic input, and remote phone control over Tailscale.
 
----
-
-**`herdr-setup`** is a complete, modular macOS configuration for [Herdr Desktop](https://herdr.dev) built on top of [`herdr-code`](https://github.com/hexxt-git/herdr-config). It turns Herdr into a unified frosted-glass command center for running multiple coding agents (**Claude Code**, **Codex**, **Antigravity**, **oh-my-pi**), editing code & diffs, managing Docker/Postgres/GitHub/worktrees, composing RTL Arabic prompts, and approving or replying to agents from your phone over Tailscale.
+[Workflow](#workflow) · [Features](#features) · [Requirements](#requirements) · [Setup](#setup) · [Shortcuts](#shortcuts) · [Structure](#repository-structure) · [Upstream Sync](#maintenance--upstream-sync)
 
 ---
 
@@ -83,12 +66,12 @@ Click any icon in the top-right tab bar to **solo** that panel (click again to c
 | Category | Essentials |
 | :--- | :--- |
 | **Core (Required)** | macOS 14+, [Herdr.app](https://herdr.dev) (with `herdr-app` & `hc` CLIs enabled), Git, Python 3, Xcode CLT (`swiftc`), Node 20+, JetBrainsMono Nerd Font |
-| **Optional Panels** | `ripgrep` (Code search), `gh` (GitHub & PR worktrees), `ccswap` (Accounts), OrbStack/Docker (Docker & DB), `libpq`/`psql` (DB peek), Tailscale (Phone remote), `discordo` (Discord), Spotify (Music) |
+| **Optional Panels** | `ripgrep` (Code search), `gh` (GitHub & PR worktrees), `ccswap` (Accounts), OrbStack/Docker (Docker panel & Database peek, which runs psql inside the container), Tailscale (Phone remote), `discordo` (Discord), Spotify (Music) |
 
 Quick Homebrew install for the recommended toolkit:
 
 ```sh
-brew install node ripgrep gh libpq
+brew install node ripgrep gh
 brew install --cask font-jetbrains-mono-nerd-font orbstack tailscale
 ```
 
@@ -183,7 +166,6 @@ Herdr's shipped built-ins (`frame/`, `icons/`, default `mods/*`), runtime state,
 ```text
 ~/.config/herdr-app/
 ├── setup.sh                  # One-command idempotent Mac setup
-├── assets/                   # Hero banner & workspace preview
 ├── docs/                     # Requirements, Architecture, Shortcuts, Remote, Customization
 ├── services/                 # macOS LaunchAgent .plist.tmpl templates
 ├── layouts/                  # herdr-code, herdr-glass, herdr-logos

@@ -20,7 +20,7 @@ Herdr's shipped built-ins (`frame/`, `icons/`, default `mods/*`, default `layout
   - Docker, Ports, GitHub, and Notes share `scope.js` (`currentProject()` resolves focused terminal `cwd`, never trusts `space.folder` alone).
   - Files panel has no PRs tab — PRs live in `mods/github` with isolated worktree checkout (`tools/pr-worktree.sh`).
 - **Custom mods (`OURS` in `tools/herdr-code-sync.py`)**:
-  - `ask`, `board`, `ccswap-watch`, `changes-grip`, `compose`, `db`, `docker-watch`, `github`, `notes`, `now-playing`, `open-prs`, `ports`, `recap`, `templates`, `today`, `worktrees`.
+  - `ask`, `board`, `ccswap-watch`, `compose`, `db`, `docker-watch`, `github`, `notes`, `now-playing`, `ports`, `recap`, `templates`, `today`, `worktrees` (14). `changes-grip`/`open-prs` are upstream herdr-code mods.
   - `ccswap-watch` stays minimal: one line per limit, thin bar, hover actions only, Dock badge = blocked agent count, optional `ntfy.sh` idle alerts (`phone-alerts.js` sends only program + space name, never terminal text or tokens).
   - `now-playing` checks `pgrep -x Spotify` before `osascript` so it never launches Spotify.
   - `today` fetches monthly Aladhan API calendar cached in `data/prayer/` with local astronomical fallback; reads macOS Calendar via `tools/bin/cal-today.sh` → `HerdrCalendar.app` (EventKit).
@@ -37,3 +37,28 @@ Herdr's shipped built-ins (`frame/`, `icons/`, default `mods/*`, default `layout
   - Run `./tools/doctor.sh --mods` after mod edits (`mods/viewer` can occasionally time out under load due to `prism.js` — rerun once).
   - Run `python3 tools/herdr-code-sync.py --dry-run` before syncing upstream `hexxt-git/herdr-config`. Keep `PATCHES`, `MERGED`, and `tools/sync-base/` aligned when editing upstream mods.
   - Never push to git remotes without asking the user first.
+
+## Details worth keeping (from the earlier, longer notes)
+
+- Accounts panel: Antigravity usage comes from `agy -p /usage --output-format json` every 5 min, because
+  ccswap 1.1.1 rejects agy's whole answer when a bucket has `reset_time: null` (bug report drafted in
+  tools/ccswap-agy-issue.md, not posted). Codex plan comes from the claims of ~/.codex/auth.json's
+  id_token; never show the token. A duplicate Antigravity login in
+  ~/.gemini/antigravity-cli/antigravity-oauth-token makes ccswap refuse ("backend is ambiguous"): it was
+  moved to ...oauth-token.ccswap-bak; `account.sh fix agy` repeats that safely. Pace forecast "~18h"
+  (yellow) = the window fills before it resets.
+- Hand-made logos: my-icons/power-age.png, noussour-s9.svg, smart-water-iot.svg, discord.svg.
+- Phone alerts (ntfy.sh) carry only program + space name and an Open/Answer link to the remote page,
+  never a login secret or terminal text (ntfy.sh is a public server). The remote page shows summaries.
+- Remote page pairing: GET /api/pair-code only from 127.0.0.1; phone types the 6-digit code at /pair
+  (10 min, one use, 5 tries). Cookie SameSite=Lax so notification taps keep the login.
+- Keep-awake: caffeinate -i -s -m while any hc terminal is working, +10 min; lid close still sleeps
+  (pmset disablesleep was offered, not applied).
+- Upstream sync: logo-tabs, files-grip main.js/mod.json and my-toast are 3-way merged (bases in
+  tools/sync-base); files we add inside upstream mods are kept; it commits before/after and pushes to the
+  private backup github.com/edaywalid/herdr-setup.
+- Prayer times: official monthly calendar from api.aladhan.com (method 19 Algeria, only city+country
+  sent), cached in data/prayer/; the current prayer stays shown until the next one (Fajr until sunrise).
+- Panels the user rejected (don't rebuild): Deadlines in Today, Chawan terminal browser, docked Chrome.
+- README has no banner: the user rejected Antigravity's banner (sloppy, and it showed hexxt's workspace,
+  not theirs). A banner must be a real screenshot of this setup, taken when the user says how it should look.
