@@ -70,7 +70,8 @@
     "cmd-shift-a": "mod.open:board",
     "cmd-shift-n": "mod.open:ask",
     "cmd-alt-d": "mod.open:db",
-    "cmd-alt-w": "mod.open:worktrees"
+    "cmd-alt-w": "mod.open:worktrees",
+    "cmd-i": "mod.open:compose"
   },
   "terminal": {
     "cmd-f": "terminal.search",
