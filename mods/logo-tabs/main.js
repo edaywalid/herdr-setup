@@ -1,6 +1,6 @@
 import { View, div, svg, image, PathBuilder, Background } from "gpui-kit";
 import { Button, h_flex, v_flex, ScrollHandle } from "gpui-base";
-import { spaces, panes, checking, run, nextCommand, openOverlay, closeOverlay, props, theme, window, shared, setShared, layout, settings } from "herdr";
+import { spaces, panes, checking, run, nextCommand, openOverlay, closeOverlay, props, theme, window, shared, setShared, layout, settings, terminals, exec, home } from "herdr";
 import { SkyLayer } from "./sky-layer.js";
 import { Entrance, popIn, below } from "./motion.js";
 import { SIDEBAR, DEFAULT_SIDEBAR_WIDTH, expanded, findNode, railWidth, sidebarMode, sidebarWidthKey, resizeSidebar, rememberWidth, toggleSidebar, hideSidebar, showSidebar } from "./sidebar.js";
@@ -40,12 +40,12 @@ function mix(background, foreground, weight) {
 }
 
 // Source Control is a mode of the Files panel.
-const PANELS = ["files", "notes", "docker", "ports", "github", "today", "music", "ccswap"];
+const PANELS = ["files", "notes", "docker", "ports", "github", "today", "music", "discord", "ccswap"];
 // A folded panel (shared "panels.collapsed", set by the panel's title) keeps only its title line: the
 // panels' grip.js COLLAPSED_HEIGHT. PANEL_MIN is the layout's min height for an open panel.
 const COLLAPSED_HEIGHT = 34, PANEL_MIN = 120;
 // The column's width for each panel on top until it is dragged: narrow for widgets, wider for lists.
-const PANEL_WIDTHS = { files: 340, changes: 340, notes: 320, docker: 320, ports: 300, github: 360, today: 300, music: 300, ccswap: 320 };
+const PANEL_WIDTHS = { files: 340, changes: 340, notes: 320, docker: 320, ports: 300, github: 360, today: 300, music: 300, discord: 480, ccswap: 320 };
 const collapsedPanels = () => shared("panels.collapsed") ?? [];
 // A size someone dragged is kept as a "click" that outranks layout.set: resizing records the new one.
 const resizeAll = (column) => {
@@ -181,6 +181,33 @@ export default class Tabs extends View {
       setShared("panels.collapsed", collapsedPanels().filter((x) => x !== id));
     }
     this.saveOpen();
+  }
+
+  // The Discord panel shows a terminal running Discordo in the background (hc name "discord", no tab), so it
+  // stays logged in and opens instantly. Opening the panel starts it again if it isn't running, and points
+  // the block at it.
+  ensureDiscord(root, cx) {
+    const block = findNode(root, "p-discord");
+    if (!block || this.discordBusy) return;
+    const live = terminals().find((x) => x.name === "discord" && x.state === "live");
+    if (live) {
+      if (block.content?.terminal !== live.address && !this.discordSet?.[live.address]) {
+        this.discordSet = { [live.address]: true };
+        const tree = JSON.parse(JSON.stringify(root));
+        findNode(tree, "p-discord").content = { terminal: live.address };
+        run("layout.set", { layout: tree });
+      }
+      return;
+    }
+    this.discordBusy = true;
+    cx.spawn(async (cx) => {
+      try {
+        await exec(`${home()}/.local/bin/hc`, ["run", "--bg", "--json", "--name", "discord", "--no-parent", "--cwd", home(),
+          "--label", "herdr.panel=discord", "--", `${home()}/go/bin/discordo`], { timeout: 15000 });
+      } catch {}
+      this.discordBusy = false;
+      cx.notify();
+    });
   }
 
   // The column's width follows the top panel: its own width (what it was last dragged to, else a default
@@ -536,7 +563,7 @@ export default class Tabs extends View {
       this.selectedIndex = active;
       if (active >= 0) this.scroll.scroll_to_item(active);
     }
-    const enabled = [...(shared("workspace.panels") ?? ["files"]).filter(id => PANELS.includes(id)), "notes", "docker", "ports", "github", "today", "music", "ccswap"];
+    const enabled = [...(shared("workspace.panels") ?? ["files"]).filter(id => PANELS.includes(id)), "notes", "docker", "ports", "github", "today", "music", "discord", "ccswap"];
     const windows = w?.platform === "windows";
     const rowWidth = (this.rowWidth ?? Infinity) / settings().zoom;
     const captions = w?.buttons ? 3 * (windows ? 28 : 22) + 2 * 8 + 16 : 0;
@@ -659,6 +686,7 @@ export default class Tabs extends View {
     const visible = this.open.filter((id) => enabled.includes(id));
     this.applyPanels(root, visible, cx);
     this.applyWidth(root, visible);
+    if (visible.includes("discord")) this.ensureDiscord(root, cx);
     const panelButton = (id, label, icon) => {
       const on = visible.includes(id);
       return h_flex().id(`panel-${id}`).h(28).w(30).flex_none().items_center().justify_center().rounded(8)
@@ -706,6 +734,7 @@ export default class Tabs extends View {
         .when(panelIcons && enabled.includes("github"), el => el.child(panelButton("github", "GitHub", "mods/github/github.svg")))
         .when(panelIcons && enabled.includes("today"), el => el.child(panelButton("today", "Today", "mods/today/today.svg")))
         .when(panelIcons && enabled.includes("music"), el => el.child(panelButton("music", "Music", "mods/now-playing/music.svg")))
+        .when(panelIcons && enabled.includes("discord"), el => el.child(panelButton("discord", "Discord", "my-icons/discord.svg")))
         .when(panelIcons && enabled.includes("ccswap"), el => el.child(panelButton("ccswap", "Accounts", "mods/ccswap-watch/accounts.svg")))
         .when(panelIcons && enabled.includes("meals"), el => el.child(panelButton("meals", "Nutrition", "mods/meals/meals.svg")))
         .when(w?.buttons, el => el.child(h_flex().ml(compact ? 0 : 16).gap(compact ? 4 : 8).flex_none()
