@@ -483,23 +483,6 @@
                       "hidden": true
                     },
                     {
-                      "id": "p-chrome",
-                      "type": "block",
-                      "content": {
-                        "mod": "chrome-dock",
-                        "props": {
-                          "bare": true
-                        }
-                      },
-                      "size": {
-                        "weight": 1
-                      },
-                      "min": 120,
-                      "background": "background",
-                      "radius": 11,
-                      "hidden": true
-                    },
-                    {
                       "id": "p-ccswap",
                       "type": "block",
                       "content": {

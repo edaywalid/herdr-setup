@@ -29,7 +29,7 @@ REPO = "https://github.com/hexxt-git/herdr-config"
 HOME = os.path.expanduser("~")
 APP = os.path.join(HOME, ".config/herdr-app")
 CACHE = os.path.join(HOME, ".cache/herdr-code-upstream")
-OURS = {"ccswap-watch", "docker-watch", "templates", "now-playing", "ports", "today", "board", "ask", "github", "notes", "chrome-dock"}  # our own mods: never replaced
+OURS = {"ccswap-watch", "docker-watch", "templates", "now-playing", "ports", "today", "board", "ask", "github", "notes"}  # our own mods: never replaced
 HELPERS = ("grip.js", "motion.js")  # upstream panel helpers our panels share
 DRY = "--dry-run" in sys.argv
 
@@ -104,7 +104,7 @@ PATCHES = {
 MERGED = ("logo-tabs/main.js", "files-grip/main.js", "files-grip/mod.json", "my-toast/main.js")
 BASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sync-base")
 # Our side panels, added to the layout before Accounts when missing: (block id, mod).
-EXTRA_PANELS = (("p-docker", "docker-watch"), ("p-ports", "ports"), ("p-github", "github"), ("p-notes", "notes"), ("p-chrome", "chrome-dock"), ("p-today", "today"), ("p-music", "now-playing"))
+EXTRA_PANELS = (("p-docker", "docker-watch"), ("p-ports", "ports"), ("p-github", "github"), ("p-notes", "notes"), ("p-today", "today"), ("p-music", "now-playing"))
 
 
 def merge3(rel, staged):
