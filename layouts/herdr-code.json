@@ -279,7 +279,7 @@
         }
       ],
       "size": {
-        "px": 76
+        "px": 287
       },
       "min": 44,
       "max": 480,
@@ -370,6 +370,23 @@
                   "type": "column",
                   "children": [
                     {
+                      "id": "p-music",
+                      "type": "block",
+                      "content": {
+                        "mod": "now-playing",
+                        "props": {
+                          "bare": true
+                        }
+                      },
+                      "size": {
+                        "px": 250
+                      },
+                      "min": 120,
+                      "hidden": true,
+                      "background": "background",
+                      "radius": 11
+                    },
+                    {
                       "id": "p-files",
                       "type": "block",
                       "content": {
@@ -413,9 +430,9 @@
                         }
                       },
                       "size": {
-                        "px": 78
+                        "px": 434
                       },
-                      "min": 78,
+                      "min": 120,
                       "hidden": true,
                       "background": "background",
                       "radius": 11
@@ -430,9 +447,9 @@
                         }
                       },
                       "size": {
-                        "px": 78
+                        "px": 633
                       },
-                      "min": 78,
+                      "min": 120,
                       "hidden": true,
                       "background": "background",
                       "radius": 11
@@ -447,7 +464,7 @@
                         }
                       },
                       "size": {
-                        "px": 169
+                        "px": 1323
                       },
                       "min": 120,
                       "hidden": true,
@@ -464,24 +481,7 @@
                         }
                       },
                       "size": {
-                        "px": 308
-                      },
-                      "min": 120,
-                      "hidden": true,
-                      "background": "background",
-                      "radius": 11
-                    },
-                    {
-                      "id": "p-music",
-                      "type": "block",
-                      "content": {
-                        "mod": "now-playing",
-                        "props": {
-                          "bare": true
-                        }
-                      },
-                      "size": {
-                        "px": 250
+                        "px": 331
                       },
                       "min": 120,
                       "hidden": true,
@@ -525,7 +525,7 @@
                     }
                   ],
                   "size": {
-                    "px": 520
+                    "px": 340
                   },
                   "min": 280,
                   "max": 900,
