@@ -370,6 +370,23 @@
                   "type": "column",
                   "children": [
                     {
+                      "id": "p-chrome",
+                      "type": "block",
+                      "content": {
+                        "mod": "chrome-dock",
+                        "props": {
+                          "bare": true
+                        }
+                      },
+                      "size": {
+                        "weight": 1
+                      },
+                      "min": 120,
+                      "hidden": true,
+                      "background": "background",
+                      "radius": 11
+                    },
+                    {
                       "id": "p-files",
                       "type": "block",
                       "content": {
@@ -529,6 +546,7 @@
                   },
                   "min": 280,
                   "max": 900,
+                  "hidden": true,
                   "padding": 0,
                   "gap": 8,
                   "divider": {
