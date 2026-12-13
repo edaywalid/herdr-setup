@@ -159,3 +159,4 @@
 - No browser inside Herdr: Herdr can't embed web views; a terminal browser (Chawan) and a Chrome window docked
   over the panel were both tried and removed (user found them messy). Don't retry overlays.
 - settings.json terminal_rtl: true (Arabic shows in the right order; letters can't join: Herdr draws cells one by one).
+- Write box (mods/compose, ⌘I): GPUI textarea (joins Arabic, RTL) for the focused terminal; sends with hc send only on ⌘Enter or the Send button (an Esc once delivered text: never send on submit/Esc).
