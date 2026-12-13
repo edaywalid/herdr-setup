@@ -10,7 +10,6 @@ for candidate in \
   fi
 done
 echo "discordo not found." >&2
-echo "Install it via Homebrew:  brew install discordo" >&2
-echo "Or with Go:               go install github.com/ayn2op/discordo@latest" >&2
+echo "Install it with Go:  go install github.com/ayn2op/discordo@latest" >&2
 read -r "?Press Enter to close..."
 exit 1

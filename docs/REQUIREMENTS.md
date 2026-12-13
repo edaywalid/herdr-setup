@@ -36,16 +36,15 @@ Install only the tools for the panels and workflows you want:
 | **GitHub CLI (`gh`)** | GitHub panel, PR worktree checkout, merged-branch detection, Morning Recap | `brew install gh && gh auth login` | GitHub panel shows sign-in prompt |
 | **ccswap** | Accounts panel (Claude / Codex / Antigravity usage & auto-switch) | Install to `~/.local/bin/ccswap` | Accounts panel shows "Not set up" |
 | **OrbStack / Docker** | Docker panel, container ports in Ports panel, Postgres container discovery in DB peek | `brew install --cask orbstack` | Docker panel stays empty |
-| **psql (`libpq`)** | Direct Postgres queries outside Docker in Database peek (`⌥⌘D`) | `brew install libpq` | Still works via `docker exec` for containerized Postgres |
 | **Tailscale** | Secure mobile Remote UI (`:7429`) from your phone on any network | `brew install --cask tailscale` | Remote server binds localhost only (`127.0.0.1`) |
-| **Discordo** | Discord side panel & palette tab | `brew install discordo` or `go install github.com/ayn2op/discordo@latest` | Launcher prints install hint |
+| **Discordo** | Discord side panel & palette tab | `go install github.com/ayn2op/discordo@latest` (not in Homebrew) | Launcher prints install hint |
 | **Spotify** | Music side panel (`⌘⇧M`) & playback shortcuts (`⌥⌘Space`, `⌥⌘.`, `⌥⌘,`) | Spotify.app | Never auto-launches Spotify (`pgrep` guard) |
 | **Coding Agent CLIs** | Agent tabs, sidebar status tracking, Agent Board, New Agent launcher | `claude`, `codex`, `agy`, `omp`, `opencode` | Only installed agents show as ready |
 
 ### One-shot Homebrew Bundle (Recommended)
 
 ```sh
-brew install node ripgrep gh libpq
+brew install node ripgrep gh
 brew install --cask font-jetbrains-mono-nerd-font orbstack tailscale
 ```
 

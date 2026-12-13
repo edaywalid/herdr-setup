@@ -61,7 +61,6 @@ flowchart LR
 ├── programs.json                 # Custom program entries (Antigravity, ccswap, Discord, Video)
 ├── space-logos.example.json      # Template -> copied to gitignored space-logos.json
 │
-├── assets/                       # README banner & visual previews
 ├── docs/                         # Deep-dive documentation (Requirements, Architecture, Shortcuts, Remote, Customization)
 ├── services/                     # macOS LaunchAgent .plist.tmpl templates (__HOME__ placeholder)
 │
