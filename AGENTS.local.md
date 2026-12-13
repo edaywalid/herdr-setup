@@ -156,3 +156,8 @@
 - Discord panel: layout block p-discord = { terminal: <addr> } showing a background hc terminal named "discord"
   (Discordo, label herdr.panel=discord, no tab). logo-tabs.ensureDiscord restarts it when the panel opens and
   points the block at its address. Width 480.
+- Browser: Chawan (brew `cha`, config ~/.config/chawan/config.toml: kitty images, session cookies, JS only on
+  localhost). Panel p-browser (520px) + Discord p-discord are TERM_PANELS in logo-tabs: background hc terminals
+  named "browser"/"discord" (no tab); ensureTerminal restarts the program when its panel opens and re-adds the
+  block (Herdr drops a block whose terminal ended). Palette "Browser" opens a tab; Ports rows have "Preview in
+  Herdr" (cha <url> in a tab). programs.json: cha = Browser, discordo = Discord. Carbonyl rejected (2023 Chromium).

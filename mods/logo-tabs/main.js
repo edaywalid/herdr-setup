@@ -40,12 +40,17 @@ function mix(background, foreground, weight) {
 }
 
 // Source Control is a mode of the Files panel.
-const PANELS = ["files", "notes", "docker", "ports", "github", "today", "music", "discord", "ccswap"];
+const PANELS = ["files", "notes", "docker", "ports", "github", "today", "music", "browser", "discord", "ccswap"];
 // A folded panel (shared "panels.collapsed", set by the panel's title) keeps only its title line: the
 // panels' grip.js COLLAPSED_HEIGHT. PANEL_MIN is the layout's min height for an open panel.
 const COLLAPSED_HEIGHT = 34, PANEL_MIN = 120;
 // The column's width for each panel on top until it is dragged: narrow for widgets, wider for lists.
-const PANEL_WIDTHS = { files: 340, changes: 340, notes: 320, docker: 320, ports: 300, github: 360, today: 300, music: 300, discord: 480, ccswap: 320 };
+const PANEL_WIDTHS = { files: 340, changes: 340, notes: 320, docker: 320, ports: 300, github: 360, today: 300, music: 300, browser: 520, discord: 480, ccswap: 320 };
+// Panels that show a program running in a background terminal (hc name = the panel id, no tab): its argv.
+const TERM_PANELS = {
+  discord: (h) => [`${h}/go/bin/discordo`],
+  browser: () => ["/opt/homebrew/bin/cha", "https://lite.duckduckgo.com/lite/"],
+};
 const collapsedPanels = () => shared("panels.collapsed") ?? [];
 // A size someone dragged is kept as a "click" that outranks layout.set: resizing records the new one.
 const resizeAll = (column) => {
@@ -183,29 +188,40 @@ export default class Tabs extends View {
     this.saveOpen();
   }
 
-  // The Discord panel shows a terminal running Discordo in the background (hc name "discord", no tab), so it
-  // stays logged in and opens instantly. Opening the panel starts it again if it isn't running, and points
-  // the block at it.
-  ensureDiscord(root, cx) {
-    const block = findNode(root, "p-discord");
-    if (!block || this.discordBusy) return;
-    const live = terminals().find((x) => x.name === "discord" && x.state === "live");
+  // Terminal panels (Discord: Discordo; Browser: Chawan) show a program running in a background terminal
+  // named after the panel (no tab), so it keeps its state and opens instantly. Opening the panel starts it
+  // again if it isn't running, and points the block at it.
+  ensureTerminal(id, root, shown, cx) {
+    this.termBusy ??= {};
+    this.termSet ??= {};
+    if (this.termBusy[id]) return;
+    const block = findNode(root, `p-${id}`);
+    const live = terminals().find((x) => x.name === id && x.state === "live");
     if (live) {
-      if (block.content?.terminal !== live.address && !this.discordSet?.[live.address]) {
-        this.discordSet = { [live.address]: true };
-        const tree = JSON.parse(JSON.stringify(root));
-        findNode(tree, "p-discord").content = { terminal: live.address };
-        run("layout.set", { layout: tree });
+      // Herdr drops a block whose terminal ended: put it back (before Accounts), or point it at the new one.
+      if (block?.content?.terminal === live.address || this.termSet[id] === `${live.address}:${Boolean(block)}`) return;
+      this.termSet[id] = `${live.address}:${Boolean(block)}`;
+      const tree = JSON.parse(JSON.stringify(root));
+      const col = findNode(tree, "panel");
+      if (!col) return;
+      const node = findNode(tree, `p-${id}`);
+      if (node) node.content = { terminal: live.address };
+      else {
+        const at = Math.max(0, col.children.findIndex((c) => c.id === "p-ccswap"));
+        col.children.splice(at, 0, { id: `p-${id}`, type: "block", content: { terminal: live.address }, hidden: !shown,
+          size: { weight: 1 }, min: 120, background: "background", radius: 11, padding: [6, 4] });
       }
+      run("layout.set", { layout: tree });
       return;
     }
-    this.discordBusy = true;
+    if (!shown) return;
+    this.termBusy[id] = true;
     cx.spawn(async (cx) => {
       try {
-        await exec(`${home()}/.local/bin/hc`, ["run", "--bg", "--json", "--name", "discord", "--no-parent", "--cwd", home(),
-          "--label", "herdr.panel=discord", "--", `${home()}/go/bin/discordo`], { timeout: 15000 });
+        await exec(`${home()}/.local/bin/hc`, ["run", "--bg", "--json", "--name", id, "--no-parent", "--cwd", home(),
+          "--label", `herdr.panel=${id}`, "--", ...TERM_PANELS[id](home())], { timeout: 15000 });
       } catch {}
-      this.discordBusy = false;
+      this.termBusy[id] = false;
       cx.notify();
     });
   }
@@ -563,7 +579,7 @@ export default class Tabs extends View {
       this.selectedIndex = active;
       if (active >= 0) this.scroll.scroll_to_item(active);
     }
-    const enabled = [...(shared("workspace.panels") ?? ["files"]).filter(id => PANELS.includes(id)), "notes", "docker", "ports", "github", "today", "music", "discord", "ccswap"];
+    const enabled = [...(shared("workspace.panels") ?? ["files"]).filter(id => PANELS.includes(id)), "notes", "docker", "ports", "github", "today", "music", "browser", "discord", "ccswap"];
     const windows = w?.platform === "windows";
     const rowWidth = (this.rowWidth ?? Infinity) / settings().zoom;
     const captions = w?.buttons ? 3 * (windows ? 28 : 22) + 2 * 8 + 16 : 0;
@@ -686,7 +702,7 @@ export default class Tabs extends View {
     const visible = this.open.filter((id) => enabled.includes(id));
     this.applyPanels(root, visible, cx);
     this.applyWidth(root, visible);
-    if (visible.includes("discord")) this.ensureDiscord(root, cx);
+    for (const id of Object.keys(TERM_PANELS)) this.ensureTerminal(id, root, visible.includes(id), cx);
     const panelButton = (id, label, icon) => {
       const on = visible.includes(id);
       return h_flex().id(`panel-${id}`).h(28).w(30).flex_none().items_center().justify_center().rounded(8)
@@ -734,6 +750,7 @@ export default class Tabs extends View {
         .when(panelIcons && enabled.includes("github"), el => el.child(panelButton("github", "GitHub", "mods/github/github.svg")))
         .when(panelIcons && enabled.includes("today"), el => el.child(panelButton("today", "Today", "mods/today/today.svg")))
         .when(panelIcons && enabled.includes("music"), el => el.child(panelButton("music", "Music", "mods/now-playing/music.svg")))
+        .when(panelIcons && enabled.includes("browser"), el => el.child(panelButton("browser", "Browser", "my-icons/globe.svg")))
         .when(panelIcons && enabled.includes("discord"), el => el.child(panelButton("discord", "Discord", "my-icons/discord.svg")))
         .when(panelIcons && enabled.includes("ccswap"), el => el.child(panelButton("ccswap", "Accounts", "mods/ccswap-watch/accounts.svg")))
         .when(panelIcons && enabled.includes("meals"), el => el.child(panelButton("meals", "Nutrition", "mods/meals/meals.svg")))

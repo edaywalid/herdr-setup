@@ -24,6 +24,18 @@
         ]
       },
       "words": "discord chat messages discordo dm"
+    },
+    {
+      "title": "Browser",
+      "command": "tab.new",
+      "args": {
+        "name": "Browser",
+        "argv": [
+          "/opt/homebrew/bin/cha",
+          "https://lite.duckduckgo.com/lite/"
+        ]
+      },
+      "words": "browser web chawan search internet"
     }
   ]
 }

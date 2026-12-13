@@ -229,7 +229,9 @@ export default class Ports extends View {
         .when(Boolean(it.open), (r) => r.child(div().flex_none().size(5).rounded(3).bg(t.blocked).opacity(0.8))))
       .when(hot || asking, (el) => el
         .child(this.icon(t, `cp-${it.key}`, "copy.svg", "Copy URL", (cx) => { cx.write_to_clipboard(this.url(it)); this.note = `Copied ${this.url(it)}`; cx.notify(); cx.timer.after(2000, (cx) => { this.note = null; cx.notify(); }); }))
-        .child(this.icon(t, `op-${it.key}`, "open.svg", "Open in browser", () => exec("/usr/bin/open", [this.url(it)])))
+        .child(this.icon(t, `hv-${it.key}`, "globe.svg", "Preview in Herdr (terminal browser)", () =>
+          run("tab.new", { name: `:${it.ports[0]} preview`, argv: ["/opt/homebrew/bin/cha", this.url(it)] })))
+        .child(this.icon(t, `op-${it.key}`, "open.svg", "Open in your browser", () => exec("/usr/bin/open", [this.url(it)])))
         .child(asking
           ? h_flex().id(`sure-${it.key}`).h(22).px(8).rounded(6).items_center().bg(t.blocked).cursor_pointer()
             .on_click((_e, cx) => { cx.stop_propagation(); this.stop(cx, it); })
