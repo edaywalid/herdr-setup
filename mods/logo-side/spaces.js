@@ -7,6 +7,7 @@ import { div, svg, image } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { spaces, machines, panes, run, openOverlay, exec, hc, shared, setShared, watchFolder, window, checking, layoutOptions, pickFiles, notify, home } from "herdr";
 import { Logos } from "./logos.js";
+import { Runner } from "./runner.js";
 
 // A picture drawn for the first time paints a frame or two late, with nothing to say when: the sidebar
 // redraws shortly after a new logo appears (or it can stay blank until something else redraws).
@@ -57,8 +58,11 @@ function spaceLocations(sp, ps) {
 // path, shown by its name. ~ stands alone on top as "home"; a project right in home or at the root is "other".
 // This machine: projects live under ~/work and ~/study (any depth), grouped by that root.
 const CODE_ROOTS = ["work", "study"];
+// Folder grouping is off on this machine: spaces are nested by hand (shared "space.parents").
+const FOLDER_GROUPS = false;
 export function groupOf(cwd, checkout) {
   const h = home();
+  if (!FOLDER_GROUPS) return "home";
   if (cwd === h) return "home";
   for (const root of CODE_ROOTS) {
     const base = `${h}/${root}`;
@@ -170,6 +174,7 @@ export class SpaceList {
     // Spaces made while this runs wait (at most a moment) for their git, so a
     // worktree appears under its repo instead of jumping there.
     this.shown = new Set(spaces().map((s) => s.id));
+    this.known = new Set(spaces().map((s) => s.id)); // to spot a space made by "New sub-space"
     this.born = {};
     this.pressed = null;
     this.over = null;
@@ -177,6 +182,7 @@ export class SpaceList {
     this.machines = [];
     this.machinesLoaded = false;
     this.logos = new Logos();
+    this.runner = new Runner(cx);
     this.logoOf = {}; // space id -> image path, filled each draw
     this.colorOf = {}; // space id -> its color token, filled each draw
     try {
@@ -185,6 +191,8 @@ export class SpaceList {
       for (const state of Object.values(this.reconnecting)) state.busy = false;
     } catch { this.reconnecting = {}; }
     try { this.folded = new Set(JSON.parse(localStorage.getItem("machines.folded") ?? "[]")); } catch { this.folded = new Set(); }
+    // Arc-style folders: a space with sub-spaces opens (shows them) or closes on click.
+    try { this.subOpen = new Set(JSON.parse(localStorage.getItem("spaces.sub.open") ?? "[]")); } catch { this.subOpen = new Set(); }
     try { this.groupFolded = new Set(JSON.parse(localStorage.getItem("spaces.groups.folded") ?? "[]")); } catch { this.groupFolded = new Set(); }
     if (checking()) return;
     this.refreshMachines(cx);
@@ -206,6 +214,16 @@ export class SpaceList {
     }
     const now = Date.now();
     const sp = spaces(), ms = machines();
+    // "New sub-space" (space menu) asks here: the first space that appears after it becomes the child.
+    const fresh = sp.filter((s) => !this.known.has(s.id));
+    for (const s of fresh) this.known.add(s.id);
+    const sub = shared("space.sub-request");
+    if (sub && now - sub.at > 15000) setShared("space.sub-request", null);
+    else if (sub && fresh.length) {
+      setShared("space.sub-request", null);
+      setShared("space.parents", { ...(shared("space.parents") ?? {}), [fresh[0].id]: sub.parent });
+      cx.notify();
+    }
     for (const s of sp) if (!this.shown.has(s.id)) this.born[s.id] ??= now;
     const due = this.due(now, sp, panes(), ms);
     if (due.size) this.refreshGit(due, cx);
@@ -441,7 +459,7 @@ export class SpaceList {
       if (!worktrees.has(r.g.repo)) worktrees.set(r.g.repo, []);
       worktrees.get(r.g.repo).push({ ...r, tree: true });
     }
-    const units = [];
+    let units = [];
     const placed = new Set(); // repos whose worktrees are listed (under the first of its spaces)
     for (const r of list) {
       if (nested(r)) continue;
@@ -452,6 +470,26 @@ export class SpaceList {
       }
       units.push(unit);
     }
+    // Sub-spaces (set by hand, one level): each unit whose head has a parent moves under the parent's unit.
+    const par = shared("space.parents") ?? {};
+    const ids = new Set(sp.map((s) => s.id));
+    const parentOf = (id) => {
+      const p = par[id];
+      return p && p !== id && ids.has(p) && !(par[p] && ids.has(par[p])) ? p : null;
+    };
+    const kids = new Map();
+    const tops = [];
+    for (const u of units) {
+      const p = u[0].w.machine == null ? parentOf(u[0].w.id) : null;
+      if (p) { if (!kids.has(p)) kids.set(p, []); kids.get(p).push(u); } else tops.push(u);
+    }
+    units = tops.map((u) => {
+      const k = kids.get(u[0].w.id);
+      if (!k) return u;
+      kids.delete(u[0].w.id);
+      return [{ ...u[0], kids: true }, ...u.slice(1), ...k.flatMap((c) => c.map((r) => ({ ...r, sub: true, parent: u[0].w.id, group: u[0].group })))];
+    });
+    for (const k of kids.values()) units.push(...k); // parent isn't a list head (a worktree): stay top-level
     // This computer's spaces by group (a checkout with its worktrees stays together); other machines keep their order after.
     // Groups keep the order of their first space in Herdr's list.
     const first = new Map();
@@ -517,6 +555,7 @@ export class SpaceList {
       if (group !== "home" && group !== last) items.push(this.groupHead(t, group));
       last = group;
       if (group !== "home" && this.groupFolded.has(groupName(group))) continue;
+      if (r.sub && !this.subOpen.has(r.parent) && !r.w.active) continue;
       if (r.w.active) active = items.length;
       items.push(draw(r));
     }
@@ -647,7 +686,7 @@ export class SpaceList {
         .child(svg("mods/viewer/icons/arrow-down.svg").size(10)).child(String(g.behind))));
   }
 
-  row({ w, i, g, tree }, t, fill, fromIndex, sp) {
+  row({ w, i, g, tree, sub, kids }, t, fill, fromIndex, sp) {
     const on = w.active;
     return v_flex()
       .relative()
@@ -686,7 +725,15 @@ export class SpaceList {
         if (from !== null && over === w.id && from !== w.id) {
           const index = spaces().findIndex(s => s.id === w.id);
           if (index !== -1) run("space.move", { id: from, index: index + 1 });
-        } else if (from === w.id) run("space.select", { id: w.id });
+        } else if (from === w.id) {
+          // A folder space: clicking it when shown (or closed) toggles its sub-spaces; otherwise it opens.
+          if (kids) {
+            const open = this.subOpen.has(w.id);
+            if (open && w.active) this.subOpen.delete(w.id); else this.subOpen.add(w.id);
+            this.save("spaces.sub.open", [...this.subOpen]);
+          }
+          run("space.select", { id: w.id });
+        }
         cx.notify();
       })
       .on_mouse_down("right", () => this.menu(w))
@@ -694,14 +741,18 @@ export class SpaceList {
         h_flex()
           .gap(9)
           .items_center()
+          .when(Boolean(sub), el => el.pl(18))
           .when(Boolean(tree), el => el.pl(22).child(svg("mods/workspace-chrome/branch.svg").size(13).flex_none().text_color(t.dim)))
           .when(!tree, el => el.child(h_flex().w(16).flex_none().items_center().justify_center()
             .child(spaceMark(this.logoOf[w.id], w.name, t, fill, 16))))
           .child(div().flex_initial().min_w(SIDE_MIN).truncate().text_color(on ? t.foreground : t.muted).child(displayName(w)))
           .child(g ? this.gitTail(g, tree, w.name, t) : div().flex_1())
+          .when(Boolean(kids), el => el.child(svg(`mods/workspace-chrome/chevron-${this.subOpen.has(w.id) ? "down" : "right"}.svg`)
+            .size(12).flex_none().text_color(t.dim)))
           .when(w.status === "working", el => el.child(svg("mods/workspace-chrome/spinner.svg").size(12).flex_none().text_color(t.working).spin(900)))
           .when(w.status === "blocked" || w.status === "done", el => el.child(h_flex().size(12).flex_none().items_center().justify_center()
-            .child(div().size(6).rounded(3).bg(t[w.status])))),
+            .child(div().size(6).rounded(3).bg(t[w.status]))))
+          .children([this.runner.button(t, w)].filter(Boolean)),
       );
   }
 

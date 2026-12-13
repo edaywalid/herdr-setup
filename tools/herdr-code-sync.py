@@ -30,7 +30,7 @@ HOME = os.path.expanduser("~")
 APP = os.path.join(HOME, ".config/herdr-app")
 CACHE = os.path.join(HOME, ".cache/herdr-code-upstream")
 OURS = {
-    "ask", "board", "ccswap-watch", "changes-grip", "compose", "db",
+    "ask", "board", "ccswap-watch", "changes-grip", "clickup-tasks", "compose", "db",
     "docker-watch", "github", "notes", "now-playing", "open-prs",
     "ports", "recap", "templates", "today", "worktrees",
 }  # our own mods: never replaced
@@ -100,16 +100,50 @@ def patch_tabs(s):
     return s
 
 
+# The Run button (logo-side/runner.js is our own file, kept by the copy below): each edit adds text before or after an anchor.
+def run_button(rel, marker, edits):
+    def patch(s):
+        if marker in s:
+            return s
+        for before, anchor, after in edits:
+            if s.count(anchor) != 1:
+                raise RuntimeError(f"can't re-apply: {rel}: Run button")
+            s = s.replace(anchor, before + anchor + after)
+        return s
+    return patch
+
+
+RUN_SPACES = run_button("logo-side/spaces.js", "./runner.js", [
+    ("", 'import { Logos } from "./logos.js";\n', 'import { Runner } from "./runner.js";\n'),
+    ("", "    this.logos = new Logos();\n", "    this.runner = new Runner(cx);\n"),
+    ("", "            .child(div().size(6).rounded(3).bg(t[w.status]))))", "\n          .children([this.runner.button(t, w)].filter(Boolean))"),
+])
+RUN_MENU = run_button("logo-side/menus.js", "./runner.js", [
+    ("", 'import { Entrance, popIn } from "./motion.js";\n', 'import { runEnv, runState } from "./runner.js";\n'),
+    ('    const askRun = (action, env) => () => { setShared("space.run-request", { space: id, action, env }); closeOverlay(props().overlay); };\n    const state = runState(id), env = runEnv(id);\n    const runItems = self?.machine ? [] : [\n      ...(state ? [{ label: state === "failed" ? `Show failed run (${env})` : state === "setup" ? "Cancel automatic start" : `Stop ${env}`, icon: "terminal", action: askRun("press") }]\n        : ["dev", "staging", "prod"].map(e => ({ label: `Run ${e}`, icon: "terminal", action: askRun("press", e) }))),\n      { label: `Fix ${env} script with agent`, icon: "settings", action: askRun("fix") },\n    ];\n', '    return [\n      command("Rename"', ""),
+    ('      ...runItems,\n', '      command("Rename"', ""),
+])
+RUN_MAIN = run_button("logo-side/main.js", "run-project", [
+    ("", "      this.scroll = ScrollHandle.new();\n", '      // "Run or stop project" in the palette; run-<space id> names a space.\n      if (persist) cx.spawn(async cx => {\n        for (;;) {\n          const command = await nextCommand();\n          if (!command?.startsWith("run-")) continue;\n          // run-<space id>, run-staging-<space id>, or run-prod-<space id> (sent once prod is confirmed).\n          const [, env, named] = /^run-(?:(staging|prod)-)?(.+)$/.exec(command);\n          const id = named === "project" ? spaces().find(s => s.active)?.id : named;\n          if (id) this.spaces.runner.press(id, cx, env, true);\n        }\n      });\n'),
+])
+RUN_PALETTE = run_button("logo-side/mod.json", "run-project", [
+    ("", '  "palette": [\n', '    { "title": "Run or stop project", "command": "logo-side.run-project", "words": "start dev server launch" },\n'),
+])
+
+
 PATCHES = {
     "logo-side/detect.js": patch_detect,
-    "logo-side/spaces.js": patch_spaces,
+    "logo-side/spaces.js": lambda s: RUN_SPACES(patch_spaces(s)),
+    "logo-side/menus.js": RUN_MENU,
+    "logo-side/main.js": RUN_MAIN,
+    "logo-side/mod.json": RUN_PALETTE,
 }
 # Upstream files we changed a lot (panels Docker/Ports/Today/Music, content-sized panels, fold fixes):
 # a 3-way merge of our live file, the upstream version it came from (tools/sync-base) and the new one.
 MERGED = ("logo-tabs/main.js", "files-grip/main.js", "files-grip/mod.json", "my-toast/main.js")
 BASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sync-base")
 # Our side panels, added to the layout before Accounts when missing: (block id, mod).
-EXTRA_PANELS = (("p-docker", "docker-watch"), ("p-ports", "ports"), ("p-github", "github"), ("p-notes", "notes"), ("p-today", "today"), ("p-music", "now-playing"))
+EXTRA_PANELS = (("p-docker", "docker-watch"), ("p-ports", "ports"), ("p-github", "github"), ("p-clickup", "clickup-tasks"), ("p-notes", "notes"), ("p-today", "today"), ("p-music", "now-playing"))
 
 
 def merge3(rel, staged):

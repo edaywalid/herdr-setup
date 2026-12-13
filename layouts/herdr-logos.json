@@ -414,6 +414,23 @@
                       "hidden": true
                     },
                     {
+                      "id": "p-clickup",
+                      "type": "block",
+                      "content": {
+                        "mod": "clickup-tasks",
+                        "props": {
+                          "bare": true
+                        }
+                      },
+                      "size": {
+                        "weight": 1
+                      },
+                      "min": 120,
+                      "background": "background",
+                      "radius": 11,
+                      "hidden": true
+                    },
+                    {
                       "id": "p-notes",
                       "type": "block",
                       "content": {

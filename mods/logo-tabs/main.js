@@ -40,7 +40,7 @@ function mix(background, foreground, weight) {
 }
 
 // Source Control is a mode of the Files panel.
-const PANELS = ["files", "notes", "docker", "ports", "github", "today", "music", "discord", "ccswap"];
+const PANELS = ["files", "notes", "docker", "ports", "github", "clickup", "today", "music", "discord", "ccswap"];
 // A folded panel (shared "panels.collapsed", set by the panel's title) keeps only its title line: the
 // panels' grip.js COLLAPSED_HEIGHT. PANEL_MIN is the layout's min height for an open panel.
 const COLLAPSED_HEIGHT = 34, PANEL_MIN = 120;
@@ -581,7 +581,7 @@ export default class Tabs extends View {
       this.selectedIndex = active;
       if (active >= 0) this.scroll.scroll_to_item(active);
     }
-    const enabled = [...(shared("workspace.panels") ?? ["files"]).filter(id => PANELS.includes(id)), "notes", "docker", "ports", "github", "today", "music", "discord", "ccswap"];
+    const enabled = [...(shared("workspace.panels") ?? ["files"]).filter(id => PANELS.includes(id)), "notes", "docker", "ports", "github", "clickup", "today", "music", "discord", "ccswap"];
     const windows = w?.platform === "windows";
     const rowWidth = (this.rowWidth ?? Infinity) / settings().zoom;
     const captions = w?.buttons ? 3 * (windows ? 28 : 22) + 2 * 8 + 16 : 0;
@@ -702,6 +702,11 @@ export default class Tabs extends View {
     this.takeSwap();
     this.enabledNow = enabled;
     let visible = this.open.filter((id) => enabled.includes(id));
+    // GitHub brings ClickUp (assigned tasks) in right under it.
+    if (visible.includes("github")) {
+      visible = visible.filter((id) => id !== "clickup");
+      visible.splice(visible.indexOf("github") + 1, 0, "clickup");
+    }
     // Discord brings the Music panel (Spotify) in right under it.
     if (visible.includes("discord")) {
       visible = visible.filter((id) => id !== "music");
