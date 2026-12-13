@@ -380,6 +380,24 @@
                       "hidden": true
                     },
                     {
+                      "id": "p-discord",
+                      "type": "block",
+                      "size": {
+                        "weight": 1
+                      },
+                      "min": 120,
+                      "background": "background",
+                      "radius": 11,
+                      "hidden": true,
+                      "content": {
+                        "terminal": "t23"
+                      },
+                      "padding": [
+                        6,
+                        4
+                      ]
+                    },
+                    {
                       "id": "p-music",
                       "type": "block",
                       "content": {

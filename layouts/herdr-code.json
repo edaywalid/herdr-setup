@@ -430,7 +430,7 @@
                         }
                       },
                       "size": {
-                        "px": 310
+                        "px": 489
                       },
                       "min": 120,
                       "hidden": true,
@@ -447,7 +447,7 @@
                         }
                       },
                       "size": {
-                        "px": 470
+                        "px": 687
                       },
                       "min": 120,
                       "hidden": true,
@@ -464,7 +464,7 @@
                         }
                       },
                       "size": {
-                        "weight": 1
+                        "px": 1323
                       },
                       "min": 120,
                       "hidden": true,
@@ -501,12 +501,30 @@
                         "px": 250
                       },
                       "min": 120,
+                      "hidden": true,
                       "background": "background",
                       "radius": 11
+                    },
+                    {
+                      "id": "p-discord",
+                      "type": "block",
+                      "content": {
+                        "terminal": "t23"
+                      },
+                      "size": {
+                        "weight": 1
+                      },
+                      "min": 120,
+                      "background": "background",
+                      "radius": 11,
+                      "padding": [
+                        6,
+                        4
+                      ]
                     }
                   ],
                   "size": {
-                    "px": 300
+                    "px": 480
                   },
                   "min": 280,
                   "max": 900,

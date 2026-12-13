@@ -153,3 +153,6 @@
 - Discord: user runs Discordo (~/go/bin/discordo, go install; not in PATH) by hand in a tab: palette "Discord"
   (templates/mod.json), programs.json "discordo" shows as Discord (my-icons/discord.svg). User logs in
   themselves; never automate it or wire agents/notifications to it (user-token automation = ToS + account risk).
+- Discord panel: layout block p-discord = { terminal: <addr> } showing a background hc terminal named "discord"
+  (Discordo, label herdr.panel=discord, no tab). logo-tabs.ensureDiscord restarts it when the panel opens and
+  points the block at its address. Width 480.

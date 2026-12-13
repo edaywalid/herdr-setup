@@ -155,6 +155,12 @@ def build_layout(src_path):
                 b.update(id=block, hidden=True, size={"weight": 1},
                          content={"mod": mod, "props": dict(cc.get("content", {}).get("props", {}))})
                 kids.insert(kids.index(cc), b)
+        # The Discord panel is a terminal block (Discordo in the background): carried over from the live layout.
+        if not any(c.get("id") == "p-discord" for c in kids):
+            live = find(json.load(open(os.path.join(APP, "layouts/herdr-code.json"))), "p-discord")
+            cc = next((c for c in kids if c.get("id") == "p-ccswap"), None)
+            if live and cc:
+                kids.insert(kids.index(cc), live)
         col["children"] = kids
     return d
 
