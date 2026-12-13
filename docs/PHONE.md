@@ -1,6 +1,6 @@
-# Phone Remote Control & Idle Alerts
+# Your phone
 
-Monitor, approve, stop, or reply to coding agents running on your Mac directly from your phone — over any Wi-Fi or cellular connection — without exposing anything to the public internet.
+Monitor, approve, stop, or reply to coding agents running on your Mac directly from your phone, over any Wi-Fi or cellular connection, without exposing anything to the public internet.
 
 ---
 
@@ -19,7 +19,7 @@ sequenceDiagram
     Ntfy->>Phone: Push notification with Open link
     Phone->>Remote: GET / (Tailscale 100.64.0.0/10 + Auth Cookie)
     Remote->>Agent: Read live screen tail & summary
-    Remote-->>Phone: Render action cards (Approve / Deny / Stop / Reply)
+    Remote-->>Phone: Render agent cards: its last message, its choices, Stop, a reply box
     Phone->>Remote: POST action
     Remote->>Agent: hc send (exact keystroke / reply)
 ```
@@ -27,7 +27,7 @@ sequenceDiagram
 ### Security Model
 - **Network allowlist**: `tools/herdr-remote.py` rejects every connection outside `127.0.0.1` and Tailscale's CGNAT range (`100.64.0.0/10`).
 - **One-time 6-digit pairing**: Tokens never cross `ntfy.sh` or chat apps. Your Mac generates a short-lived 6-digit pairing code (valid for 10 minutes, max 5 attempts, single-use) that exchanges for an `HttpOnly` cookie backed by `tools/remote-token.txt` (`chmod 600`, gitignored).
-- **Zero-leak push alerts**: Notifications sent to `ntfy.sh` contain only the program name and space name — never terminal output, code, or tokens.
+- **Zero-leak push alerts**: Notifications sent to `ntfy.sh` contain only the program name and space name, never terminal output, code, or tokens.
 
 ---
 

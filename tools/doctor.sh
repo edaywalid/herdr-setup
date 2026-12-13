@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Herdr Setup Doctor — checks prerequisites, optional integrations, built helpers,
+# Herdr Setup Doctor, checks prerequisites, optional integrations, built helpers,
 # LaunchAgents, shell wiring, and (with --mods) runs `herdr-app check` on all active mods.
 set -uo pipefail
 
@@ -49,7 +49,7 @@ head "Core requirements"
 if [[ "$(uname -s)" == "Darwin" ]]; then
   ok "macOS" "$(sw_vers -productVersion 2>/dev/null || echo Darwin) ($(uname -m))"
 else
-  warn "Operating system" "$(uname -s) — macOS-only helpers (Swift, LaunchAgents, Spotify) will be skipped"
+  warn "Operating system" "$(uname -s), macOS-only helpers (Swift, LaunchAgents, Spotify) will be skipped"
 fi
 
 if [[ -d "/Applications/Herdr.app" ]]; then
@@ -57,19 +57,19 @@ if [[ -d "/Applications/Herdr.app" ]]; then
 elif [[ -d "$HOME/Applications/Herdr.app" ]]; then
   ok "Herdr.app" "$HOME/Applications/Herdr.app"
 else
-  fail "Herdr.app" "Not found in /Applications or ~/Applications — install from https://herdr.dev"
+  fail "Herdr.app" "Not found in /Applications or ~/Applications, install from https://herdr.dev"
 fi
 
 if p=$(find_bin herdr-app "$HOME/.local/bin/herdr-app"); then
   ok "herdr-app CLI" "$p"
 else
-  fail "herdr-app CLI" "Missing — enable CLI in Herdr.app settings"
+  fail "herdr-app CLI" "Missing, enable CLI in Herdr.app settings"
 fi
 
 if p=$(find_bin hc "$HOME/.local/bin/hc"); then
   ok "hc (Herdr Core)" "$p"
 else
-  fail "hc (Herdr Core)" "Missing — required for remote, keep-awake, Discord panel & Write box"
+  fail "hc (Herdr Core)" "Missing, required for remote, keep-awake, Discord panel & Write box"
 fi
 
 if p=$(find_bin git); then ok "git" "$(git --version | awk '{print $3}')"; else fail "git" "Install Xcode Command Line Tools"; fi
@@ -89,36 +89,36 @@ font_hits=( "$HOME/Library/Fonts"/*[Jj]et[Bb]rains*(N) /Library/Fonts/*[Jj]et[Bb
 if (( ${#font_hits[@]} > 0 )); then
   ok "JetBrainsMono Nerd Font" "installed"
 else
-  warn "JetBrainsMono Nerd Font" "Not found — install with: brew install --cask font-jetbrains-mono-nerd-font"
+  warn "JetBrainsMono Nerd Font" "Not found, install with: brew install --cask font-jetbrains-mono-nerd-font"
 fi
 
 # 2. Optional integrations
 head "Optional integrations"
-if p=$(find_bin rg /opt/homebrew/bin/rg /usr/local/bin/rg); then ok "ripgrep (rg)" "Code Search (⌃⌥F)"; else warn "ripgrep (rg)" "brew install ripgrep — enables fast Code Search"; fi
+if p=$(find_bin rg /opt/homebrew/bin/rg /usr/local/bin/rg); then ok "ripgrep (rg)" "Code Search (⌃⌥F)"; else warn "ripgrep (rg)" "brew install ripgrep, enables fast Code Search"; fi
 if p=$(find_bin gh /opt/homebrew/bin/gh /usr/local/bin/gh); then
   if "$p" auth status >/dev/null 2>&1; then
-    ok "GitHub CLI (gh)" "authenticated — GitHub panel, PR worktrees & Recap"
+    ok "GitHub CLI (gh)" "authenticated, GitHub panel, PR worktrees & Recap"
   else
-    warn "GitHub CLI (gh)" "installed, not logged in — run: gh auth login"
+    warn "GitHub CLI (gh)" "installed, not logged in, run: gh auth login"
   fi
 else
-  warn "GitHub CLI (gh)" "brew install gh — enables GitHub panel & PR checkout"
+  warn "GitHub CLI (gh)" "brew install gh, enables GitHub panel & PR checkout"
 fi
-if p=$(find_bin ccswap "$HOME/.local/bin/ccswap"); then ok "ccswap" "Accounts panel usage & auto-switch"; else warn "ccswap" "Optional — powers Accounts panel usage tracking"; fi
+if p=$(find_bin ccswap "$HOME/.local/bin/ccswap"); then ok "ccswap" "Accounts panel usage & auto-switch"; else warn "ccswap" "Optional, powers Accounts panel usage tracking"; fi
 if p=$(find_bin docker /Applications/OrbStack.app/Contents/MacOS/xbin/docker /opt/homebrew/bin/docker); then
   ok "Docker / OrbStack" "$p"
 else
-  warn "Docker / OrbStack" "Optional — powers Docker panel, DB peek & Ports containers"
+  warn "Docker / OrbStack" "Optional, powers Docker panel, DB peek & Ports containers"
 fi
 if p=$(find_bin tailscale "$HOME/.local/bin/tailscale" /Applications/Tailscale.app/Contents/MacOS/Tailscale); then
   ok "Tailscale" "Phone Remote web UI (:7429)"
 else
-  warn "Tailscale" "Optional — enables secure phone Remote UI over tailnet"
+  warn "Tailscale" "Optional, enables secure phone Remote UI over tailnet"
 fi
 if p=$(find_bin discordo /opt/homebrew/bin/discordo /usr/local/bin/discordo "$HOME/go/bin/discordo"); then
   ok "discordo" "Discord side panel & tab ($p)"
 else
-  warn "discordo" "Optional — go install github.com/ayn2op/discordo@latest (Discord panel)"
+  warn "discordo" "Optional, go install github.com/ayn2op/discordo@latest (Discord panel)"
 fi
 
 # AI agents found
@@ -134,23 +134,23 @@ fi
 
 # 3. Built helpers & personal configs
 head "Setup artifacts & configs"
-[[ -x "$APP/tools/bin/herdr-hotkeys" ]] && ok "tools/bin/herdr-hotkeys" "compiled" || warn "tools/bin/herdr-hotkeys" "Not built — run ./setup.sh --build"
-[[ -x "$APP/tools/bin/HerdrCalendar.app/Contents/MacOS/cal-today" ]] && ok "HerdrCalendar.app" "compiled" || warn "HerdrCalendar.app" "Not built — run ./setup.sh --build"
-[[ -x "$APP/tools/bin/cal-today.sh" ]] && ok "tools/bin/cal-today.sh" "present" || warn "tools/bin/cal-today.sh" "Missing — run ./setup.sh --build"
+[[ -x "$APP/tools/bin/herdr-hotkeys" ]] && ok "tools/bin/herdr-hotkeys" "compiled" || warn "tools/bin/herdr-hotkeys" "Not built, run ./setup.sh --build"
+[[ -x "$APP/tools/bin/HerdrCalendar.app/Contents/MacOS/cal-today" ]] && ok "HerdrCalendar.app" "compiled" || warn "HerdrCalendar.app" "Not built, run ./setup.sh --build"
+[[ -x "$APP/tools/bin/cal-today.sh" ]] && ok "tools/bin/cal-today.sh" "present" || warn "tools/bin/cal-today.sh" "Missing, run ./setup.sh --build"
 [[ -x "$APP/tools/discord-run.sh" ]] && ok "tools/discord-run.sh" "executable" || warn "tools/discord-run.sh" "Missing or not executable"
 
 for cfg in "space-logos.json" "mods/templates/templates.json" "mods/today/today.json"; do
   if [[ -f "$APP/$cfg" ]]; then
     ok "$cfg" "configured"
   else
-    warn "$cfg" "Missing — run ./setup.sh --configs to seed from example"
+    warn "$cfg" "Missing, run ./setup.sh --configs to seed from example"
   fi
 done
 
 if [[ -f "$HOME/.zshrc" ]] && grep -q "files-grip/bin" "$HOME/.zshrc" 2>/dev/null; then
   ok "~/.zshrc open shim" "installed"
 else
-  warn "~/.zshrc open shim" "Not wired — run ./setup.sh --shell"
+  warn "~/.zshrc open shim" "Not wired, run ./setup.sh --shell"
 fi
 
 # 4. LaunchAgents
@@ -159,11 +159,11 @@ uid=$(id -u)
 for svc in com.herdr.keepawake com.herdr.remote com.herdr.hotkeys; do
   plist="$HOME/Library/LaunchAgents/$svc.plist"
   if [[ ! -f "$plist" ]]; then
-    warn "$svc" "Not installed — run ./setup.sh --services"
+    warn "$svc" "Not installed, run ./setup.sh --services"
   elif launchctl print "gui/$uid/$svc" >/dev/null 2>&1; then
     ok "$svc" "loaded"
   else
-    warn "$svc" "Installed but not loaded — launchctl bootstrap gui/$uid $plist"
+    warn "$svc" "Installed but not loaded, launchctl bootstrap gui/$uid $plist"
   fi
 done
 
