@@ -20,7 +20,9 @@
       "args": {
         "name": "Discord",
         "argv": [
-          "/Users/user/go/bin/discordo"
+          "/bin/zsh",
+          "-c",
+          "exec \"$HOME/.config/herdr-app/tools/discord-run.sh\""
         ]
       },
       "words": "discord chat messages discordo dm"

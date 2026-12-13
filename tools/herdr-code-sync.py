@@ -29,9 +29,14 @@ REPO = "https://github.com/hexxt-git/herdr-config"
 HOME = os.path.expanduser("~")
 APP = os.path.join(HOME, ".config/herdr-app")
 CACHE = os.path.join(HOME, ".cache/herdr-code-upstream")
-OURS = {"ccswap-watch", "docker-watch", "templates", "now-playing", "ports", "today", "board", "ask", "github", "notes"}  # our own mods: never replaced
+OURS = {
+    "ask", "board", "ccswap-watch", "changes-grip", "compose", "db",
+    "docker-watch", "github", "notes", "now-playing", "open-prs",
+    "ports", "recap", "templates", "today", "worktrees",
+}  # our own mods: never replaced
 HELPERS = ("grip.js", "motion.js")  # upstream panel helpers our panels share
 DRY = "--dry-run" in sys.argv
+NO_PUSH = "--no-push" in sys.argv
 
 
 def say(msg):
@@ -175,8 +180,8 @@ def snapshot(message):
     r = subprocess.run(["git", "-C", APP, "commit", "-q", "-m", message], capture_output=True, text=True)
     if r.returncode == 0:
         say(f"git: {message}")
-        # The private backup (github.com/edaywalid/herdr-setup), when this repo has one.
-        if subprocess.run(["git", "-C", APP, "remote", "get-url", "origin"], capture_output=True).returncode == 0:
+        # Push to the configured backup remote unless --no-push was passed.
+        if not NO_PUSH and subprocess.run(["git", "-C", APP, "remote", "get-url", "origin"], capture_output=True).returncode == 0:
             subprocess.run(["git", "-C", APP, "push", "-q"], capture_output=True, timeout=120)
 
 

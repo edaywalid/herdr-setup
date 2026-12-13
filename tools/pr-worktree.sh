@@ -13,5 +13,9 @@ if [[ ! -e $dest ]]; then
   git -C "$repo" worktree add --quiet --detach "$dest" "$base" >&2
 fi
 cd "$dest"
-/opt/homebrew/bin/gh pr checkout "$n" --branch "pr-$n" >&2
+GH=$(command -v gh 2>/dev/null || true)
+[[ -z "$GH" && -x /opt/homebrew/bin/gh ]] && GH=/opt/homebrew/bin/gh
+[[ -z "$GH" && -x /usr/local/bin/gh ]] && GH=/usr/local/bin/gh
+[[ -z "$GH" ]] && { echo "gh CLI not found (brew install gh)" >&2; exit 2; }
+"$GH" pr checkout "$n" --branch "pr-$n" >&2
 print -r -- "$dest"

@@ -14,7 +14,7 @@ export function currentProject() {
   // one project whose terminal moved home is still "from" that project).
   const here = f?.cwd || s.folder;
   if (!here || here === home()) return null;
-  // A named project space containing it (bortocall for ~/work/bortocall/core), else a guess from the path.
+  // A named project space containing it (my-app for ~/work/my-app/core), else a guess from the path.
   const owner = spaces()
     .filter((x) => !x.machine && x.folder && x.folder !== home() && inside(here, x.folder))
     .sort((a, b) => b.folder.length - a.folder.length)[0];
@@ -59,7 +59,7 @@ export class Scope {
     try { localStorage.setItem("hidden", "[]"); } catch {}
   }
 
-  // Header chip: "bortocall" (this project only) or "All"; a click switches.
+  // Header chip: "my-app" (this project only) or "All"; a click switches.
   chip(t, id) {
     const p = currentProject();
     const here = this.mode === "here";

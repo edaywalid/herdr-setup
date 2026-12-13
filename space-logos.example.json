@@ -1,0 +1,6 @@
+{
+  "_help": "Folder -> logo. Value: an image path (absolute, ~/..., or relative to the folder), or \"none\" for the letter tile. The longest matching folder wins; an entry for a folder above a repo only replaces the letter tile of repos without a logo. The \"~\" entry applies to the home space only. Unlisted folders use .herdr/logo.svg|png in the repo, else the repo's favicon or logo.",
+  "~": "~/.config/herdr-app/my-icons/home.svg",
+  "~/work/my-app": "apps/web/public/favicon.svg",
+  "~/study/my-project": "assets/logo.svg"
+}
