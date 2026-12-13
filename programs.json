@@ -30,13 +30,6 @@
       "tint": true,
       "tile": "#5865f2",
       "color": "#ffffff"
-    },
-    "cha": {
-      "name": "Browser",
-      "icon": "my-icons/globe.svg",
-      "tint": true,
-      "tile": "#407ed6",
-      "color": "#ffffff"
     }
   },
   "interpreters": [
