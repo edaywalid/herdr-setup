@@ -156,3 +156,8 @@
 - Discord panel: layout block p-discord = { terminal: <addr> } showing a background hc terminal named "discord"
   (Discordo, label herdr.panel=discord, no tab). logo-tabs.ensureDiscord restarts it when the panel opens and
   points the block at its address. Width 480.
+- Chrome panel (globe icon, p-chrome, mods/chrome-dock): an empty dock; tools/chrome-dock.sh (AppleScript +
+  `open -na "Google Chrome" --args --app=`) shows ONE Chrome app window (user's normal profile) over the panel's
+  screen rect = tools/bin/herdr-frame (CGWindowList, from tools/src/herdr-frame.swift) + the dock's bounds learnt
+  from pointer moves; hides it when the panel closes; re-snaps every 2 s while open. Window id in
+  tools/chrome-dock.state (ignored). Ports "Open" goes into it when the panel is open. Chawan was removed.

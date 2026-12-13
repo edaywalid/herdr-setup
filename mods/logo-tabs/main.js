@@ -40,12 +40,12 @@ function mix(background, foreground, weight) {
 }
 
 // Source Control is a mode of the Files panel.
-const PANELS = ["files", "notes", "docker", "ports", "github", "today", "music", "discord", "ccswap"];
+const PANELS = ["files", "notes", "docker", "ports", "github", "today", "music", "chrome", "discord", "ccswap"];
 // A folded panel (shared "panels.collapsed", set by the panel's title) keeps only its title line: the
 // panels' grip.js COLLAPSED_HEIGHT. PANEL_MIN is the layout's min height for an open panel.
 const COLLAPSED_HEIGHT = 34, PANEL_MIN = 120;
 // The column's width for each panel on top until it is dragged: narrow for widgets, wider for lists.
-const PANEL_WIDTHS = { files: 340, changes: 340, notes: 320, docker: 320, ports: 300, github: 360, today: 300, music: 300, discord: 480, ccswap: 320 };
+const PANEL_WIDTHS = { files: 340, changes: 340, notes: 320, docker: 320, ports: 300, github: 360, today: 300, music: 300, chrome: 520, discord: 480, ccswap: 320 };
 // Panels that show a program running in a background terminal (hc name = the panel id, no tab): its argv.
 const TERM_PANELS = {
   discord: (h) => [`${h}/go/bin/discordo`],
@@ -578,7 +578,7 @@ export default class Tabs extends View {
       this.selectedIndex = active;
       if (active >= 0) this.scroll.scroll_to_item(active);
     }
-    const enabled = [...(shared("workspace.panels") ?? ["files"]).filter(id => PANELS.includes(id)), "notes", "docker", "ports", "github", "today", "music", "discord", "ccswap"];
+    const enabled = [...(shared("workspace.panels") ?? ["files"]).filter(id => PANELS.includes(id)), "notes", "docker", "ports", "github", "today", "music", "chrome", "discord", "ccswap"];
     const windows = w?.platform === "windows";
     const rowWidth = (this.rowWidth ?? Infinity) / settings().zoom;
     const captions = w?.buttons ? 3 * (windows ? 28 : 22) + 2 * 8 + 16 : 0;
@@ -749,6 +749,7 @@ export default class Tabs extends View {
         .when(panelIcons && enabled.includes("github"), el => el.child(panelButton("github", "GitHub", "mods/github/github.svg")))
         .when(panelIcons && enabled.includes("today"), el => el.child(panelButton("today", "Today", "mods/today/today.svg")))
         .when(panelIcons && enabled.includes("music"), el => el.child(panelButton("music", "Music", "mods/now-playing/music.svg")))
+        .when(panelIcons && enabled.includes("chrome"), el => el.child(panelButton("chrome", "Chrome", "my-icons/globe.svg")))
         .when(panelIcons && enabled.includes("discord"), el => el.child(panelButton("discord", "Discord", "my-icons/discord.svg")))
         .when(panelIcons && enabled.includes("ccswap"), el => el.child(panelButton("ccswap", "Accounts", "mods/ccswap-watch/accounts.svg")))
         .when(panelIcons && enabled.includes("meals"), el => el.child(panelButton("meals", "Nutrition", "mods/meals/meals.svg")))

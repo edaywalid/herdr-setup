@@ -27,3 +27,4 @@ tools/bin/
 *.d.ts
 jsconfig.json
 .DS_Store
+tools/chrome-dock.state

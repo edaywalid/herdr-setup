@@ -1,6 +1,6 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { exec, theme, window, checking, home, appHome, readTextFile, focused, run } from "herdr";
+import { exec, theme, window, checking, home, appHome, readTextFile, focused, run, layout } from "herdr";
 import { panelGrip, panelTitle, isCollapsed, collapsedPanel, panelFade } from "./grip.js";
 import { fit } from "./fit.js";
 import { Scope, inside, currentProject } from "./scope.js";
@@ -187,6 +187,14 @@ export default class Ports extends View {
     cx.timer.after(3000, (cx) => this.refresh(cx));
   }
 
+  // Into the docked Chrome when the Chrome panel is open, else your normal browser.
+  openUrl(url) {
+    const find = (node, id) => node?.id === id ? node : (node?.children ?? []).reduce((f, c) => f ?? find(c, id), null);
+    const dock = find(layout(), "p-chrome");
+    if (dock && !dock.hidden) exec(`${appHome()}/tools/chrome-dock.sh`, ["go", url]).catch(() => exec("/usr/bin/open", [url]));
+    else exec("/usr/bin/open", [url]);
+  }
+
   url(it) {
     return `http://localhost:${it.ports[0]}`;
   }
@@ -220,7 +228,7 @@ export default class Ports extends View {
       .hover((s) => s.bg(t.hover))
       .tooltip(it.kind === "docker" ? `${it.name} (Docker)` : `${pretty(it.dir)} · pid ${it.pid}${it.open ? " · reachable from other devices" : ""}`)
       .on_hover((h, cx) => { if (h) this.hot = it.key; else if (this.hot === it.key) this.hot = null; cx.notify(); })
-      .on_click(() => exec("/usr/bin/open", [this.url(it)]))
+      .on_click(() => this.openUrl(this.url(it)))
       .child(div().w(44).flex_none().text_size(12).font_medium().text_color(it.kind === "docker" ? t.muted : t.accent)
         .child(`:${it.ports[0]}`))
       .child(div().flex_1().min_w(0).truncate().text_size(12).text_color(t.foreground).child(it.what))
@@ -229,7 +237,7 @@ export default class Ports extends View {
         .when(Boolean(it.open), (r) => r.child(div().flex_none().size(5).rounded(3).bg(t.blocked).opacity(0.8))))
       .when(hot || asking, (el) => el
         .child(this.icon(t, `cp-${it.key}`, "copy.svg", "Copy URL", (cx) => { cx.write_to_clipboard(this.url(it)); this.note = `Copied ${this.url(it)}`; cx.notify(); cx.timer.after(2000, (cx) => { this.note = null; cx.notify(); }); }))
-        .child(this.icon(t, `op-${it.key}`, "open.svg", "Open in your browser", () => exec("/usr/bin/open", [this.url(it)])))
+        .child(this.icon(t, `op-${it.key}`, "open.svg", "Open in your browser", () => this.openUrl(this.url(it))))
         .child(asking
           ? h_flex().id(`sure-${it.key}`).h(22).px(8).rounded(6).items_center().bg(t.blocked).cursor_pointer()
             .on_click((_e, cx) => { cx.stop_propagation(); this.stop(cx, it); })
@@ -271,7 +279,7 @@ export default class Ports extends View {
             return h_flex().id(`run-${i}`).h(24).pl(7).pr(9).gap(5).items_center().rounded(12)
               .bg(live ? t.selected : t.raised).cursor_pointer().hover((s) => s.bg(t.hover))
               .tooltip(live ? `Running on :${live.ports[0]}. Click to open it.` : `${c.argv.join(" ")} in ${c.folder.replace(home(), "~")}`)
-              .on_click((_e, cx) => (live ? exec("/usr/bin/open", [this.url(live)]) : this.runCommand(cx, c)))
+              .on_click((_e, cx) => (live ? this.openUrl(this.url(live)) : this.runCommand(cx, c)))
               .child(live ? div().size(6).rounded(3).bg(t.ansi2) : svg("mods/ports/play.svg").size(9).text_color(t.ansi2))
               .child(div().text_size(11.5).text_color(t.foreground).child(c.repo ? `${c.repo}: ${c.name}` : c.name))
               .when(Boolean(live), (el) => el.child(div().text_size(11).text_color(t.dim).child(`:${live.ports[0]}`)));
