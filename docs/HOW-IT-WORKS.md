@@ -1,4 +1,4 @@
-# Architecture & Repo Layout
+# How it works
 
 `herdr-setup` lives directly inside `~/.config/herdr-app` as a clean Git repository. Herdr's own shipped built-ins (`frame/`, `icons/`, default `mods/*`, default layouts) and runtime state (`shared.json`, `view.json`, `telemetry/`, `data/`) stay on disk for Herdr.app while being cleanly excluded by `.gitignore`.
 
@@ -53,7 +53,7 @@ flowchart LR
 
 ```text
 ~/.config/herdr-app/
-├── README.md                     # Overview, workflow, quickstart & feature showcase
+├── README.md                     # Overview, install, keys
 ├── setup.sh                      # One-command idempotent Mac bootstrapper
 ├── AGENTS.local.md               # Agent-oriented architecture & invariant notes
 ├── settings.json                 # Theme, font, sounds, RTL terminal & zoom settings
@@ -61,7 +61,8 @@ flowchart LR
 ├── programs.json                 # Custom program entries (Antigravity, ccswap, Discord, Video)
 ├── space-logos.example.json      # Template -> copied to gitignored space-logos.json
 │
-├── docs/                         # Deep-dive documentation (Requirements, Architecture, Shortcuts, Remote, Customization)
+├── docs/                         # SETUP (requirements, install, personalize), PHONE, HOW-IT-WORKS, SHORTCUTS
+├── assets/                       # README images; assets/src/ holds their HTML and build.py
 ├── services/                     # macOS LaunchAgent .plist.tmpl templates (__HOME__ placeholder)
 │
 ├── layouts/
@@ -119,14 +120,14 @@ flowchart LR
 Every custom side panel measures its content height via `fit.js` and publishes to `shared("panels.wants")`. `logo-tabs` distributes column height smallest-first so widgets like **Music**, **Today**, or **Accounts** take only the space they need, while stretch panels (**Files**, **Notes**) fill remaining height. Dragging a panel's grip splices it cleanly into the new position (preserving per-panel widths in `localStorage`).
 
 ### 2. Project-Scoped Panels (`scope.js`)
-**Docker**, **Ports**, **GitHub**, and **Notes** share a lightweight `scope.js` helper that resolves the currently focused terminal's `cwd` to its deepest matching project space — letting you toggle between `"This project"` and `"All"` with one click, and hide noisy groups persistently.
+**Docker**, **Ports**, **GitHub**, and **Notes** share a lightweight `scope.js` helper that resolves the currently focused terminal's `cwd` to its deepest matching project space, letting you toggle between `"This project"` and `"All"` with one click, and hide noisy groups persistently.
 
 ### 3. Safe Upstream Sync (`tools/herdr-code-sync.py`)
 Rather than forking `hexxt-git/herdr-config` blindly and drifting forever:
 - Pure custom mods in `OURS` are never overwritten (only shared panel helpers `grip.js`/`motion.js` refresh).
 - Small upstream tweaks (`logo-side/detect.js`, `logo-side/spaces.js`) are re-applied via idempotent regex patches.
 - Heavy customizations (`logo-tabs/main.js`, `files-grip/main.js`, `files-grip/mod.json`, `my-toast/main.js`) use real **3-way Git merges** against `tools/sync-base/`.
-- Everything runs in a temp staging directory first — if any patch or merge conflicts, nothing in `~/.config/herdr-app` is touched.
+- Everything runs in a temp staging directory first, if any patch or merge conflicts, nothing in `~/.config/herdr-app` is touched.
 
 ### 4. Zero-Leak Config Separation
 Secrets (`tools/remote-token.txt`, `mods/ccswap-watch/ntfy-topic.txt`) and personal presets (`space-logos.json`, `mods/templates/templates.json`, `mods/today/today.json`) are strictly gitignored. Clean `*.example.json` templates are tracked and seeded automatically by `./setup.sh --configs` without ever overwriting existing files.

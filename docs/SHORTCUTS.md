@@ -6,7 +6,7 @@ All bindings are configured in [`keys.json`](../keys.json) and [`tools/src/hotke
 
 ## Global macOS Hotkeys (Work From Any App)
 
-Powered by `com.herdr.hotkeys` (Carbon — no Accessibility permission required):
+Powered by `com.herdr.hotkeys` (Carbon · no Accessibility permission required):
 
 | Shortcut | Action |
 | :--- | :--- |
@@ -19,12 +19,12 @@ Powered by `com.herdr.hotkeys` (Carbon — no Accessibility permission required)
 
 | Shortcut | Action | Mod |
 | :--- | :--- | :--- |
-| `⌘⇧A` | **Agent board** — inspect every agent's last message, approve/deny/reply | `board` |
-| `⌘⇧N` | **New agent** — launch Claude/Codex/Antigravity, optionally in a fresh worktree (`⌘W` inside modal) | `ask` |
-| `⌘I` | **Write box** — RTL / Arabic-joined & multi-line composer (`⌘↩` sends, `Esc` cancels) | `compose` |
-| `⌥⌘N` | **Open project** — jump to or create a project from `templates.json` | `templates` |
-| `⌥⌘D` | **Database peek** — read-only Postgres schema & query explorer | `db` |
-| `⌥⌘W` | **Worktrees** — inspect & safely clean up merged git worktrees | `worktrees` |
+| `⌘⇧A` | **Agent board**: every agent's last message; answer its choices, stop it, or write to it | `board` |
+| `⌘⇧N` | **New agent** · launch Claude/Codex/Antigravity, optionally in a fresh worktree (`⌘W` inside modal) | `ask` |
+| `⌘I` | **Write box** · RTL / Arabic-joined & multi-line composer (`⌘↩` sends, `Esc` cancels) | `compose` |
+| `⌥⌘N` | **Open project** · jump to or create a project from `templates.json` | `templates` |
+| `⌥⌘D` | **Database peek** · read-only Postgres schema & query explorer | `db` |
+| `⌥⌘W` | **Worktrees** · inspect & safely clean up merged git worktrees | `worktrees` |
 | `⌘⇧P` | **Command palette** (also opens Morning Recap, Discord, etc.) | `my-palette` |
 | `⌘P` | **Quick Open** file fuzzy finder | `files-grip` |
 | `⌘K` | **Go to** space or tab | `my-picker` |

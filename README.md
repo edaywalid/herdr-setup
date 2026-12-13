@@ -1,219 +1,130 @@
-# herdr-setup
+<p align="center">
+  <img src="assets/banner.png" alt="herdr-setup: several coding agents, their questions and your projects in one Herdr window" width="100%">
+</p>
 
-**Coding agents, editor, live side panels, and phone control — in one Herdr window.**
+<p align="center">
+  <b>A Herdr setup for running several coding agents at once on macOS</b><br>
+  <sub>Claude Code · Codex · Antigravity, with live side panels, a phone remote and a worktree per task</sub>
+</p>
 
-`herdr-setup` is a modular macOS configuration for [Herdr Desktop](https://herdr.dev), built on top of [`herdr-code`](https://github.com/hexxt-git/herdr-config). It combines a frosted-glass workspace with 14 custom mods for multi-agent workflows (**Claude Code**, **Codex**, **Antigravity**, **oh-my-pi**), Docker/Ports/GitHub/Postgres tooling, isolated git worktrees, prayer times & calendar, RTL Arabic input, and remote phone control over Tailscale.
-
-[Workflow](#workflow) · [Features](#features) · [Requirements](#requirements) · [Setup](#setup) · [Shortcuts](#shortcuts) · [Structure](#repository-structure) · [Upstream Sync](#maintenance--upstream-sync)
-
----
-
-## Workflow
-
-How every piece connects during a day of multi-agent development:
-
-```mermaid
-flowchart LR
-    A["⌃⌥Space / ⌘⇧N\nLaunch Agent\n(Optional Worktree)"] --> B["Herdr Workspace\nSpaces · Agents · Servers\n+ File & Diff Tabs"]
-    B --> C["Content-Sized Panels\nFiles · Docker · Ports\nGitHub · Notes · Today\nMusic · Discord · Accounts"]
-    B --> D["⌘I Write Box\nArabic / RTL & Long Prompts"]
-    B --> E["com.herdr.keepawake\nCaffeinate while working\n+ 10m grace"]
-    B -->|Blocked / Done| F["my-toast Deck\n+ Dock Badge\n+ ntfy Idle Alert"]
-    F --> G["⌘⇧A Agent Board\nor Tailscale Phone Remote\nApprove · Deny · Stop · Reply"]
-    B -->|PR Ready| H["GitHub Panel\nPR Worktree Checkout\n& ⌥⌘W Safe Cleanup"]
-```
+<p align="center">
+  <a href="#what-you-get">What you get</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#keys-worth-learning">Keys</a> ·
+  <a href="docs/SETUP.md">Setup guide</a> ·
+  <a href="docs/PHONE.md">Phone</a> ·
+  <a href="docs/HOW-IT-WORKS.md">How it works</a>
+</p>
 
 ---
 
-## Features
+[Herdr](https://herdr.dev) is a desktop app that keeps terminals and coding agents running in **spaces** (one per
+project) and **tabs** (one per task). This repo is a complete Herdr configuration built on
+[herdr-code](https://github.com/hexxt-git/herdr-config): it adds the panels, windows and background services that make
+running three or four agents in parallel feel calm instead of chaotic.
 
-### Content-Sized Side Panels
-Click any icon in the top-right tab bar to **solo** that panel (click again to close); **Shift-click** to stack multiple panels; drag a panel's top grip to reorder. Every panel sizes itself dynamically to its content (`fit.js`) and remembers its column width.
+The idea: give agents tasks, let them work, answer them when they ask, review what they did. Herdr tells you who needs
+you; you don't watch them type.
 
-| Panel | Shortcut | What It Does |
-| :--- | :---: | :--- |
-| **Files & SCM** | `⌘⇧E` / `⌘⇧G` | VS Code-style explorer, side-by-side diffs with hunk staging, branch graph, fuzzy ripgrep search (`⌃⌥F`), Notion-style Markdown & media viewers |
-| **Accounts** | `⌘⇧U` | Minimal usage bars across Claude, Codex & Antigravity (`ccswap`), pace warnings, hover switch/pause/add, Dock badge count, and Auto-switch toggle |
-| **Docker** | `⌘⇧O` | OrbStack/Docker containers grouped by compose project with hover start/stop/restart/logs and project scoping |
-| **Ports** | — | Live local TCP listeners + container ports + one-click quick-run chips from `package.json` and `templates.json` |
-| **GitHub** | — | Live PRs for the active repo with status pills and 1-click isolated worktree checkout (`pr-worktree.sh`) |
-| **Notes** | — | Per-project Markdown scratchpad stored in `data/notes/<project>.md` following your focused terminal |
-| **Today** | — | Official prayer times (Aladhan API with monthly cache + offline fallback, Jumua, Hijri date, optional Spotify pause) + macOS Calendar (`EventKit`) |
-| **Music** | `⌘⇧M` | Spotify mini-player with cached album art and media shortcuts (never auto-launches Spotify) |
-| **Discord** | — | Embedded background `discordo` terminal panel (480px) resolved portably via `tools/discord-run.sh` |
+## What you get
 
-### Overlays & Productivity Tools
+### Run agents in parallel
+- **New agent** (`⌘⇧N`, or `⌃⌥Space` from any app): type the task, pick the project and the agent, Enter.
+- **A worktree per task**: switch on *Separate worktree* and the agent gets its own branch and checkout, made from the
+  latest `main`, so parallel agents never touch each other's files or yours.
+- **Project templates** (`⌥⌘N`): open a project with its usual tabs (an agent, the dev server) in one go.
+- **Write box** (`⌘I`): a real text box for long prompts and Arabic (joined letters, right to left) that types into
+  the agent you're on.
 
-| Overlay | Shortcut | What It Does |
-| :--- | :---: | :--- |
-| **Agent Board** | `⌘⇧A` / `⌃⌥A` | Mission control for all running agents — shows each agent's last message/question with context-aware actions (choices, approve/deny, stop, reply) |
-| **New Agent** | `⌘⇧N` / `⌃⌥Space` | Launch any coding agent in a project, or toggle **Separate worktree (`⌘W`)** to isolate the task on a fresh branch |
-| **Write Box (RTL)** | `⌘I` | Native GPUI textarea with proper Arabic letter joining & RTL layout; sends cleanly to the focused terminal via `hc send` (`⌘↩` sends, `Esc` cancels) |
-| **Worktrees** | `⌥⌘W` | Lists linked git worktrees with uncommitted-change and active-process (`lsof`) safety checks + one-click cleanup of merged branches |
-| **Database Peek** | `⌥⌘D` | Read-only Postgres table & query inspector across local and Docker/OrbStack databases |
-| **Open Project** | `⌥⌘N` | Jump to or bootstrap multi-tab workspaces defined in `mods/templates/templates.json` |
-| **Morning Recap** | Palette | Daily auto-recap of overnight agent activity and GitHub status |
+### Stay in the loop
+- **Agent board** (`⌘⇧A`): every agent, what it last said, and only the buttons that make sense: its own choices
+  when it asks something, *Stop* while it works, a message box otherwise.
+- **Smart notifications**: the pop-up shows the agent's actual question or result, with distinct sounds for
+  "done" and "needs you".
+- **Your phone**: when you're away, a notification goes to your phone; tap *Answer* to see the agent and reply,
+  over [Tailscale](https://tailscale.com) only.
+- **Morning recap**: what finished overnight, who waits for you, PRs to review, failing checks.
+- **Keeps the Mac awake** while agents work, and **switches Claude accounts** before you hit a limit.
 
-### Background macOS Services (`services/`)
-- **`com.herdr.hotkeys`** — Native Carbon global hotkeys (`⌃⌥Space` → New agent, `⌃⌥A` → Agent board) from any app, **no Accessibility permission needed**.
-- **`com.herdr.keepawake`** — Runs `caffeinate -i -s` while any Herdr agent is working plus a 10-minute grace period (pause anytime with `touch tools/keep-awake.off`).
-- **`com.herdr.remote`** — Lightweight phone dashboard on `:7429` restricted strictly to `127.0.0.1` and Tailscale (`100.64.0.0/10`), paired via a single-use 6-digit code. See [`docs/REMOTE.md`](docs/REMOTE.md).
+<p align="center"><img src="assets/panels.png" alt="Agent board, Ports, GitHub and Today panels" width="100%"></p>
 
----
+### Your projects
+- **Ports**: the dev servers and containers running for the project you're in, with ▶ buttons for its scripts
+  (`dev`, `test`, `build`…).
+- **GitHub**: PRs waiting for your review and your own, with checks; *Check out* puts a PR in its own worktree,
+  *Review with an agent* hands it to a fresh agent.
+- **Docker**, **Files & Changes**, **Notes** per project, **Database peek** (`⌥⌘D`, read-only) and **Worktrees**
+  (`⌥⌘W`: see them all, remove merged ones safely).
 
-## Requirements
+### Your day
+- **Today**: official prayer times with the current prayer highlighted and a gentle reminder, your calendar and
+  your courses.
+- **Music** (Spotify), **Discord** (through [Discordo](https://github.com/ayn2op/discordo)), and a frosted dark
+  theme whose tint follows the time of day.
 
-| Category | Essentials |
-| :--- | :--- |
-| **Core (Required)** | macOS 14+, [Herdr.app](https://herdr.dev) (with `herdr-app` & `hc` CLIs enabled), Git, Python 3, Xcode CLT (`swiftc`), Node 20+, JetBrainsMono Nerd Font |
-| **Optional Panels** | `ripgrep` (Code search), `gh` (GitHub & PR worktrees), `ccswap` (Accounts), OrbStack/Docker (Docker panel & Database peek, which runs psql inside the container), Tailscale (Phone remote), `discordo` (Discord), Spotify (Music) |
+## Install
 
-Quick Homebrew install for the recommended toolkit:
-
-```sh
-brew install node ripgrep gh
-brew install --cask font-jetbrains-mono-nerd-font orbstack tailscale
-```
-
-Full dependency breakdown and macOS permissions guide: **[`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md)**.
-
----
-
-## Setup
-
-### 1. Clone into `~/.config/herdr-app`
-
-> **Existing Herdr users:** Back up your current config before cloning:
-> ```sh
-> mv ~/.config/herdr-app ~/.config/herdr-app.backup
-> ```
+You need a Mac with Apple Silicon and [Herdr](https://herdr.dev). The full list, optional tools and permissions are in
+the **[setup guide](docs/SETUP.md)**.
 
 ```sh
-git clone git@github.com:edaywalid/herdr-setup.git ~/.config/herdr-app
-cd ~/.config/herdr-app
+# 1. Put the setup where Herdr reads it (move any existing config aside first)
+mv ~/.config/herdr-app ~/.config/herdr-app.before 2>/dev/null
+git clone https://github.com/edaywalid/herdr-setup.git ~/.config/herdr-app
+
+# 2. Build the helpers, install the background services, check everything
+cd ~/.config/herdr-app && ./setup.sh
+
+# 3. Make it yours: projects, prayer city, logos (created from the *.example.json files)
+open mods/templates/templates.json mods/today/today.json space-logos.json
 ```
 
-### 2. Run the bootstrapper
+`./setup.sh` is safe to run again at any time; `./tools/doctor.sh` tells you what's installed and what's missing.
 
-```sh
-./setup.sh
-```
+## Keys worth learning
 
-What `./setup.sh` does (idempotently — safe to re-run anytime):
-1. **Seeds personal configs** from `*.example.json` (`space-logos.json`, `mods/templates/templates.json`, `mods/today/today.json`) without ever overwriting existing files.
-2. **Compiles native Swift helpers** (`tools/bin/herdr-hotkeys` and ad-hoc signed `tools/bin/HerdrCalendar.app`) and installs `cal-today.sh`.
-3. **Installs & loads LaunchAgents** from `services/*.plist.tmpl` into `~/Library/LaunchAgents/`.
-4. **Wires shell integration** (`open <file>` inside Herdr terminals opens files directly in Herdr viewer tabs without changing macOS defaults).
-5. **Runs `tools/doctor.sh --mods`** to verify dependencies, services, and `herdr-app check` on every active mod.
+| Key | Does |
+|---|---|
+| `⌘⇧N` · `⌃⌥Space` | New agent with a task (the second works from any app) |
+| `⌘⇧A` · `⌃⌥A` | Agent board |
+| `⌘]` / `⌘[` | Next / previous agent |
+| `⌘I` | Write box (Arabic, long prompts) |
+| `⌥⌘N` | Open a project from its template |
+| `⌘T` · `⌘N` | New tab · new space |
+| `⌃1`…`⌃9` | Jump to a space |
+| `⌘P` · `⌘⇧F` | Go to a file · search in files |
+| `⌘⇧P` | Command palette: everything is in there |
+| `⌥⌘W` · `⌥⌘D` | Worktrees · Database peek |
 
-<details>
-<summary>Selective <code>setup.sh</code> flags</summary>
+Side panels live as icons in the top-right corner: **click** shows one, click again closes it, **⇧-click** adds it
+below another. Every key is in **[docs/SHORTCUTS.md](docs/SHORTCUTS.md)**.
 
-```sh
-./setup.sh --dry-run    # preview every step without making changes
-./setup.sh --configs    # only seed missing personal *.json files
-./setup.sh --build      # only recompile Swift helpers
-./setup.sh --services   # only reinstall & reload LaunchAgents
-./setup.sh --shell      # only wire ~/.zshrc open shim
-./setup.sh --switch     # switch active Herdr layout to herdr-code
-./setup.sh --check      # run tools/doctor.sh --mods
-```
-
-</details>
-
-### 3. Switch layout & personalize
-
-```sh
-./setup.sh --switch
-```
-
-Then edit your gitignored personal configs (see **[`docs/CUSTOMIZATION.md`](docs/CUSTOMIZATION.md)**):
-- `space-logos.json` — map your project folders to custom SVG/PNG logos
-- `mods/templates/templates.json` — define your favorite multi-tab project templates
-- `mods/today/today.json` — set your city, prayer calculation method & calendar lead time
-
-### 4. Optional: Pair your phone over Tailscale
-
-```sh
-curl -s http://127.0.0.1:7429/api/pair-code && echo
-```
-
-Open `http://<your-mac-tailscale-name>:7429/pair` on your phone and enter the 6-digit code. Full guide in **[`docs/REMOTE.md`](docs/REMOTE.md)**.
-
----
-
-## Shortcuts
-
-| Shortcut | Action | Shortcut | Action |
-| :--- | :--- | :--- | :--- |
-| `⌃⌥Space` | Global: **New agent** | `⌘⇧E` / `⌘⇧G` | **Files** / **Changes** panel |
-| `⌃⌥A` | Global: **Agent board** | `⌘⇧O` / `⌘⇧U` | **Docker** / **Accounts** panel |
-| `⌘⇧A` | **Agent board** overlay | `⌘⇧M` | **Music** panel |
-| `⌘⇧N` | **New agent** (`⌘W` worktree) | `⌥⌘Space` / `.` / `,` | Spotify Play · Next · Prev |
-| `⌘I` | **Write box** (Arabic / RTL) | `⌘P` / `⌘K` / `⌘⇧P` | Quick Open · Go to · Palette |
-| `⌥⌘N` | **Open project** template | `⌃⌥F` | Fuzzy **Code search** |
-| `⌥⌘W` | **Worktrees** manager | `⌘B` | Fold / unfold sidebar |
-| `⌥⌘D` | **Database** peek | `⇧↩` | Newline inside coding agents |
-
-Complete keybinding reference: **[`docs/SHORTCUTS.md`](docs/SHORTCUTS.md)**.
-
----
-
-## Repository Structure
-
-Herdr's shipped built-ins (`frame/`, `icons/`, default `mods/*`), runtime state, and personal secrets/presets are cleanly gitignored so the repo tracks only customizations and tooling:
+## How it's organized
 
 ```text
-~/.config/herdr-app/
-├── setup.sh                  # One-command idempotent Mac setup
-├── docs/                     # Requirements, Architecture, Shortcuts, Remote, Customization
-├── services/                 # macOS LaunchAgent .plist.tmpl templates
-├── layouts/                  # herdr-code, herdr-glass, herdr-logos
-├── themes/                   # hexxt-theme, aura, hexxt-ayu
-├── sounds/                   # done.mp3 & blocked.mp3 notification cues
-├── my-icons/                 # Reusable custom icons
-├── mods/                     # 14 custom mods + customized herdr-code mods
-├── tools/                    # doctor.sh, sync, remote, keep-awake, worktrees & Swift sources
-├── settings.json             # Appearance, font, sounds & terminal RTL config
-├── keys.json                 # Global, terminal, layout & viewer shortcuts
-├── programs.json             # Custom program entries & icons
-└── *.example.json            # Portable templates for personal configs
+~/.config/herdr-app/          this repo is Herdr's own config folder
+├── layouts/  themes/         the window (herdr-code layout) and its look (hexxt-theme)
+├── mods/                     panels and windows: ours (board, ask, ports, today, …) and herdr-code's
+├── tools/                    helper scripts: setup checks, worktrees, phone page, upstream sync
+├── services/                 the three background services (keep awake, phone page, hotkeys)
+├── docs/                     setup guide, phone, how it works, shortcuts
+├── assets/                   README images (src/ has their HTML; rebuild with assets/src/build.py)
+└── keys.json · settings.json · programs.json
 ```
 
-Deep dive into how everything fits together: **[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)**.
+Your personal files (`templates.json`, `today.json`, `space-logos.json`) and anything Herdr writes by itself stay out
+of git. Details for maintainers: **[How it works](docs/HOW-IT-WORKS.md)**.
 
----
-
-## Maintenance & Upstream Sync
-
-Check environment health and validate every mod at any time:
+## Keeping it up to date
 
 ```sh
-./tools/doctor.sh --mods
+./tools/doctor.sh --mods                        # check tools, services and every panel
+python3 tools/herdr-code-sync.py --dry-run      # see what's new in herdr-code
+python3 tools/herdr-code-sync.py                # bring it in (backs up, merges, checks, commits)
 ```
-
-Pull upstream [`hexxt-git/herdr-config`](https://github.com/hexxt-git/herdr-config) (`herdr-code`) improvements safely without losing custom mods or patches (stages in a temp directory, runs 3-way Git merges against `tools/sync-base/`, creates a backup tarball, and runs `herdr-app check`):
-
-```sh
-python3 tools/herdr-code-sync.py --dry-run    # preview changes
-python3 tools/herdr-code-sync.py --no-push    # apply locally without pushing
-```
-
----
-
-## Documentation
-
-- **[`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md)** — Core & optional dependencies, Homebrew bundle, macOS permissions
-- **[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)** — System flow, directory map, panel sizing, project scoping & 3-way merge sync
-- **[`docs/SHORTCUTS.md`](docs/SHORTCUTS.md)** — Full keyboard shortcut reference
-- **[`docs/REMOTE.md`](docs/REMOTE.md)** — Tailscale phone remote pairing, `ntfy.sh` idle alerts & keep-awake daemon
-- **[`docs/CUSTOMIZATION.md`](docs/CUSTOMIZATION.md)** — Personal configs, themes, workspace roots & upstream updates
-
----
 
 ## Credits
 
-- Built for [Herdr Desktop](https://herdr.dev)
-- Base layout, file explorer, diffs & viewers adapted from [hexxt-git/herdr-code](https://github.com/hexxt-git/herdr-config)
-- File icons from [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme) (MIT)
-- `aura.json` theme inspired by [Aura Theme](https://github.com/daltonmenezes/aura-theme)
+Built on [Herdr](https://herdr.dev) and [herdr-code](https://github.com/hexxt-git/herdr-config) by hexxt-git.
+Uses [ccswap](https://github.com/errhythm/ccswap) for accounts, [Discordo](https://github.com/ayn2op/discordo) for
+Discord, [ntfy](https://ntfy.sh) for phone pushes and the [Aladhan API](https://aladhan.com) for prayer times.
