@@ -373,10 +373,10 @@
                       "id": "p-browser",
                       "type": "block",
                       "content": {
-                        "terminal": "t26"
+                        "terminal": "t2b"
                       },
                       "size": {
-                        "weight": 2
+                        "weight": 1
                       },
                       "min": 120,
                       "hidden": true,
@@ -397,7 +397,7 @@
                         }
                       },
                       "size": {
-                        "weight": 2
+                        "weight": 5
                       },
                       "min": 120,
                       "hidden": true,
@@ -431,9 +431,9 @@
                         }
                       },
                       "size": {
-                        "px": 489
+                        "px": 78
                       },
-                      "min": 120,
+                      "min": 78,
                       "hidden": true,
                       "background": "background",
                       "radius": 11
@@ -448,9 +448,9 @@
                         }
                       },
                       "size": {
-                        "px": 687
+                        "px": 78
                       },
-                      "min": 120,
+                      "min": 78,
                       "hidden": true,
                       "background": "background",
                       "radius": 11
@@ -465,7 +465,7 @@
                         }
                       },
                       "size": {
-                        "px": 1323
+                        "px": 169
                       },
                       "min": 120,
                       "hidden": true,
@@ -516,6 +516,7 @@
                         "weight": 1
                       },
                       "min": 120,
+                      "hidden": true,
                       "background": "background",
                       "radius": 11,
                       "padding": [
@@ -542,10 +543,11 @@
                     }
                   ],
                   "size": {
-                    "px": 721
+                    "px": 520
                   },
                   "min": 280,
                   "max": 900,
+                  "hidden": true,
                   "padding": 0,
                   "gap": 8,
                   "divider": {
