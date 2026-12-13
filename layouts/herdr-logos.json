@@ -448,24 +448,6 @@
                       "hidden": true
                     },
                     {
-                      "id": "p-browser",
-                      "type": "block",
-                      "size": {
-                        "weight": 1
-                      },
-                      "min": 120,
-                      "background": "background",
-                      "radius": 11,
-                      "hidden": true,
-                      "content": {
-                        "terminal": "t26"
-                      },
-                      "padding": [
-                        6,
-                        4
-                      ]
-                    },
-                    {
                       "id": "p-discord",
                       "type": "block",
                       "size": {

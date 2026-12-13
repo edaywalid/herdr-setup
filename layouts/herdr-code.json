@@ -370,24 +370,6 @@
                   "type": "column",
                   "children": [
                     {
-                      "id": "p-browser",
-                      "type": "block",
-                      "content": {
-                        "terminal": "t2b"
-                      },
-                      "size": {
-                        "weight": 1
-                      },
-                      "min": 120,
-                      "hidden": true,
-                      "background": "background",
-                      "radius": 11,
-                      "padding": [
-                        6,
-                        4
-                      ]
-                    },
-                    {
                       "id": "p-files",
                       "type": "block",
                       "content": {
@@ -397,7 +379,7 @@
                         }
                       },
                       "size": {
-                        "weight": 5
+                        "weight": 7
                       },
                       "min": 120,
                       "hidden": true,
@@ -547,7 +529,6 @@
                   },
                   "min": 280,
                   "max": 900,
-                  "hidden": true,
                   "padding": 0,
                   "gap": 8,
                   "divider": {

@@ -155,8 +155,8 @@ def build_layout(src_path):
                 b.update(id=block, hidden=True, size={"weight": 1},
                          content={"mod": mod, "props": dict(cc.get("content", {}).get("props", {}))})
                 kids.insert(kids.index(cc), b)
-        # Terminal panels (Browser: Chawan, Discord: Discordo, in background terminals): carried over from the live layout.
-        for term_block in ("p-browser", "p-discord"):
+        # Terminal panels (Discord: Discordo, in a background terminal): carried over from the live layout.
+        for term_block in ("p-discord",):
             if any(c.get("id") == term_block for c in kids):
                 continue
             live = find(json.load(open(os.path.join(APP, "layouts/herdr-code.json"))), term_block)

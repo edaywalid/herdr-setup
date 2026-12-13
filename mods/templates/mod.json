@@ -24,18 +24,6 @@
         ]
       },
       "words": "discord chat messages discordo dm"
-    },
-    {
-      "title": "Browser",
-      "command": "tab.new",
-      "args": {
-        "name": "Browser",
-        "argv": [
-          "/opt/homebrew/bin/cha",
-          "file:///Users/user/.config/herdr-app/tools/browser/home.html"
-        ]
-      },
-      "words": "browser web chawan search internet"
     }
   ]
 }
