@@ -1,6 +1,6 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { exec, theme, window, checking, home, appHome, readTextFile, focused, run, layout } from "herdr";
+import { exec, theme, window, checking, home, appHome, readTextFile, focused, run } from "herdr";
 import { panelGrip, panelTitle, isCollapsed, collapsedPanel, panelFade } from "./grip.js";
 import { fit } from "./fit.js";
 import { Scope, inside, currentProject } from "./scope.js";
@@ -187,12 +187,8 @@ export default class Ports extends View {
     cx.timer.after(3000, (cx) => this.refresh(cx));
   }
 
-  // Into the docked Chrome when the Chrome panel is open, else your normal browser.
   openUrl(url) {
-    const find = (node, id) => node?.id === id ? node : (node?.children ?? []).reduce((f, c) => f ?? find(c, id), null);
-    const dock = find(layout(), "p-chrome");
-    if (dock && !dock.hidden) exec(`${appHome()}/tools/chrome-dock.sh`, ["go", url]).catch(() => exec("/usr/bin/open", [url]));
-    else exec("/usr/bin/open", [url]);
+    exec("/usr/bin/open", [url]);
   }
 
   url(it) {
