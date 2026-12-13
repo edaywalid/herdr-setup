@@ -158,3 +158,4 @@
   points the block at its address. Width 480.
 - No browser inside Herdr: Herdr can't embed web views; a terminal browser (Chawan) and a Chrome window docked
   over the panel were both tried and removed (user found them messy). Don't retry overlays.
+- settings.json terminal_rtl: true (Arabic shows in the right order; letters can't join: Herdr draws cells one by one).
