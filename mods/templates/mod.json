@@ -1,6 +1,29 @@
 {
   "place": "none",
   "title": "Open project",
-  "overlay": { "width": 340, "height": 300 },
-  "palette": [{ "title": "Open project", "command": "mod.open", "args": { "name": "templates" }, "words": "template workspace space start" }]
+  "overlay": {
+    "width": 340,
+    "height": 300
+  },
+  "palette": [
+    {
+      "title": "Open project",
+      "command": "mod.open",
+      "args": {
+        "name": "templates"
+      },
+      "words": "template workspace space start"
+    },
+    {
+      "title": "Discord",
+      "command": "tab.new",
+      "args": {
+        "name": "Discord",
+        "argv": [
+          "/Users/user/go/bin/discordo"
+        ]
+      },
+      "words": "discord chat messages discordo dm"
+    }
+  ]
 }

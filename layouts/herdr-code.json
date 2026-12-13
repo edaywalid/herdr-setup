@@ -370,18 +370,19 @@
                   "type": "column",
                   "children": [
                     {
-                      "id": "p-today",
+                      "id": "p-ccswap",
                       "type": "block",
                       "content": {
-                        "mod": "today",
+                        "mod": "ccswap-watch",
                         "props": {
                           "bare": true
                         }
                       },
                       "size": {
-                        "px": 331
+                        "px": 450
                       },
                       "min": 120,
+                      "hidden": true,
                       "background": "background",
                       "radius": 11
                     },
@@ -429,7 +430,7 @@
                         }
                       },
                       "size": {
-                        "px": 434
+                        "px": 310
                       },
                       "min": 120,
                       "hidden": true,
@@ -446,7 +447,7 @@
                         }
                       },
                       "size": {
-                        "px": 633
+                        "px": 470
                       },
                       "min": 120,
                       "hidden": true,
@@ -471,6 +472,23 @@
                       "radius": 11
                     },
                     {
+                      "id": "p-today",
+                      "type": "block",
+                      "content": {
+                        "mod": "today",
+                        "props": {
+                          "bare": true
+                        }
+                      },
+                      "size": {
+                        "px": 308
+                      },
+                      "min": 120,
+                      "hidden": true,
+                      "background": "background",
+                      "radius": 11
+                    },
+                    {
                       "id": "p-music",
                       "type": "block",
                       "content": {
@@ -480,27 +498,9 @@
                         }
                       },
                       "size": {
-                        "px": 251
+                        "px": 250
                       },
                       "min": 120,
-                      "hidden": true,
-                      "background": "background",
-                      "radius": 11
-                    },
-                    {
-                      "id": "p-ccswap",
-                      "type": "block",
-                      "content": {
-                        "mod": "ccswap-watch",
-                        "props": {
-                          "bare": true
-                        }
-                      },
-                      "size": {
-                        "px": 450
-                      },
-                      "min": 120,
-                      "hidden": true,
                       "background": "background",
                       "radius": 11
                     }
@@ -551,11 +551,11 @@
     "dark": "hexxt-theme"
   },
   "colors": {
-    "background": "#0e0d12e0",
+    "background": "#0f0f0fe0",
     "border": "#ffffff18",
     "canvas": "#00000000",
-    "chrome": "#09090cb8",
-    "surface": "#111015e6"
+    "chrome": "#0a0a0ab8",
+    "surface": "#121212e6"
   },
   "terminal_padding": [
     10,

@@ -150,3 +150,6 @@
   refuses uncommitted changes and any process whose cwd is inside (lsof); branch deleted only if merged
   (git -d, or GitHub says merged for squash merges). "Clean up N merged" removes merged + prunes missing.
 - herdr-code-sync keeps files we add inside upstream mods; MERGED includes my-toast/main.js.
+- Discord: user runs Discordo (~/go/bin/discordo, go install; not in PATH) by hand in a tab: palette "Discord"
+  (templates/mod.json), programs.json "discordo" shows as Discord (my-icons/discord.svg). User logs in
+  themselves; never automate it or wire agents/notifications to it (user-token automation = ToS + account risk).
