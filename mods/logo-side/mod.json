@@ -5,6 +5,7 @@
     "version": "0.1.21"
   },
   "palette": [
+    { "title": "Run or stop project", "command": "logo-side.run-project", "words": "start dev server launch" },
     { "title": "Sky: show every state", "command": "logo-side.sky-tour", "words": "weather gradient sidebar preview" }
   ]
 }

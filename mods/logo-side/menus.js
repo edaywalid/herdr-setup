@@ -3,6 +3,7 @@ import { h_flex, v_flex, ScrollHandle } from "gpui-base";
 import { closeOverlay, exec, keys, machines, openOverlay, panes, props, run, setShared, shared, spaces, window, settings } from "herdr";
 import { coreMachines, DEFAULT_COLOR, PALETTE, markFill, place } from "./spaces.js";
 import { Entrance, popIn } from "./motion.js";
+import { runEnv, runState } from "./runner.js";
 
 // Near-black panel with hairlines in dark appearances; light ones take the theme's own colours.
 const look = t => settings().dark
@@ -64,11 +65,12 @@ export class SidebarMenu {
     this.options = options;
     this.at = 0;
     this.colors = false;
+    this.nesting = false;
     this.entrance = new Entrance(cx);
     this.focus = cx.focus_handle();
     this.focus.focus();
+    this.scroll = ScrollHandle.new();
     if (options.menu !== "space") {
-      this.scroll = ScrollHandle.new();
       cx.spawn(async cx => {
         try { this.coreMachines = await coreMachines(); cx.notify(); } catch {}
       });
@@ -130,8 +132,46 @@ export class SidebarMenu {
         ...(action === "open" ? { width: 560, height: 480 } : { width: 440, height: 260 }),
         props: { frameless: true, space: id, action } });
     } });
+    // Sub-spaces: shared "space.parents" { child id: parent id }, one level, read by SpaceList.ordered.
+    const parents = shared("space.parents") ?? {};
+    const self = spaces().find(s => s.id === id);
+    const setParent = (parent) => () => {
+      const next = { ...(shared("space.parents") ?? {}) };
+      if (parent) next[id] = parent; else delete next[id];
+      setShared("space.parents", next);
+      closeOverlay(props().overlay);
+    };
+    if (this.nesting) {
+      const ids = new Set(spaces().map(s => s.id));
+      const options = spaces().filter(s => s.id !== id && !s.machine && !(parents[s.id] && ids.has(parents[s.id])) && parents[s.id] !== id);
+      return [
+        { label: "‹ Back", icon: "chevron-left", action: () => { this.nesting = false; this.at = 0; } },
+        ...options.map(s => ({ label: s.name === "~" ? "home" : s.name, icon: "layers", checked: parents[id] === s.id, action: setParent(s.id) })),
+      ];
+    }
+    const nested = Boolean(parents[id] && spaces().some(s => s.id === parents[id]));
+    const hasKids = Object.entries(parents).some(([c, p]) => p === id && spaces().some(s => s.id === c));
+    const subItems = self?.machine ? [] : [
+      ...(nested ? [] : [{ label: "New sub-space", icon: "folder-plus", action: () => {
+        closeOverlay(props().overlay);
+        setShared("space.sub-request", { parent: id, at: Date.now() });
+        const folder = self && place(self, panes());
+        run("space.new", folder ? { folder } : {});
+      } }]),
+      ...(hasKids ? [] : [{ label: "Nest under…", icon: "layers", action: () => { this.nesting = true; this.at = 0; } }]),
+      ...(nested ? [{ label: "Move to top level", icon: "chevron-left", action: setParent(null) }] : []),
+    ];
+    const askRun = (action, env) => () => { setShared("space.run-request", { space: id, action, env }); closeOverlay(props().overlay); };
+    const state = runState(id), env = runEnv(id);
+    const runItems = self?.machine ? [] : [
+      ...(state ? [{ label: state === "failed" ? `Show failed run (${env})` : state === "setup" ? "Cancel automatic start" : `Stop ${env}`, icon: "terminal", action: askRun("press") }]
+        : ["dev", "staging", "prod"].map(e => ({ label: `Run ${e}`, icon: "terminal", action: askRun("press", e) }))),
+      { label: `Fix ${env} script with agent`, icon: "settings", action: askRun("fix") },
+    ];
     return [
+      ...runItems,
       command("Rename", "square-pen", "space.rename"),
+      ...subItems,
       ...(this.git ? [worktree("New worktree", "new"), worktree("Open worktree", "open")] : []),
       ...(this.git === "linked" ? [worktree("Remove worktree", "remove")] : []),
       { label: "Color", icon: "circle-check", action: () => { this.colors = !this.colors; this.colorAt = -1; } },

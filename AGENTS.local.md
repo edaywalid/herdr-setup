@@ -20,11 +20,17 @@ Herdr's shipped built-ins (`frame/`, `icons/`, default `mods/*`, default `layout
   - Docker, Ports, GitHub, and Notes share `scope.js` (`currentProject()` resolves focused terminal `cwd`, never trusts `space.folder` alone).
   - Files panel has no PRs tab, PRs live in `mods/github` with isolated worktree checkout (`tools/pr-worktree.sh`).
 - **Custom mods (`OURS` in `tools/herdr-code-sync.py`)**:
-  - `ask`, `board`, `ccswap-watch`, `compose`, `db`, `docker-watch`, `github`, `notes`, `now-playing`, `ports`, `recap`, `templates`, `today`, `worktrees` (14). `changes-grip`/`open-prs` are upstream herdr-code mods.
+  - `ask`, `board`, `ccswap-watch`, `clickup-tasks`, `compose`, `db`, `docker-watch`, `github`, `notes`, `now-playing`, `ports`, `recap`, `templates`, `today`, `worktrees` (15). `changes-grip`/`open-prs` are upstream herdr-code mods.
   - `ccswap-watch` stays minimal: one line per limit, thin bar, hover actions only, Dock badge = blocked agent count, optional `ntfy.sh` idle alerts (`phone-alerts.js` sends only program + space name, never terminal text or tokens).
   - `now-playing` checks `pgrep -x Spotify` before `osascript` so it never launches Spotify. It shows synced lyrics from
     lrclib.net beside the cover (only the song's name, artist, album and length are sent; click a line to seek), and has no
     volume row. Opening the Discord panel brings Music in right under it.
+  - `clickup-tasks`: your assigned ClickUp tasks, opened with GitHub right under it. Needs a personal API token in
+    `mods/clickup-tasks/token.txt` (gitignored).
+  - Run button (`logo-side/runner.js`, `tools/space-run.py`): Run/Stop on each space row. The first press has your agent write
+    `run/<project>/run.sh` (kept in the app folder, gitignored, never in the project), later presses run it in a "Run" tab;
+    right-click has Run staging / Run prod. Stopping cleans up the run's whole process tree and the containers it started.
+  - `tools/restore-spaces.py`: recreates saved spaces and their logos from `data/spaces-backup/` (`--check`, `--save`).
   - `today` fetches monthly Aladhan API calendar cached in `data/prayer/` with local astronomical fallback; reads macOS Calendar via `tools/bin/cal-today.sh` → `HerdrCalendar.app` (EventKit).
   - `my-toast` renders a frameless top-edge spring deck enriched by `summary.js` (Python twin `gist()` in `tools/herdr-remote.py`).
   - **Discord**: `p-discord` block runs `tools/discord-run.sh` in a background `hc` terminal (width 480). User authenticates Discordo manually, never automate user tokens.

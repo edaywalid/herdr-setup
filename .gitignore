@@ -84,3 +84,10 @@ jsconfig.json
 /mods/workspace-chrome/
 /mods/workspace-status/
 /mods/worktree/
+
+# Local-only extras
+/mods/clickup-tasks/token.txt
+/run/
+*.bak-*
+*.bak
+*.tgz

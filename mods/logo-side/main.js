@@ -31,6 +31,17 @@ export default class SheetSide extends View {
     if (this.part === "spaces") {
       this.spaces = new SpaceList(cx, persist);
       this.scroll = ScrollHandle.new();
+      // "Run or stop project" in the palette; run-<space id> names a space.
+      if (persist) cx.spawn(async cx => {
+        for (;;) {
+          const command = await nextCommand();
+          if (!command?.startsWith("run-")) continue;
+          // run-<space id>, run-staging-<space id>, or run-prod-<space id> (sent once prod is confirmed).
+          const [, env, named] = /^run-(?:(staging|prod)-)?(.+)$/.exec(command);
+          const id = named === "project" ? spaces().find(s => s.active)?.id : named;
+          if (id) this.spaces.runner.press(id, cx, env, true);
+        }
+      });
     } else if (this.part === "agents") {
       this.agents = new AgentList(cx, persist);
       this.servers = new ServerList(cx);
