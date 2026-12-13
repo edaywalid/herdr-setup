@@ -1,30 +1,86 @@
-# Secrets: never commit
-tools/remote-token.txt
-mods/ccswap-watch/ntfy-topic.txt
+# =============================================================================
+# Secrets & tokens — NEVER commit
+# =============================================================================
+/tools/remote-token.txt
+/mods/ccswap-watch/ntfy-topic.txt
 
-# Runtime state (rewritten by Herdr and our services)
-herdr-app.sock
-shared.json
-window.json
-view.json
-seen.json
-installed.json
-telemetry/
-data/*
-!data/notes/
-tools/keep-awake.state
-tools/recap-last.txt
-tools/keep-awake.off
-tools/wallpaper.off
-layouts/.state/
-update-notes.json
-update-notes-media/
+# =============================================================================
+# Personal / machine-specific config (use *.example.json templates instead)
+# =============================================================================
+/space-logos.json
+/space-logos/
+/mods/templates/templates.json
+/mods/today/today.json
+/my-icons/power-age.png
+/my-icons/noussour-s9.svg
+/my-icons/smart-water-iot.svg
+/tools/ccswap-agy-issue.md
 
-# Caches and generated files
-mods/logo-side/.sky/
-mods/now-playing/art/
-tools/bin/
+# =============================================================================
+# Herdr runtime state & caches (rewritten continuously by Herdr.app)
+# =============================================================================
+/herdr-app.sock
+/shared.json
+/window.json
+/view.json
+/seen.json
+/installed.json
+/telemetry/
+/data/
+/layouts/.state/
+/update-notes.json
+/update-notes-media/
+/tools/keep-awake.state
+/tools/recap-last.txt
+/tools/keep-awake.off
+/tools/wallpaper.off
+/tools/chrome-dock.state
+/mods/logo-side/.sky/
+/mods/now-playing/art/
+
+# =============================================================================
+# Compiled binaries, generated typings & OS noise
+# =============================================================================
+/tools/bin/
 *.d.ts
 jsconfig.json
 .DS_Store
-tools/chrome-dock.state
+
+# =============================================================================
+# Herdr shipped built-ins (managed by Herdr.app itself, not this repo)
+# =============================================================================
+/AGENTS.md
+/frame/
+/icons/
+/layouts/main.json
+/layouts/terminals.json
+/layouts/win98.json
+/layouts/win98.svg
+/themes/atom-one-dark.json
+/themes/graphite-deep.json
+/themes/win98.json
+/mods/agents/
+/mods/changes/
+/mods/confirm/
+/mods/files/
+/mods/help/
+/mods/machine-add/
+/mods/meals/
+/mods/menu/
+/mods/new-menu/
+/mods/pane/
+/mods/peek/
+/mods/picker/
+/mods/prompt/
+/mods/sheet-pane/
+/mods/sheet-side/
+/mods/sheet-tabs/
+/mods/spaces/
+/mods/tabs/
+/mods/terminals-bar/
+/mods/terminals-pane/
+/mods/toast/
+/mods/win98/
+/mods/workspace-chrome/
+/mods/workspace-status/
+/mods/worktree/

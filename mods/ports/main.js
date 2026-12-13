@@ -42,7 +42,7 @@ const pretty = (dir) => {
   if (dir.includes("/scratchpad")) return "claude scratchpad";
   return dir.startsWith(h) ? `~${dir.slice(h.length)}` : dir;
 };
-// ~/work/vinted/apps/web -> vinted; ~/study/s9/gamedev/project/power-age -> power-age
+// ~/work/my-app/apps/web -> my-app; ~/study/semester/project/demo -> demo
 function project(dir) {
   if (!dir) return "other";
   if (dir.includes("/scratchpad")) return "claude scratchpads";

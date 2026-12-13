@@ -1,0 +1,20 @@
+{
+  "projects": [
+    {
+      "name": "my-app",
+      "folder": "~/work/my-app",
+      "tabs": [
+        { "name": "Claude", "argv": ["claude"] },
+        { "name": "dev", "argv": ["pnpm", "dev"] }
+      ]
+    },
+    {
+      "name": "side-project",
+      "folder": "~/study/side-project",
+      "tabs": [
+        { "name": "Antigravity", "argv": ["agy"] },
+        { "name": "shell" }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <!-- Letter-tile style: faint square, thin border; a graduation cap, in Aura orange (study notes). -->
-  <rect x="1" y="1" width="30" height="30" rx="7" fill="#ffffff" fill-opacity="0.055" stroke="#ffffff" stroke-opacity="0.095" stroke-width="2"/>
-  <path d="M6.5 13.5 16 9l9.5 4.5L16 18z" fill="none" stroke="#ffca85" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M10.5 15.6v4.2c1.6 1.5 3.4 2.2 5.5 2.2s3.9-.7 5.5-2.2v-4.2M25.5 13.5v5" fill="none" stroke="#ffca85" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>

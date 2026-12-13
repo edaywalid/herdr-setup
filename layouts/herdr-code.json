@@ -370,23 +370,6 @@
                   "type": "column",
                   "children": [
                     {
-                      "id": "p-music",
-                      "type": "block",
-                      "content": {
-                        "mod": "now-playing",
-                        "props": {
-                          "bare": true
-                        }
-                      },
-                      "size": {
-                        "px": 250
-                      },
-                      "min": 120,
-                      "hidden": true,
-                      "background": "background",
-                      "radius": 11
-                    },
-                    {
                       "id": "p-files",
                       "type": "block",
                       "content": {
@@ -464,7 +447,7 @@
                         }
                       },
                       "size": {
-                        "px": 1323
+                        "weight": 1
                       },
                       "min": 120,
                       "hidden": true,
@@ -489,6 +472,23 @@
                       "radius": 11
                     },
                     {
+                      "id": "p-music",
+                      "type": "block",
+                      "content": {
+                        "mod": "now-playing",
+                        "props": {
+                          "bare": true
+                        }
+                      },
+                      "size": {
+                        "px": 250
+                      },
+                      "min": 120,
+                      "hidden": true,
+                      "background": "background",
+                      "radius": 11
+                    },
+                    {
                       "id": "p-discord",
                       "type": "block",
                       "content": {
@@ -498,7 +498,6 @@
                         "weight": 1
                       },
                       "min": 120,
-                      "hidden": true,
                       "background": "background",
                       "radius": 11,
                       "padding": [
@@ -525,11 +524,10 @@
                     }
                   ],
                   "size": {
-                    "px": 340
+                    "px": 721
                   },
                   "min": 280,
                   "max": 900,
-                  "hidden": true,
                   "padding": 0,
                   "gap": 8,
                   "divider": {

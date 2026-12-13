@@ -8,12 +8,12 @@
 A worktree's branch counts as merged when its pull request was merged on GitHub (squash merges
 included) or when origin's default branch already contains it. Nothing is ever force-removed.
 """
-import json, os, subprocess, sys, time
+import json, os, shutil, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
 HOME = os.path.expanduser("~")
 ROOTS = [os.path.join(HOME, "work"), os.path.join(HOME, "study")]
-GH = "/opt/homebrew/bin/gh"
+GH = shutil.which("gh") or ("/opt/homebrew/bin/gh" if os.path.exists("/opt/homebrew/bin/gh") else "/usr/local/bin/gh")
 
 
 def run(args, cwd=None, timeout=30):

@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <!-- Matches the sidebar's letter tiles: faint square, thin border, glyph in the space's cyan. -->
-  <rect x="1" y="1" width="30" height="30" rx="7" fill="#ffffff" fill-opacity="0.055" stroke="#ffffff" stroke-opacity="0.095" stroke-width="2"/>
-  <path d="M9 15.2 16 9.5l7 5.7V22a1.2 1.2 0 0 1-1.2 1.2h-3.6v-4.6h-4.4v4.6h-3.6A1.2 1.2 0 0 1 9 22z" fill="none" stroke="#8cbdc3" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>
-</svg>

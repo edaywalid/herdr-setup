@@ -48,7 +48,7 @@ const COLLAPSED_HEIGHT = 34, PANEL_MIN = 120;
 const PANEL_WIDTHS = { files: 340, changes: 340, notes: 320, docker: 320, ports: 300, github: 360, today: 300, music: 300, discord: 480, ccswap: 320 };
 // Panels that show a program running in a background terminal (hc name = the panel id, no tab): its argv.
 const TERM_PANELS = {
-  discord: (h) => [`${h}/go/bin/discordo`],
+  discord: (h) => [`${h}/.config/herdr-app/tools/discord-run.sh`],
 };
 const collapsedPanels = () => shared("panels.collapsed") ?? [];
 // A size someone dragged is kept as a "click" that outranks layout.set: resizing records the new one.
