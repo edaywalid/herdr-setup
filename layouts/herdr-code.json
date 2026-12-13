@@ -279,7 +279,7 @@
         }
       ],
       "size": {
-        "px": 287
+        "px": 76
       },
       "min": 44,
       "max": 480,
@@ -370,21 +370,22 @@
                   "type": "column",
                   "children": [
                     {
-                      "id": "p-ccswap",
+                      "id": "p-browser",
                       "type": "block",
                       "content": {
-                        "mod": "ccswap-watch",
-                        "props": {
-                          "bare": true
-                        }
+                        "terminal": "t26"
                       },
                       "size": {
-                        "px": 450
+                        "weight": 2
                       },
                       "min": 120,
                       "hidden": true,
                       "background": "background",
-                      "radius": 11
+                      "radius": 11,
+                      "padding": [
+                        6,
+                        4
+                      ]
                     },
                     {
                       "id": "p-files",
@@ -396,7 +397,7 @@
                         }
                       },
                       "size": {
-                        "weight": 1
+                        "weight": 2
                       },
                       "min": 120,
                       "hidden": true,
@@ -509,7 +510,7 @@
                       "id": "p-discord",
                       "type": "block",
                       "content": {
-                        "terminal": "t23"
+                        "terminal": "t27"
                       },
                       "size": {
                         "weight": 1
@@ -521,10 +522,27 @@
                         6,
                         4
                       ]
+                    },
+                    {
+                      "id": "p-ccswap",
+                      "type": "block",
+                      "content": {
+                        "mod": "ccswap-watch",
+                        "props": {
+                          "bare": true
+                        }
+                      },
+                      "size": {
+                        "px": 450
+                      },
+                      "min": 120,
+                      "hidden": true,
+                      "background": "background",
+                      "radius": 11
                     }
                   ],
                   "size": {
-                    "px": 480
+                    "px": 721
                   },
                   "min": 280,
                   "max": 900,
