@@ -23,6 +23,13 @@
       "tint": true,
       "tile": "#29263c",
       "color": "#a277ff"
+    },
+    "discordo": {
+      "name": "Discord",
+      "icon": "my-icons/discord.svg",
+      "tint": true,
+      "tile": "#5865f2",
+      "color": "#ffffff"
     }
   },
   "interpreters": [
