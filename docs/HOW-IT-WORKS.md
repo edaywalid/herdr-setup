@@ -87,7 +87,7 @@ flowchart LR
 │   ├── docker-watch/             # OrbStack/Docker containers grouped by compose project
 │   ├── github/                   # Live GitHub PRs panel with 1-click worktree checkout
 │   ├── notes/                    # Per-project scratchpad Markdown notes (data/notes/)
-│   ├── now-playing/              # Spotify mini-player with artwork cache & media keys
+│   ├── now-playing/              # Spotify mini-player with artwork cache, synced lyrics & media keys
 │   ├── ports/                    # Active local ports & per-project quick-run script chips
 │   ├── recap/                    # Daily morning recap overlay
 │   ├── templates/                # Project workspace templates picker (⌥⌘N)

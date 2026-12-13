@@ -22,7 +22,9 @@ Herdr's shipped built-ins (`frame/`, `icons/`, default `mods/*`, default `layout
 - **Custom mods (`OURS` in `tools/herdr-code-sync.py`)**:
   - `ask`, `board`, `ccswap-watch`, `compose`, `db`, `docker-watch`, `github`, `notes`, `now-playing`, `ports`, `recap`, `templates`, `today`, `worktrees` (14). `changes-grip`/`open-prs` are upstream herdr-code mods.
   - `ccswap-watch` stays minimal: one line per limit, thin bar, hover actions only, Dock badge = blocked agent count, optional `ntfy.sh` idle alerts (`phone-alerts.js` sends only program + space name, never terminal text or tokens).
-  - `now-playing` checks `pgrep -x Spotify` before `osascript` so it never launches Spotify.
+  - `now-playing` checks `pgrep -x Spotify` before `osascript` so it never launches Spotify. It shows synced lyrics from
+    lrclib.net beside the cover (only the song's name, artist, album and length are sent; click a line to seek), and has no
+    volume row. Opening the Discord panel brings Music in right under it.
   - `today` fetches monthly Aladhan API calendar cached in `data/prayer/` with local astronomical fallback; reads macOS Calendar via `tools/bin/cal-today.sh` → `HerdrCalendar.app` (EventKit).
   - `my-toast` renders a frameless top-edge spring deck enriched by `summary.js` (Python twin `gist()` in `tools/herdr-remote.py`).
   - **Discord**: `p-discord` block runs `tools/discord-run.sh` in a background `hc` terminal (width 480). User authenticates Discordo manually, never automate user tokens.

@@ -19,6 +19,8 @@ const READ = `tell application "Spotify"
   return s & u & (name of t) & u & (artist of t) & u & (album of t) & u & (duration of t) & u & (player position) & u & (artwork url of t) & u & (id of t) & u & (shuffling as string) & u & (repeating as string) & u & (sound volume as string)
 end tell`;
 const ART_DIR = "mods/now-playing/art";
+const LYRICS_API = "https://lrclib.net/api";
+const LYRIC_LINES = 4, LYRIC_LINE = 18, ART = 104;
 const tell = (cmd) => `tell application "Spotify" to ${cmd}`;
 
 const clock = (s) => {
@@ -28,6 +30,17 @@ const clock = (s) => {
 };
 const num = (v) => Number(String(v ?? "").replace(",", "."));
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+// "[01:02.34]words" lines (a line can carry several stamps) -> [{ at: seconds, text }], in time order.
+const parseLrc = (lrc) => {
+  const out = [];
+  for (const raw of String(lrc ?? "").split("\n")) {
+    const stamps = [...raw.matchAll(/\[(\d+):(\d+(?:[.:]\d+)?)\]/g)];
+    if (!stamps.length) continue;
+    const text = raw.replace(/\[[^\]]*\]/g, "").trim();
+    for (const m of stamps) out.push({ at: Number(m[1]) * 60 + Number(m[2].replace(":", ".")), text });
+  }
+  return out.sort((a, b) => a.at - b.at);
+};
 const hidden = (node, id) => node?.id === id ? Boolean(node.hidden)
   : (node?.children ?? []).reduce((found, c) => found ?? hidden(c, id), undefined);
 
@@ -37,6 +50,7 @@ export default class NowPlaying extends View {
     this.running = false;
     this.err = null;
     this.arts = {}; // track id -> cover file under the app home
+    this.lyrics = {}; // track id -> { state: "loading" | "synced" | "plain" | "none" | "instrumental", lines?, text? }
     this.artFade = new Entrance();
     this.widths = {}; // slider id -> measured width
     this.drag = null; // "seek" | "volume" while the pointer holds a bar
@@ -105,6 +119,15 @@ export default class NowPlaying extends View {
       this.polling = false;
       cx.notify();
       const t = this.track;
+      if (t && t.kind === "track" && !this.lyrics[t.id]) {
+        this.lyrics[t.id] = { state: "loading" };
+        cx.spawn(async (cx) => {
+          this.lyrics[t.id] = await this.fetchLyrics(t).catch(() => ({ state: "none" }));
+          const ids = Object.keys(this.lyrics);
+          for (const old of ids.slice(0, Math.max(0, ids.length - 30))) delete this.lyrics[old];
+          cx.notify();
+        });
+      }
       if (t && !this.arts[t.id]) {
         try { await this.fetchArt(t); } catch {}
         cx.notify();
@@ -127,11 +150,68 @@ export default class NowPlaying extends View {
     if (!t.art?.startsWith("https://")) return;
     const file = `${ART_DIR}/${t.art.split("/").pop().replace(/[^\w-]/g, "")}.jpg`;
     const abs = `${appHome()}/${file}`;
+    await exec("/bin/mkdir", ["-p", `${appHome()}/${ART_DIR}`]);
     const have = await exec("/bin/test", ["-s", abs]);
     const r = have.code === 0 ? have
       : await exec("/usr/bin/curl", ["-fsS", "--max-time", "8", "-o", abs, t.art], { timeout: 10000 });
     if (r.code === 0) this.arts[t.id] = file;
     await exec("/bin/sh", ["-c", `cd "${appHome()}/${ART_DIR}" && ls -t | tail -n +13 | xargs rm -f`]);
+  }
+
+  // Lyrics from LRCLIB (free, no key): only the song's name, artist, album and length are sent.
+  async fetchLyrics(t) {
+    const q = (o) => Object.entries(o).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&");
+    const get = async (url) => {
+      const r = await fetch(url, { headers: { "User-Agent": "herdr-now-playing (local desktop panel)" } });
+      return r.ok ? r.json() : null;
+    };
+    const pick = (hit) => {
+      if (!hit) return null;
+      if (hit.instrumental) return { state: "instrumental" };
+      const lines = parseLrc(hit.syncedLyrics);
+      if (lines.length) return { state: "synced", lines };
+      if (hit.plainLyrics?.trim()) return { state: "plain", text: hit.plainLyrics.trim() };
+      return null;
+    };
+    const exact = await get(`${LYRICS_API}/get?${q({ track_name: t.name, artist_name: t.artist, album_name: t.album, duration: Math.round(t.duration) })}`).catch(() => null);
+    const found = pick(exact);
+    if (found) return found;
+    const hits = await get(`${LYRICS_API}/search?${q({ track_name: t.name, artist_name: t.artist })}`).catch(() => null);
+    if (Array.isArray(hits)) {
+      const close = hits.filter((h) => !t.duration || Math.abs((h.duration ?? 0) - t.duration) < 8);
+      for (const h of [...close.filter((h) => h.syncedLyrics), ...close]) {
+        const got = pick(h);
+        if (got) return got;
+      }
+    }
+    return { state: "none" };
+  }
+
+  lyricsView(t, tr, elapsed) {
+    const ly = this.lyrics[tr.id];
+    const box = v_flex().id("np-lyrics").h(LYRIC_LINES * LYRIC_LINE).flex_none().overflow_hidden();
+    const note = (text) => box.child(div().text_size(11.5).text_color(t.dim).child(text));
+    if (tr.kind !== "track") return box;
+    if (!ly || ly.state === "loading") return note("Looking for lyrics...");
+    if (ly.state === "instrumental") return note("Instrumental");
+    if (ly.state === "none") return note("No lyrics for this song");
+    const lines = ly.state === "plain"
+      ? ly.text.split("\n").filter((x) => x.trim()).map((text) => ({ at: null, text }))
+      : ly.lines;
+    let now = -1;
+    if (ly.state === "synced") for (let i = 0; i < lines.length && lines[i].at <= elapsed + 0.2; i++) now = i;
+    const first = clamp(now, 0, Math.max(0, lines.length - LYRIC_LINES));
+    for (let i = first; i < Math.min(lines.length, first + LYRIC_LINES); i++) {
+      const current = i === now;
+      const at = lines[i].at;
+      box.child(div().id(`ly-${i}`).h(LYRIC_LINE).flex_none().truncate()
+        .text_size(current ? 12.5 : 11.5).text_color(current ? t.foreground : t.dim)
+        .when(current, (el) => el.font_medium())
+        .when(at !== null, (el) => el.cursor_pointer().on_click((_e, cx) => this.seekTo(cx, at)))
+        .tooltip(lines[i].text || "...")
+        .child(lines[i].text || "..."));
+    }
+    return box;
   }
 
   // Runs AppleScript after the screen already shows the result; a read follows to confirm.
@@ -295,21 +375,21 @@ export default class NowPlaying extends View {
     } else {
       content = v_flex().gap(12).px(6)
         .child(h_flex().gap(12).items_center()
-          .child(fadeIn(div().id("np-art").size(64).flex_none().rounded(8).overflow_hidden().bg(t.raised).cursor_pointer()
+          .child(fadeIn(div().id("np-art").size(ART).flex_none().rounded(8).overflow_hidden().bg(t.raised).cursor_pointer()
             .tooltip("Show in Spotify")
             .on_click((_e, cx) => showInSpotify(cx))
-            .when(Boolean(art), (el) => el.child(image(art).size(64).rounded(8)))
+            .when(Boolean(art), (el) => el.child(image(art).size(ART).rounded(8)))
             .when(!art, (el) => el.child(h_flex().size_full().justify_center().items_center()
               .child(svg("mods/now-playing/music.svg").size(22).text_color(t.dim)))), this.artFade))
-          .child(v_flex().id("np-title").flex_1().min_w(0).gap(2).cursor_pointer()
-            .tooltip("Show in Spotify")
-            .on_click((_e, cx) => showInSpotify(cx))
-            .child(div().truncate().text_size(13).font_medium().text_color(t.foreground)
-              .child(ad ? "Advertisement" : tr.name || "Untitled"))
-            .child(div().truncate().text_size(12).text_color(t.muted)
-              .child(episode ? (tr.album || "Podcast") : tr.artist || tr.album || "Spotify"))
-            .when(!episode && Boolean(tr.artist && tr.album), (el) =>
-              el.child(div().truncate().text_size(11).text_color(t.dim).child(tr.album)))))
+          .child(v_flex().flex_1().min_w(0).gap(6)
+            .child(v_flex().id("np-title").gap(1).cursor_pointer()
+              .tooltip("Show in Spotify")
+              .on_click((_e, cx) => showInSpotify(cx))
+              .child(div().truncate().text_size(13).font_medium().text_color(t.foreground)
+                .child(ad ? "Advertisement" : tr.name || "Untitled"))
+              .child(div().truncate().text_size(11.5).text_color(t.muted)
+                .child(episode ? (tr.album || "Podcast") : tr.artist || tr.album || "Spotify")))
+            .child(this.lyricsView(t, tr, elapsed))))
         .child(v_flex().gap(0)
           .child(this.slider(t, "seek", tr.duration ? elapsed / tr.duration : 0, 4, playing ? t.foreground : t.muted,
             (cx, f) => this.seekTo(cx, f * tr.duration)))
@@ -328,16 +408,6 @@ export default class NowPlaying extends View {
               episode ? "Forward 30 seconds" : "Next", (cx) => this.skip(cx, 1))))
           .child(this.control(t, "np-repeat", "repeat", 14, tr.repeat ? "Repeat: on" : "Repeat: off",
             (cx) => this.flip(cx, "repeating", "repeat"), { on: tr.repeat })))
-        .child(h_flex().gap(6).items_center()
-          .child(this.control(t, "np-mute", tr.volume > 0 ? "volume" : "mute", 14, tr.volume > 0 ? "Mute" : "Unmute",
-            (cx) => {
-              if (tr.volume > 0) { this.lastVolume = tr.volume; this.setVolume(cx, 0); }
-              else this.setVolume(cx, this.lastVolume || 60);
-            }))
-          .child(div().flex_1().child(this.slider(t, "volume", tr.volume / 100, 3, t.muted,
-            (cx, f) => this.setVolume(cx, f * 100))))
-          .child(div().w(24).flex_none().text_right().text_size(10.5).text_color(t.dim)
-            .child(String(Math.round(this.drag === "volume" && this.preview !== null ? this.preview * 100 : tr.volume)))))
         .when(Boolean(this.err), (el) => el.child(div().text_size(11).text_color(t.dim).child(this.err)));
     }
     return v_flex().relative().size_full().px(12).pb(12)

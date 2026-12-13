@@ -388,13 +388,16 @@ export default class Tabs extends View {
       }
       this.columnHeight ??= Number(localStorage.getItem("panels.column2")) || used;
       // A few pixels of slack so rounding can't flip a panel between exact and shared.
-      const space = (stretching ? used : this.columnHeight) - folds * COLLAPSED_HEIGHT - 8;
-      if (!Number.isFinite(space) || space <= 0) return false;
       const need = (c) => wants[c.id.slice(2)];
-      // Panels without a size of their own (Files, Changes) always stretch. The others get their
+      // Panels without a size of their own (Files, Changes, Discord) always stretch. The others get their
       // content height, smallest first, as long as what's left still gives each remaining one a
       // usable height; whoever is left shares the rest in proportion to what they'd need, and scrolls.
       const stretch = open.filter((c) => need(c) === undefined);
+      // A terminal panel (Discord) reports no height, so the column's can be unknown: with a panel that
+      // stretches into the rest, the sized ones then simply get their content height.
+      let space = (stretching ? used : this.columnHeight) - folds * COLLAPSED_HEIGHT - 8;
+      if (!Number.isFinite(space) && stretch.length) space = Infinity;
+      if (!Number.isFinite(space) && space !== Infinity || space <= 0) return false;
       const sized = open.filter((c) => need(c) !== undefined).sort((a, b) => need(a) - need(b));
       const exact = new Set();
       let left = space - stretch.length * PANEL_MIN;
@@ -698,7 +701,12 @@ export default class Tabs extends View {
       .child(globalThis.window.paint_path(rect, Background.linear_gradient(side === "left" ? 270 : 90, `${t.chrome}00`, t.chrome)).absolute().top(0).left(0).size_full());
     this.takeSwap();
     this.enabledNow = enabled;
-    const visible = this.open.filter((id) => enabled.includes(id));
+    let visible = this.open.filter((id) => enabled.includes(id));
+    // Discord brings the Music panel (Spotify) in right under it.
+    if (visible.includes("discord")) {
+      visible = visible.filter((id) => id !== "music");
+      visible.splice(visible.indexOf("discord") + 1, 0, "music");
+    }
     this.applyPanels(root, visible, cx);
     this.applyWidth(root, visible);
     for (const id of Object.keys(TERM_PANELS)) this.ensureTerminal(id, root, visible.includes(id), cx);
