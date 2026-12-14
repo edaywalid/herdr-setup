@@ -17,7 +17,8 @@ const FORMAT = [".ID", ".Names", ".State", ".Status", ".Ports", '.Label "com.doc
 const hostPorts = (ports) => [...new Set([...(ports ?? "").matchAll(/:(\d+)->/g)].map((m) => m[1]))];
 // "Up 3 hours (healthy)" -> "3 hours"; "Exited (0) 2 days ago" -> "2 days ago"
 const shortStatus = (s) => (s ?? "").replace(/^Up /, "").replace(/^Exited \(\d+\) /, "").replace(/ \((healthy|unhealthy|health: starting)\)$/, "")
-  .replace(/About an? /, "1 ").replace(/ hours?/, "h").replace(/ minutes?/, "m").replace(/ seconds?/, "s").replace(/ days?/, "d").replace(/ weeks?/, "w").replace(/ months?/, "mo");
+  .replace(/About an? /, "1 ").replace(/ hours?/, "h").replace(/ minutes?/, "m").replace(/ seconds?/, "s").replace(/ days?/, "d").replace(/ weeks?/, "w").replace(/ months?/, "mo")
+  .replace(/ ago$/, ""); // "4d": running ones show uptime, stopped ones how long since (the dot says which)
 
 export default class DockerWatch extends View {
   init(_props, cx) {
@@ -88,7 +89,8 @@ export default class DockerWatch extends View {
       .child(div().flex_1().min_w(0).truncate().text_size(12).text_color(up ? t.foreground : t.muted).child(c.service))
       .when(!hot, (el) => el
         .when(c.ports.length > 0 && up, (r) => r.child(div().flex_none().text_size(12).text_color(t.dim).child(c.ports.slice(0, 2).join(" "))))
-        .child(div().w(36).flex_none().text_right().text_size(12).text_color(t.dim).child(shortStatus(c.status))))
+        .child(div().w(40).flex_none().text_right().whitespace_nowrap().text_size(12).text_color(t.dim)
+          .tooltip(c.status).child(shortStatus(c.status))))
       .when(hot && !busy, (el) => el
         .child(this.icon(t, `lg-${key}`, "logs.svg", "Logs", () =>
           run("tab.new", { name: `${c.service} logs`, argv: [DOCKER, "logs", "-f", "--tail", "300", c.name] })))
