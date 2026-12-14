@@ -363,6 +363,74 @@
                   "type": "column",
                   "children": [
                     {
+                      "id": "p-files",
+                      "type": "block",
+                      "content": {
+                        "mod": "files-grip",
+                        "props": {
+                          "bare": true
+                        }
+                      },
+                      "size": {
+                        "weight": 1
+                      },
+                      "min": 120,
+                      "hidden": true,
+                      "background": "background",
+                      "radius": 11
+                    },
+                    {
+                      "id": "p-changes",
+                      "type": "block",
+                      "content": {
+                        "mod": "changes-grip",
+                        "props": {
+                          "bare": true
+                        }
+                      },
+                      "size": {
+                        "weight": 1
+                      },
+                      "min": 120,
+                      "hidden": true,
+                      "background": "background",
+                      "radius": 11
+                    },
+                    {
+                      "id": "p-prs",
+                      "type": "block",
+                      "content": {
+                        "mod": "open-prs",
+                        "props": {
+                          "bare": true
+                        }
+                      },
+                      "size": {
+                        "weight": 1
+                      },
+                      "min": 120,
+                      "background": "background",
+                      "radius": 11,
+                      "hidden": true
+                    },
+                    {
+                      "id": "p-notes",
+                      "type": "block",
+                      "content": {
+                        "mod": "notes",
+                        "props": {
+                          "bare": true
+                        }
+                      },
+                      "size": {
+                        "weight": 1
+                      },
+                      "min": 120,
+                      "background": "background",
+                      "radius": 11,
+                      "hidden": true
+                    },
+                    {
                       "id": "p-docker",
                       "type": "block",
                       "content": {
@@ -431,23 +499,6 @@
                       "hidden": true
                     },
                     {
-                      "id": "p-notes",
-                      "type": "block",
-                      "content": {
-                        "mod": "notes",
-                        "props": {
-                          "bare": true
-                        }
-                      },
-                      "size": {
-                        "weight": 1
-                      },
-                      "min": 120,
-                      "background": "background",
-                      "radius": 11,
-                      "hidden": true
-                    },
-                    {
                       "id": "p-today",
                       "type": "block",
                       "content": {
@@ -457,30 +508,12 @@
                         }
                       },
                       "size": {
-                        "weight": 0.5
-                      },
-                      "min": 120,
-                      "background": "background",
-                      "radius": 11,
-                      "hidden": true
-                    },
-                    {
-                      "id": "p-discord",
-                      "type": "block",
-                      "size": {
                         "weight": 1
                       },
                       "min": 120,
                       "background": "background",
                       "radius": 11,
-                      "hidden": true,
-                      "content": {
-                        "terminal": "t23"
-                      },
-                      "padding": [
-                        6,
-                        4
-                      ]
+                      "hidden": true
                     },
                     {
                       "id": "p-music",
@@ -492,7 +525,7 @@
                         }
                       },
                       "size": {
-                        "weight": 0.5
+                        "weight": 1
                       },
                       "min": 120,
                       "background": "background",
@@ -509,65 +542,16 @@
                         }
                       },
                       "size": {
-                        "weight": 0.8326202630996704
+                        "weight": 1
                       },
                       "min": 120,
                       "background": "background",
-                      "radius": 11
-                    },
-                    {
-                      "id": "p-files",
-                      "type": "block",
-                      "content": {
-                        "mod": "files-grip",
-                        "props": {
-                          "bare": true
-                        }
-                      },
-                      "size": {
-                        "weight": 1.2134368419647217
-                      },
-                      "min": 120,
-                      "hidden": true,
-                      "background": "background",
-                      "radius": 11
-                    },
-                    {
-                      "id": "p-changes",
-                      "type": "block",
-                      "content": {
-                        "mod": "changes-grip",
-                        "props": {
-                          "bare": true
-                        }
-                      },
-                      "size": {
-                        "weight": 1.1399781703948975
-                      },
-                      "min": 120,
-                      "hidden": true,
-                      "background": "background",
-                      "radius": 11
-                    },
-                    {
-                      "id": "p-prs",
-                      "type": "block",
-                      "content": {
-                        "mod": "open-prs",
-                        "props": {
-                          "bare": true
-                        }
-                      },
-                      "size": {
-                        "weight": 0.81396484375
-                      },
-                      "min": 120,
-                      "background": "background",
-                      "radius": 11
+                      "radius": 11,
+                      "hidden": true
                     }
                   ],
                   "size": {
-                    "px": 382
+                    "px": 338
                   },
                   "min": 280,
                   "max": 900,

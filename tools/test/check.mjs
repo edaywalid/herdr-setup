@@ -27,5 +27,9 @@ for (const f of tracked) if (FORBIDDEN.some(re => re.test(f))) problems.push(`${
 for (const f of tracked.filter(f => f.endsWith(".md")))
   if (readFileSync(join(root, f), "utf8").includes("\u2014")) problems.push(`${f}: has an em dash`);
 
+// Layouts are committed normalized (tools/layout-clean.py): no terminal address from one machine.
+for (const f of tracked.filter(f => /^layouts\/herdr-.*\.json$/.test(f)))
+  if (/"terminal":\s*"t\d+/.test(execFileSync("git", ["show", `:${f}`], { cwd: root, encoding: "utf8" }))) problems.push(`${f}: has a terminal address (run git add --renormalize layouts/)`);
+
 if (problems.length) { console.log(problems.join("\n")); process.exit(1); }
 console.log(`ok: ${tracked.filter(f => f.endsWith(".json")).length} JSON files, ${mods.length} mods, nothing private tracked`);

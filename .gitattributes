@@ -1,0 +1,2 @@
+# Layouts are committed normalized (panels closed, default sizes, no terminal addresses): tools/layout-clean.py
+layouts/herdr-*.json filter=herdr-layout

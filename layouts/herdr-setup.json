@@ -240,7 +240,7 @@
                 }
               },
               "size": {
-                "weight": 1.2478107213974
+                "weight": 1.25
               },
               "min": 90
             },
@@ -254,7 +254,7 @@
                 }
               },
               "size": {
-                "weight": 0.7521892189979553
+                "weight": 0.75
               },
               "min": 90
             }
@@ -370,22 +370,6 @@
                   "type": "column",
                   "children": [
                     {
-                      "id": "p-ccswap",
-                      "type": "block",
-                      "content": {
-                        "mod": "ccswap-watch",
-                        "props": {
-                          "bare": true
-                        }
-                      },
-                      "size": {
-                        "px": 450
-                      },
-                      "min": 120,
-                      "background": "background",
-                      "radius": 11
-                    },
-                    {
                       "id": "p-files",
                       "type": "block",
                       "content": {
@@ -429,7 +413,7 @@
                         }
                       },
                       "size": {
-                        "px": 310
+                        "weight": 1
                       },
                       "min": 120,
                       "hidden": true,
@@ -446,7 +430,7 @@
                         }
                       },
                       "size": {
-                        "px": 323
+                        "weight": 1
                       },
                       "min": 120,
                       "hidden": true,
@@ -480,7 +464,7 @@
                         }
                       },
                       "size": {
-                        "px": 265
+                        "weight": 1
                       },
                       "min": 120,
                       "hidden": true,
@@ -497,7 +481,7 @@
                         }
                       },
                       "size": {
-                        "px": 361
+                        "weight": 1
                       },
                       "min": 120,
                       "hidden": true,
@@ -514,18 +498,21 @@
                         }
                       },
                       "size": {
-                        "px": 263
+                        "weight": 1
                       },
                       "min": 120,
-                      "hidden": true,
                       "background": "background",
-                      "radius": 11
+                      "radius": 11,
+                      "hidden": true
                     },
                     {
-                      "id": "p-discord",
+                      "id": "p-ccswap",
                       "type": "block",
                       "content": {
-                        "terminal": "t27"
+                        "mod": "ccswap-watch",
+                        "props": {
+                          "bare": true
+                        }
                       },
                       "size": {
                         "weight": 1
@@ -533,11 +520,7 @@
                       "min": 120,
                       "hidden": true,
                       "background": "background",
-                      "radius": 11,
-                      "padding": [
-                        6,
-                        4
-                      ]
+                      "radius": 11
                     }
                   ],
                   "size": {
