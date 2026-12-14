@@ -46,7 +46,7 @@ export default class ClickUpTasks extends View {
     });
   }
 
-  async get(token, path) {
+  async get(token, path, method = []) {
     // The token goes to curl through a file (-H @file), never on its command line, where any program
     // listing processes could read it.
     const header = `${appHome()}/mods/clickup-tasks/.auth-header`;
@@ -58,15 +58,13 @@ export default class ClickUpTasks extends View {
       await exec("/bin/chmod", ["600", header]);
       this.headerFor = token;
     }
-    const r = await exec("/usr/bin/curl", ["-sf", "--max-time", "20", "-H", `@${header}`, ...(this.method ? this.method : []), `${API}${path}`], { timeout: 25000 });
-    this.method = null;
+    const r = await exec("/usr/bin/curl", ["-sf", "--max-time", "20", "-H", `@${header}`, ...method, `${API}${path}`], { timeout: 25000 });
     if (r.code !== 0) throw new Error(r.code === 22 ? "ClickUp refused the request" : "Couldn't reach ClickUp");
     return JSON.parse(r.stdout || "{}");
   }
 
   async put(token, path, body) {
-    this.method = ["-X", "PUT", "-H", "Content-Type: application/json", "-d", JSON.stringify(body)];
-    return this.get(token, path);
+    return this.get(token, path, ["-X", "PUT", "-H", "Content-Type: application/json", "-d", JSON.stringify(body)]);
   }
 
   async token() {
