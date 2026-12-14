@@ -426,9 +426,9 @@
                         "weight": 1
                       },
                       "min": 120,
+                      "hidden": true,
                       "background": "background",
-                      "radius": 11,
-                      "hidden": true
+                      "radius": 11
                     },
                     {
                       "id": "p-docker",
@@ -443,9 +443,9 @@
                         "weight": 1
                       },
                       "min": 120,
+                      "hidden": true,
                       "background": "background",
-                      "radius": 11,
-                      "hidden": true
+                      "radius": 11
                     },
                     {
                       "id": "p-ports",
@@ -460,9 +460,9 @@
                         "weight": 1
                       },
                       "min": 120,
+                      "hidden": true,
                       "background": "background",
-                      "radius": 11,
-                      "hidden": true
+                      "radius": 11
                     },
                     {
                       "id": "p-github",
@@ -477,9 +477,9 @@
                         "weight": 1
                       },
                       "min": 120,
+                      "hidden": true,
                       "background": "background",
-                      "radius": 11,
-                      "hidden": true
+                      "radius": 11
                     },
                     {
                       "id": "p-clickup",
@@ -494,9 +494,9 @@
                         "weight": 1
                       },
                       "min": 120,
+                      "hidden": true,
                       "background": "background",
-                      "radius": 11,
-                      "hidden": true
+                      "radius": 11
                     },
                     {
                       "id": "p-today",
@@ -511,9 +511,9 @@
                         "weight": 1
                       },
                       "min": 120,
+                      "hidden": true,
                       "background": "background",
-                      "radius": 11,
-                      "hidden": true
+                      "radius": 11
                     },
                     {
                       "id": "p-music",
@@ -528,9 +528,9 @@
                         "weight": 1
                       },
                       "min": 120,
+                      "hidden": true,
                       "background": "background",
-                      "radius": 11,
-                      "hidden": true
+                      "radius": 11
                     },
                     {
                       "id": "p-ccswap",
@@ -545,9 +545,9 @@
                         "weight": 1
                       },
                       "min": 120,
+                      "hidden": true,
                       "background": "background",
-                      "radius": 11,
-                      "hidden": true
+                      "radius": 11
                     }
                   ],
                   "size": {
