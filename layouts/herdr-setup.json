@@ -501,9 +501,9 @@
                         "weight": 1
                       },
                       "min": 120,
+                      "hidden": true,
                       "background": "background",
-                      "radius": 11,
-                      "hidden": true
+                      "radius": 11
                     },
                     {
                       "id": "p-ccswap",

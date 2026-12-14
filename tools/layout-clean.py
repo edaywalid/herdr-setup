@@ -17,6 +17,7 @@ import json
 import sys
 
 PANEL_ORDER = ["files", "changes", "prs", "notes", "docker", "ports", "github", "clickup", "today", "music", "ccswap"]
+KEY_ORDER = ["id", "type", "content", "size", "min", "max", "hidden", "background", "radius", "padding"]
 # Default sizes per layout file stem (from %f), by node id.
 SIZES = {
     "herdr-setup": {"panel": {"px": 338}, "sidebar": {"px": 287}, "spaces": {"weight": 1.25}, "agents": {"weight": 0.75}},
@@ -35,10 +36,12 @@ def walk(node, sizes):
         return
     if node.get("id") == "panel":
         kept = [k for k in kids if not (isinstance(k, dict) and "terminal" in (k.get("content") or {}))]
-        for k in kept:
+        for i, k in enumerate(kept):
             if isinstance(k, dict) and str(k.get("id", "")).startswith("p-"):
                 k["hidden"] = True
                 k["size"] = {"weight": 1}
+                # Herdr moves "hidden" around as it toggles it: one key order, so only real edits show.
+                kept[i] = {key: k[key] for key in sorted(k, key=lambda x: (KEY_ORDER.index(x) if x in KEY_ORDER else len(KEY_ORDER), x))}
         rank = lambda k: PANEL_ORDER.index(k["id"][2:]) if isinstance(k, dict) and str(k.get("id", ""))[2:] in PANEL_ORDER else len(PANEL_ORDER)
         node["children"] = sorted(kept, key=rank)
     for k in node["children"]:
