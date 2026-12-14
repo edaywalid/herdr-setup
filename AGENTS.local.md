@@ -3,6 +3,10 @@
 This directory (`~/.config/herdr-app`) is the live Herdr Desktop configuration and a Git repository.
 Herdr's shipped built-ins (`frame/`, `icons/`, default `mods/*`, default `layouts/*`), runtime state (`shared.json`, `view.json`, `telemetry/`, `data/`), secrets (`tools/remote-token.txt`, `mods/ccswap-watch/ntfy-topic.txt`), and personal presets (`space-logos.json`, `mods/templates/templates.json`, `mods/today/today.json`) are intentionally gitignored.
 
+**Per-mod notes:** `docs/agents/<mod>.md` (index: `docs/agents/README.md`). Read a mod's page before changing it and
+add to its "Behavior to preserve" when the user asks for something that must keep working. Facts below the marker are
+generated: run `python3 tools/mod-notes.py` after changing a mod (CI checks it).
+
 ## Core Invariants
 
 - **Active layout**: `layouts/herdr-setup.json` (with `obsidian` dark glass + time-of-day tint from `mods/ccswap-watch/wallpaper.js`; pause tint with `touch tools/wallpaper.off`). Alternative layouts: `herdr-glass`, `herdr-logos`. Alternative themes: `aura` (`#15141b`, `#a277ff`), `ayu-glass`, `paper` (light).

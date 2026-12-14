@@ -29,6 +29,8 @@ jobs:
         run: npm test
       - name: Repo hygiene
         run: npm run check
+      - name: Mod notes up to date
+        run: python3 tools/mod-notes.py --check
       - name: Shell and Python syntax
         run: |
           sudo apt-get install -y -qq zsh >/dev/null
