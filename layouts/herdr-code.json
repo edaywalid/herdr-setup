@@ -240,7 +240,7 @@
                 }
               },
               "size": {
-                "weight": 1.0962655544281006
+                "weight": 1.2478107213974
               },
               "min": 90
             },
@@ -254,7 +254,7 @@
                 }
               },
               "size": {
-                "weight": 0.9037345051765442
+                "weight": 0.7521892189979553
               },
               "min": 90
             }
@@ -370,23 +370,6 @@
                   "type": "column",
                   "children": [
                     {
-                      "id": "p-today",
-                      "type": "block",
-                      "content": {
-                        "mod": "today",
-                        "props": {
-                          "bare": true
-                        }
-                      },
-                      "size": {
-                        "px": 361
-                      },
-                      "min": 120,
-                      "hidden": true,
-                      "background": "background",
-                      "radius": 11
-                    },
-                    {
                       "id": "p-files",
                       "type": "block",
                       "content": {
@@ -396,7 +379,7 @@
                         }
                       },
                       "size": {
-                        "weight": 7
+                        "weight": 1
                       },
                       "min": 120,
                       "hidden": true,
@@ -430,7 +413,7 @@
                         }
                       },
                       "size": {
-                        "px": 489
+                        "px": 310
                       },
                       "min": 120,
                       "hidden": true,
@@ -481,7 +464,24 @@
                         }
                       },
                       "size": {
-                        "px": 238
+                        "px": 265
+                      },
+                      "min": 120,
+                      "hidden": true,
+                      "background": "background",
+                      "radius": 11
+                    },
+                    {
+                      "id": "p-today",
+                      "type": "block",
+                      "content": {
+                        "mod": "today",
+                        "props": {
+                          "bare": true
+                        }
+                      },
+                      "size": {
+                        "px": 361
                       },
                       "min": 120,
                       "hidden": true,
@@ -501,6 +501,7 @@
                         "px": 263
                       },
                       "min": 120,
+                      "hidden": true,
                       "background": "background",
                       "radius": 11
                     },
@@ -541,10 +542,11 @@
                     }
                   ],
                   "size": {
-                    "px": 300
+                    "px": 636
                   },
                   "min": 280,
                   "max": 900,
+                  "hidden": true,
                   "padding": 0,
                   "gap": 8,
                   "divider": {
@@ -586,11 +588,11 @@
     "dark": "hexxt-theme"
   },
   "colors": {
-    "background": "#0f0f0fe0",
+    "background": "#0c0d12e0",
     "border": "#ffffff18",
     "canvas": "#00000000",
-    "chrome": "#0a0a0ab8",
-    "surface": "#121212e6"
+    "chrome": "#08090db8",
+    "surface": "#0f1016e6"
   },
   "terminal_padding": [
     10,
