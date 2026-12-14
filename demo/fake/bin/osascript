@@ -1,0 +1,10 @@
+#!/usr/bin/env python3
+"""Stand-in for osascript in the demo: a made-up Spotify track for the Music panel. Commands are ignored."""
+import sys
+script = " ".join(sys.argv[1:])
+if "Spotify" not in script:
+    sys.exit(0)
+if "player state" in script and "current track" in script:
+    u = chr(31)
+    print(u.join(["playing", "Late Commits", "Wahran Tapes", "Night Shift", "214000", "73.4",
+                  "https://i.scdn.co/image/herdrdemocover", "spotify:track:herdrdemo", "false", "false", "70"]))

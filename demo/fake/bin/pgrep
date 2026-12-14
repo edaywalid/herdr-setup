@@ -1,0 +1,4 @@
+#!/bin/sh
+# Stand-in for pgrep in the demo: Spotify counts as running; anything else asks the real pgrep.
+[ "$2" = "Spotify" ] && exit 0
+exec /usr/bin/pgrep "$@"

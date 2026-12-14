@@ -71,6 +71,8 @@ you; you don't watch them type.
 ### Your day
 - **Today**: official prayer times with the current prayer highlighted and a gentle reminder, your calendar and
   your courses.
+![Docker and Music beside an agent: bortocall's containers and the track playing](assets/docker-music.png)
+
 - **Music** (Spotify), **Discord** (through [Discordo](https://github.com/ayn2op/discordo)), and a frosted dark
   theme whose tint follows the time of day.
 

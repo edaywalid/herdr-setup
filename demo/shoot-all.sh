@@ -20,6 +20,10 @@ space bortocall; panels today ccswap
 sleep 4
 shoot overview 4
 
+# Docker and Music side by side with the agent, in bortocall.
+panels docker music
+shoot docker-music 5
+
 # The Agent board: vinted's agent asks a question with choices.
 do_ mod.open --name board; shoot board 4; do_ overlay.close
 

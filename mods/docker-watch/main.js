@@ -8,7 +8,7 @@ import { Scope, inside } from "./scope.js";
 // Docker panel: containers grouped by compose project, one line each. Hover a line for
 // start/stop, restart and logs; hover a project for start/stop of the whole project.
 
-const DOCKER = "/Applications/OrbStack.app/Contents/MacOS/xbin/docker";
+const DOCKER = "docker"; // from PATH (OrbStack here; a stand-in in demo/)
 const REFRESH_MS = 8000;
 const FORMAT = [".ID", ".Names", ".State", ".Status", ".Ports", '.Label "com.docker.compose.project"',
   '.Label "com.docker.compose.service"', '.Label "com.docker.compose.project.working_dir"'].map((f) => `{{${f}}}`).join("\t");

@@ -19,7 +19,7 @@ function belongs(it, folder) {
 // copy URL and stop (stop asks for a second click). Apps' own ports (Spotify, Chrome...) are left out.
 
 const REFRESH_MS = 6000;
-const DOCKER = "/Applications/OrbStack.app/Contents/MacOS/xbin/docker";
+const DOCKER = "docker"; // from PATH (OrbStack here; a stand-in in demo/)
 // Programs that serve things you build; anything else counts only when it runs inside your projects.
 const DEV = /^(node|bun|deno|python[\d.]*|Python|ruby|php|java|go|air|cargo|uvicorn|gunicorn|flask|rails|hugo|caddy|nginx|vite|esbuild|dotnet|beam\.smp|postgres|redis-server|mysqld|mongod)$/i;
 const SKIP = /^(Spotify|Discord.*|Google Chrome.*|ControlCenter|rapportd|adb|agy|2\.\d+\.\d+|Claude.*|Herdr.*|herdr.*|hc|OrbStack.*|figma_agent|com\.docker.*)$/;

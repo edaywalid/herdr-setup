@@ -37,6 +37,8 @@ version=$(/Applications/Herdr.app/Contents/MacOS/Herdr --version 2>/dev/null | a
 printf '{"last_run":"%s","presented":[]}\n' "$version" > "$app/update-notes.json"
 [ -f "$app/data/logo-tabs/store.json" ] || cp "$here/fake/logo-tabs-store.json" "$app/data/logo-tabs/store.json"
 # New agent opens on bortocall with "Separate worktree" on (from fake/shared.json), as in the screenshot.
+# The Music panel's cover for the made-up track (it skips downloading a cover it already has).
+mkdir -p "$app/mods/now-playing/art" && cp "$here/fake/cover.jpg" "$app/mods/now-playing/art/herdrdemocover.jpg"
 # The recap opens once a day by itself: not in screenshots unless asked.
 date +%Y-%-m-%-d > "$app/tools/recap-last.txt"
 
