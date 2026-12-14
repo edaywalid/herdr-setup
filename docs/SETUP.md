@@ -31,7 +31,7 @@ Everything you need to get this setup running on a Mac, make it yours, and fix w
 | **GitHub CLI** (`gh`) | GitHub panel, PR checkout, *Review with an agent*, the morning recap's PRs | `brew install gh && gh auth login` |
 | **ripgrep** (`rg`) | Code search in the Files panel (`⌃⌥F`) | `brew install ripgrep` |
 | **OrbStack** or Docker | Docker panel, containers in Ports, Database peek (it runs `psql` inside the container) | `brew install --cask orbstack` |
-| **ccswap** | Accounts panel: usage of Claude, Codex and Antigravity, and auto-switch | see [ccswap](https://github.com/errhythm/ccswap) |
+| **[ccswap](https://github.com/errhythm/ccswap)** | Accounts panel (usage of Claude, Codex and Antigravity) and switching Claude accounts before a limit. Add your accounts with `ccswap add` | `uv tool install ccswap` (or `pipx install ccswap`) |
 | **Tailscale** | Reaching the phone page from anywhere | `brew install --cask tailscale` |
 | **Discordo** | Discord panel and tab | `go install github.com/ayn2op/discordo@latest` (not in Homebrew) |
 | **Spotify** | Music panel (it never starts Spotify by itself) | Spotify app |
@@ -41,6 +41,7 @@ The quick way to get the common ones:
 ```sh
 brew install node ripgrep gh
 brew install --cask font-jetbrains-mono-nerd-font orbstack tailscale
+uv tool install ccswap        # Accounts panel; needs uv: brew install uv
 ```
 
 ---
