@@ -125,6 +125,11 @@ if p=$(find_bin pdftoppm /opt/homebrew/bin/pdftoppm /usr/local/bin/pdftoppm); th
 else
   warn "poppler" "Optional, brew install poppler (PDFs in the viewer)"
 fi
+if p=$(find_bin terminal-notifier /opt/homebrew/bin/terminal-notifier /usr/local/bin/terminal-notifier); then
+  ok "terminal-notifier" "Desktop alerts open the agent on click ($p)"
+else
+  warn "terminal-notifier" "Optional, brew install terminal-notifier (click a desktop alert to open the agent)"
+fi
 if [[ -s "$APP/mods/clickup-tasks/token.txt" ]]; then
   ok "ClickUp token" "ClickUp panel"
 else

@@ -2,6 +2,7 @@ import { View, div, svg, image } from "gpui-kit";
 import { panelGrip, panelTitle, isCollapsed, collapsedPanel, panelFade } from "./grip.js";
 import { fit } from "./fit.js";
 import { PhoneAlerts } from "./phone-alerts.js";
+import { DesktopAlerts } from "./desktop-alerts.js";
 import { Wallpaper } from "./wallpaper.js";
 import { v_flex, h_flex } from "gpui-base";
 import { notify, exec, home, appHome, theme, window, settings, checking, run, readTextFile, writeTextFile, watchFolder, agents, setBadge } from "herdr";
@@ -128,7 +129,8 @@ export default class CcswapWatch extends View {
     this.alerts = new PhoneAlerts(async () => {
       try { return (await readTextFile(`${appHome()}/mods/ccswap-watch/ntfy-topic.txt`)).trim() || null; } catch { return null; }
     });
-    cx.timer.every(4000, () => { this.alerts.tick(); });
+    this.desktop = new DesktopAlerts();
+    cx.timer.every(4000, () => { this.alerts.tick(); this.desktop.tick(); });
     // Morning recap: once a day, the first time Herdr is in front after 5 am.
     cx.timer.every(20000, () => { this.recapOnce(); });
     // Living background (wallpaper.js): now, then every 10 minutes.
