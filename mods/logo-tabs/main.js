@@ -2,6 +2,7 @@ import { View, div, svg, image, PathBuilder, Background } from "gpui-kit";
 import { Button, h_flex, v_flex, ScrollHandle } from "gpui-base";
 import { spaces, panes, checking, run, nextCommand, openOverlay, closeOverlay, props, theme, window, shared, setShared, layout, settings, terminals, exec, home, appHome, readTextFile } from "herdr";
 import { SkyLayer } from "./sky-layer.js";
+import { keepLayoutIndexClean } from "./layout-index.js";
 import { Entrance, popIn, below } from "./motion.js";
 import { SIDEBAR, DEFAULT_SIDEBAR_WIDTH, expanded, findNode, railWidth, sidebarMode, sidebarWidthKey, resizeSidebar, rememberWidth, toggleSidebar, hideSidebar, showSidebar } from "./sidebar.js";
 
@@ -87,6 +88,7 @@ export default class Tabs extends View {
       return;
     }
     this.pressed = null;
+    keepLayoutIndexClean(cx);
     // "logo-tabs.close" (⌘W, the tab menu's Close): closes the tab in shared "tab.close-request",
     // else the shown one, asking first as the tab's own close button does.
     // "logo-tabs.sidebar" (⌘B): the sidebar button's fold or hide.
