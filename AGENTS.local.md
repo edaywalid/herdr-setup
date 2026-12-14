@@ -80,4 +80,5 @@ Herdr's shipped built-ins (`frame/`, `icons/`, default `mods/*`, default `layout
   "❯ herdr-setup" + pink cursor, no invented logo. mods/github and mods/recap call `gh` from PATH.
 - PR #1 (wailbentafat) merged with fixes: ClickUp block in herdr-code/glass, ClickUp is its own panel (top-bar icon), not tied to GitHub; it needs
   mods/clickup-tasks/token.txt. Token sent to curl via a 600 header file (.auth-header, ignored).
-  GitHub "Review with an agent" opens a picker of installed agents (knownAgents), last used first.
+  ClickUp panel: list picker (saved), tasks grouped by the list's statuses (done/closed folded), Mine toggle,
+  status dot = move to another status (PUT /task/{id}). GitHub "Review with an agent" opens a picker of installed agents (knownAgents), last used first.
