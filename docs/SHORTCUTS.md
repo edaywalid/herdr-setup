@@ -75,7 +75,7 @@ Click a panel icon in the top-right tab bar to **solo** that panel (click again 
 | `⌥⇧⌘← ↑ → ↓` | Swap panes |
 | `⌘⇧↩` | Zoom / unzoom active pane |
 | `F2` / `⇧F2` | Rename tab / rename space |
-| `⌘⇧L` | Switch layout (`herdr-code`, `herdr-glass`, `herdr-logos`) |
+| `⌘⇧L` | Switch layout (`herdr-setup`, `herdr-glass`, `herdr-logos`) |
 
 ---
 

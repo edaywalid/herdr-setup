@@ -1,6 +1,6 @@
 #!/bin/sh
 # Fills the demo window (started by demo/start.sh) with this setup's projects: agents in four states,
-# two dev servers and a worktree. Adapted from hexxt-git/herdr-config's demo.
+# two dev servers and a worktree.
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 demo="${HERDR_DEMO_HOME:-$HOME/.herdr-demo}"

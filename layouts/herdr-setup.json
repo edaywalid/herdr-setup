@@ -370,6 +370,22 @@
                   "type": "column",
                   "children": [
                     {
+                      "id": "p-ccswap",
+                      "type": "block",
+                      "content": {
+                        "mod": "ccswap-watch",
+                        "props": {
+                          "bare": true
+                        }
+                      },
+                      "size": {
+                        "px": 54
+                      },
+                      "min": 54,
+                      "background": "background",
+                      "radius": 11
+                    },
+                    {
                       "id": "p-files",
                       "type": "block",
                       "content": {
@@ -522,31 +538,13 @@
                         6,
                         4
                       ]
-                    },
-                    {
-                      "id": "p-ccswap",
-                      "type": "block",
-                      "content": {
-                        "mod": "ccswap-watch",
-                        "props": {
-                          "bare": true
-                        }
-                      },
-                      "size": {
-                        "px": 450
-                      },
-                      "min": 120,
-                      "hidden": true,
-                      "background": "background",
-                      "radius": 11
                     }
                   ],
                   "size": {
-                    "px": 636
+                    "px": 338
                   },
                   "min": 280,
                   "max": 900,
-                  "hidden": true,
                   "padding": 0,
                   "gap": 8,
                   "divider": {
@@ -581,11 +579,11 @@
       "resizable": false
     }
   ],
-  "title": "Herdr Code",
+  "title": "Herdr Setup",
   "background": "#00000000",
   "theme": {
     "light": "paper",
-    "dark": "hexxt-theme"
+    "dark": "obsidian"
   },
   "colors": {
     "background": "#0c0d12e0",
@@ -603,7 +601,7 @@
     12,
     16
   ],
-  "preview": "layouts/herdr-code.png",
+  "preview": "layouts/herdr-setup.png",
   "terminal_menu": "my-menu",
   "link_handlers": [
     "files-grip"

@@ -5,7 +5,7 @@ import { layout, run, home, exec } from "herdr";
 // change. Turn it off: touch ~/.config/herdr-app/tools/wallpaper.off (and restart Herdr).
 // Lives here because this panel is always loaded; it has nothing to do with accounts.
 
-// [hour, background, chrome, surface], alpha kept from the day colors. Neutral blacks of hexxt-theme,
+// [hour, background, chrome, surface], alpha kept from the day colors. Neutral blacks of the obsidian theme,
 // with only a breath of color: cool at night, warm at dawn and dusk.
 const KEYS = [
   [0, "#0c0d12", "#08090d", "#0f1016"],

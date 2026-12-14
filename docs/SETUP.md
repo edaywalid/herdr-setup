@@ -19,7 +19,7 @@ Everything you need to get this setup running on a Mac, make it yours, and fix w
 | A Mac with **Apple Silicon**, macOS 14+ | Herdr's Mac builds are Apple Silicon only | |
 | **[Herdr](https://herdr.dev)** | The app this whole repo configures. It also installs the `herdr-app` and `hc` commands in `~/.local/bin` | herdr.dev |
 | **Xcode Command Line Tools** | `git`, and `swiftc` to build the hotkeys and calendar helpers | `xcode-select --install` |
-| **Python 3** | The phone page, worktree tool and upstream sync | comes with the tools above |
+| **Python 3** | The phone page and worktree tool | comes with the tools above |
 | **Node.js 20+** | The `open` command inside Herdr terminals | `brew install node` |
 | **JetBrainsMono Nerd Font** | The terminal font | `brew install --cask font-jetbrains-mono-nerd-font` |
 
@@ -68,10 +68,10 @@ cd ~/.config/herdr-app && ./setup.sh
    the hotkeys) into `~/Library/LaunchAgents/` and starts them.
 4. **Shell**: adds one line to `~/.zshrc` so `open file.pdf` *inside Herdr terminals* opens Herdr's viewer.
    Everywhere else `open` is untouched.
-5. **Layout**: starts Herdr if needed and switches it to the `herdr-code` layout.
+5. **Layout**: starts Herdr if needed and switches it to the `herdr-setup` layout.
 6. **Check**: runs `tools/doctor.sh`, which lists what's installed, what's optional and what's missing.
 
-One step only: `./setup.sh --configs`, `--build`, `--services`, `--shell`, `--switch` (make `herdr-code` the active
+One step only: `./setup.sh --configs`, `--build`, `--services`, `--shell`, `--switch` (make `herdr-setup` the active
 layout) or `--check`. Add `--dry-run` to see what it would do.
 
 ---
@@ -125,13 +125,12 @@ else a letter tile.
 ### Where your projects live
 
 The sidebar groups spaces under `~/work` and `~/study`, and the Worktrees window looks there. To use other folders,
-change `CODE_ROOTS` in `mods/logo-side/spaces.js` (and `patch_spaces` in `tools/herdr-code-sync.py`, so updates keep
-it) and `ROOTS` in `tools/worktrees.py`.
+change `CODE_ROOTS` in `mods/logo-side/spaces.js` and `ROOTS` in `tools/worktrees.py`.
 
 ### Look
 
-The `herdr-code` layout uses **hexxt-theme** in dark mode and **paper** in light mode, on frosted glass. `aura` and
-`hexxt-ayu` are there too (`⌘,` → Look). The glass tint shifts slightly with the time of day; to stop it:
+The `herdr-setup` layout uses **obsidian** in dark mode and **paper** in light mode, on frosted glass. `aura` and
+`ayu-glass` are there too (`⌘,` → Look). The glass tint shifts slightly with the time of day; to stop it:
 `touch tools/wallpaper.off`.
 
 ---

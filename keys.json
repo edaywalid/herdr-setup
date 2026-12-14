@@ -88,7 +88,7 @@
     "cmd-backspace": "send:\u0015",
     "shift-enter": "send:\u001b\r"
   },
-  "layout:herdr-code": {
+  "layout:herdr-setup": {
     "cmd-w": "logo-tabs.close",
     "cmd-b": "logo-tabs.sidebar",
     "cmd-p": "mod.open:files-grip",

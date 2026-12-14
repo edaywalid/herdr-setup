@@ -1,7 +1,7 @@
 #!/bin/sh
 # Saves the demo window as assets/<name>.png after an optional wait in seconds (default 0).
 # macOS captures the window itself (traffic lights, rounded corners); frame.swift adds the light border.
-# Needs Screen Recording permission for the app running this script. Adapted from hexxt-git/herdr-config.
+# Needs Screen Recording permission for the app running this script.
 here=$(cd "$(dirname "$0")" && pwd)
 demo="${HERDR_DEMO_HOME:-$HOME/.herdr-demo}"
 pid=$(cat "$demo/herdr.pid")

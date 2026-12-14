@@ -19,9 +19,8 @@
 ---
 
 [Herdr](https://herdr.dev) is a desktop app that keeps terminals and coding agents running in **spaces** (one per
-project) and **tabs** (one per task). This repo is a complete Herdr configuration built on
-[herdr-code](https://github.com/hexxt-git/herdr-config): it adds the panels, windows and background services that make
-running three or four agents in parallel feel calm instead of chaotic.
+project) and **tabs** (one per task). This repo is a complete Herdr configuration: it adds the panels, windows and background services that make running
+three or four agents in parallel feel calm instead of chaotic.
 
 The idea: give agents tasks, let them work, answer them when they ask, review what they did. Herdr tells you who needs
 you; you don't watch them type.
@@ -130,13 +129,14 @@ below another. Every key is in **[docs/SHORTCUTS.md](docs/SHORTCUTS.md)**.
 
 ```text
 ~/.config/herdr-app/          this repo is Herdr's own config folder
-├── layouts/  themes/         the window (herdr-code layout) and its look (hexxt-theme)
-├── mods/                     panels and windows: ours (board, ask, ports, today, …) and herdr-code's
-├── tools/                    helper scripts: setup checks, worktrees, phone page, upstream sync
+├── layouts/  themes/         the window (herdr-setup layout) and its look (obsidian theme)
+├── mods/                     panels and windows (board, ask, files, viewer, ports, today, …)
+├── tools/                    helper scripts: setup checks, worktrees, phone page
 ├── services/                 the three background services (keep awake, phone page, hotkeys)
 ├── docs/                     setup guide, phone, how it works, shortcuts
 ├── assets/                   README images, taken from a demo window (demo/), never from your real one
 ├── demo/                     a throwaway Herdr window with made-up work, for screenshots
+├── NOTICE.md · LICENSES/      where code came from, and its licenses
 └── keys.json · settings.json · programs.json
 ```
 
@@ -148,18 +148,19 @@ of git. Details for maintainers: **[How it works](docs/HOW-IT-WORKS.md)**.
 The images come from a second, throwaway Herdr window with its own home folder and made-up work in this
 setup's projects, so nothing private shows. `sh demo/start.sh && sh demo/stage.sh`, then `sh demo/shoot-all.sh`;
 `sh demo/stop.sh` closes it. The banner is `assets/src/banner.html` around the overview shot
-(`python3 assets/src/build.py`). Adapted from herdr-code's demo.
+(`python3 assets/src/build.py`).
 
 ## Keeping it up to date
 
 ```sh
-./tools/doctor.sh --mods                        # check tools, services and every panel
-python3 tools/herdr-code-sync.py --dry-run      # see what's new in herdr-code
-python3 tools/herdr-code-sync.py                # bring it in (backs up, merges, checks, commits)
+./tools/doctor.sh --mods      # check tools, services and every panel
 ```
+
+Every mod here is maintained in this repo; nothing is pulled from another config. After Herdr updates itself, run the
+doctor: a mod that breaks shows up there.
 
 ## Credits
 
-Built on [Herdr](https://herdr.dev) and [herdr-code](https://github.com/hexxt-git/herdr-config) by hexxt-git.
+Built on [Herdr](https://herdr.dev). Where code came from, and its licenses: [NOTICE.md](NOTICE.md).
 Uses [ccswap](https://github.com/errhythm/ccswap) for accounts, [Discordo](https://github.com/ayn2op/discordo) for
 Discord, [ntfy](https://ntfy.sh) for phone pushes and the [Aladhan API](https://aladhan.com) for prayer times.

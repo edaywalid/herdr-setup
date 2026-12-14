@@ -2,7 +2,7 @@
 # Opens a second, throwaway Herdr window for README screenshots: its own home (~/.herdr-demo, or
 # $HERDR_DEMO_HOME) and its own herdr-core session, made-up projects, agents, accounts, PRs and events.
 # Your real window, spaces, terminals, accounts and files are never touched. Stop it with demo/stop.sh.
-# Adapted from hexxt-git/herdr-config's demo; the projects, agents and PRs are this setup's own (made-up work). Keep the path short: Herdr's sockets live inside it.
+# The projects, agents and PRs are made-up work. Keep the path short: Herdr's sockets live inside it.
 set -e
 
 here=$(cd "$(dirname "$0")" && pwd)

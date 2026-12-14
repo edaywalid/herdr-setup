@@ -1,6 +1,5 @@
 #!/bin/sh
 # Takes every README screenshot from a freshly staged demo (reset.sh, start.sh, stage.sh) into assets/.
-# Adapted from hexxt-git/herdr-config's demo.
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 demo="${HERDR_DEMO_HOME:-$HOME/.herdr-demo}"
