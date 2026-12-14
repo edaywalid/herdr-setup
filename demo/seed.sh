@@ -1,7 +1,7 @@
 #!/bin/sh
 # Copies demo/projects into the demo home (work/ and study/, as on the real Mac) as git repos with a
 # little history, GitHub remotes, a feature branch, a worktree and some uncommitted changes.
-# Does nothing once they exist. Adapted from hexxt-git/herdr-config's demo.
+# Does nothing once they exist.
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 home="$1"

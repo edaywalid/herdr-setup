@@ -4,7 +4,7 @@ import { settings } from "herdr";
 
 export const I = name => `mods/files-grip/i/${name}.svg`;
 
-// Git colours, as the hexxt VS Code theme's gitDecoration.* (which are these theme slots).
+// Git colours, as a VS Code theme's gitDecoration.* (which are these theme slots).
 export function toneColor(t, tone) {
   switch (tone) {
     case "modified": return t.ansi3;

@@ -100,7 +100,7 @@ export default class Viewer extends View {
         if (c === "focus") (this.impl?.focusTarget?.() ?? this.focus).focus();
         // ⌘B is bound here for Markdown bold; anywhere else it keeps folding the sidebar.
         else if (c === "bold" && this.kind !== "markdown") {
-          if (shared("layout") === "herdr-code") run("logo-tabs.sidebar");
+          if (shared("layout") === "herdr-setup") run("logo-tabs.sidebar");
           else run("layout.toggle", { id: "sidebar" });
         }
         // ⌘K is Markdown's link; anywhere else it opens Go to.

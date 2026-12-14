@@ -5,7 +5,7 @@ Herdr's shipped built-ins (`frame/`, `icons/`, default `mods/*`, default `layout
 
 ## Core Invariants
 
-- **Active layout**: `layouts/herdr-code.json` (with `hexxt-theme` dark glass + time-of-day tint from `mods/ccswap-watch/wallpaper.js`; pause tint with `touch tools/wallpaper.off`). Alternative layouts: `herdr-glass`, `herdr-logos`. Alternative themes: `aura` (`#15141b`, `#a277ff`), `hexxt-ayu`, `paper` (light).
+- **Active layout**: `layouts/herdr-setup.json` (with `obsidian` dark glass + time-of-day tint from `mods/ccswap-watch/wallpaper.js`; pause tint with `touch tools/wallpaper.off`). Alternative layouts: `herdr-glass`, `herdr-logos`. Alternative themes: `aura` (`#15141b`, `#a277ff`), `ayu-glass`, `paper` (light).
 - **Terminal & Arabic/RTL**:
   - Font: `JetBrainsMono Nerd Font Mono`, weights 500/800.
   - `keys.json` `terminal.shift-enter` sends `ESC CR` for newlines in coding agents.
@@ -19,8 +19,8 @@ Herdr's shipped built-ins (`frame/`, `icons/`, default `mods/*`, default `layout
   - Panels wrap content in `fit.js` → `shared("panels.wants")`; `logo-tabs.applyFit` sizes open panels smallest-first (`px: 34` when folded, never trust a folded panel's stale height) and sends `layout.resize` (`resizeAll`) so saved drag sizes update.
   - Docker, Ports, GitHub, and Notes share `scope.js` (`currentProject()` resolves focused terminal `cwd`, never trusts `space.folder` alone).
   - Files panel has no PRs tab, PRs live in `mods/github` with isolated worktree checkout (`tools/pr-worktree.sh`).
-- **Custom mods (`OURS` in `tools/herdr-code-sync.py`)**:
-  - `ask`, `board`, `ccswap-watch`, `clickup-tasks`, `compose`, `db`, `docker-watch`, `github`, `notes`, `now-playing`, `open-path`, `ports`, `recap`, `templates`, `today`, `worktrees` (16). `changes-grip`/`open-prs` are upstream herdr-code mods.
+- **Mods**: all maintained here, no upstream (independent since 2026-12-14; provenance in NOTICE.md). Our own:
+  - `ask`, `board`, `ccswap-watch`, `clickup-tasks`, `compose`, `db`, `docker-watch`, `github`, `notes`, `now-playing`, `open-path`, `ports`, `recap`, `templates`, `today`, `worktrees` (16). The rest (logo-side, logo-tabs, files-grip, viewer, my-*, changes-grip, open-prs, video-bar) began as copies of other code (NOTICE.md) and are now ours to change freely.
   - `ccswap-watch` stays minimal: one line per limit, thin bar, hover actions only, Dock badge = blocked agent count, optional `ntfy.sh` idle alerts (`phone-alerts.js` sends only program + space name, never terminal text or tokens).
   - `now-playing` checks `pgrep -x Spotify` before `osascript` so it never launches Spotify. It shows synced lyrics from
     lrclib.net beside the cover (only the song's name, artist, album and length are sent; click a line to seek), and has no
@@ -31,7 +31,7 @@ Herdr's shipped built-ins (`frame/`, `icons/`, default `mods/*`, default `layout
   - `open-path` ("Files on screen", `⌥⌘O`, terminal right-click menu): reads the terminal via `hc read`, finds paths
     (joins lines a TUI wrapped, resolves ~ and relative to cwd or git root), keeps those on disk. ↵ Herdr viewer,
     ⌘↵ default app, ⌘R Finder. Run `node mods/open-path/paths.test.mjs` after editing `paths.js`.
-  - `viewer` (upstream, 3-way merged): PDFs, images, CSV, office docs etc. poll their file every 1 s and reload once
+  - `viewer`: PDFs, images, CSV, office docs etc. poll their file every 1 s and reload once
     a change settles (two equal looks), keeping zoom/page/scroll. Text/Markdown already followed the disk.
   - Run button (`logo-side/runner.js`, `tools/space-run.py`): Run/Stop on each space row. The first press has your agent write
     `run/<project>/run.sh` (kept in the app folder, gitignored, never in the project), later presses run it in a "Run" tab;
@@ -47,9 +47,9 @@ Herdr's shipped built-ins (`frame/`, `icons/`, default `mods/*`, default `layout
 - **LaunchAgents (`services/*.plist.tmpl` → `~/Library/LaunchAgents/`)**:
   - `com.herdr.keepawake` (`tools/keep-awake.sh`), `com.herdr.remote` (`tools/herdr-remote.py`, `:7429`, `127.0.0.1` + `100.64.0.0/10` only, 6-digit pairing), `com.herdr.hotkeys` (`tools/bin/herdr-hotkeys`, Carbon).
 - **Terminal `open` shim**: `~/.zshrc` prepends `mods/files-grip/bin` only when `$HC_TERMINAL_SOCKET` is set. Never change macOS system default file associations.
-- **Upstream sync & validation**:
+- **Validation**:
   - Run `./tools/doctor.sh --mods` after mod edits (`mods/viewer` can occasionally time out under load due to `prism.js`: rerun once).
-  - Run `python3 tools/herdr-code-sync.py --dry-run` before syncing upstream `hexxt-git/herdr-config`. Keep `PATCHES`, `MERGED`, and `tools/sync-base/` aligned when editing upstream mods.
+  - No upstream sync any more (the sync script and tools/sync-base were removed 2026-12-14). Don't reintroduce one.
   - Never push to git remotes without asking the user first.
 
 ## Details worth keeping (from the earlier, longer notes)
@@ -68,23 +68,21 @@ Herdr's shipped built-ins (`frame/`, `icons/`, default `mods/*`, default `layout
   (10 min, one use, 5 tries). Cookie SameSite=Lax so notification taps keep the login.
 - Keep-awake: caffeinate -i -s -m while any hc terminal is working, +10 min; lid close still sleeps
   (pmset disablesleep was offered, not applied).
-- Upstream sync: logo-tabs, files-grip main.js/mod.json and my-toast are 3-way merged (bases in
-  tools/sync-base); files we add inside upstream mods are kept; it commits before/after and pushes to the
-  private backup github.com/edaywalid/herdr-setup.
+- Repo: github.com/edaywalid/herdr-setup (public). Credits and licenses live only in NOTICE.md.
 - Prayer times: official monthly calendar from api.aladhan.com (method 19 Algeria, only city+country
   sent), cached in data/prayer/; the current prayer stays shown until the next one (Fajr until sunrise).
 - Panels the user rejected (don't rebuild): Deadlines in Today, Chawan terminal browser, docked Chrome.
 - README images: assets/banner.png and assets/panels.png are drawn from assets/src/*.html (real theme colors
   and panel icons, made-up project names) and rebuilt with `python3 assets/src/build.py` (headless Chrome, 2x).
-  The user rejected Antigravity's earlier banner (it showed hexxt's workspace). Docs: README, docs/SETUP.md,
+  The user rejected Antigravity's earlier banner (it showed someone else's workspace). Docs: README, docs/SETUP.md,
   docs/PHONE.md, docs/HOW-IT-WORKS.md, docs/SHORTCUTS.md. No em dashes in any of them.
-- README images are real screenshots from demo/ (adapted from hexxt's demo): a throwaway Herdr window
+- README images are real screenshots from demo/: a throwaway Herdr window
   (~/.herdr-demo, HC_SESSION=herdr-demo) with the user's own project names (bortocall, microclub, vinted,
   power-age, noussour-s9, s9 courses), made-up work, Algiers prayer times, fake ccswap/gh/agy/calendar in
-  demo/fake. Never use hexxt's orvane/glint projects or another city. start.sh, stage.sh, shoot-all.sh
+  demo/fake. Never use other people's project names or another city. start.sh, stage.sh, shoot-all.sh
   (needs Screen Recording), stop.sh. Banner = assets/src/banner.html around assets/overview.png, wordmark
   "❯ herdr-setup" + pink cursor, no invented logo. mods/github and mods/recap call `gh` from PATH.
-- PR #1 (wailbentafat) merged with fixes: ClickUp block in herdr-code/glass, ClickUp is its own panel (top-bar icon), not tied to GitHub; it needs
+- PR #1 (wailbentafat) merged with fixes: ClickUp block in herdr-setup/glass, ClickUp is its own panel (top-bar icon), not tied to GitHub; it needs
   mods/clickup-tasks/token.txt. Token sent to curl via a 600 header file (.auth-header, ignored).
   ClickUp panel: list picker (saved), tasks grouped by the list's statuses (done/closed folded), Mine toggle,
   status dot = move to another status (PUT /task/{id}). GitHub "Review with an agent" opens a picker of installed agents (knownAgents), last used first.

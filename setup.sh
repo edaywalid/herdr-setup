@@ -32,7 +32,7 @@ Options:
   --build      Compile Swift helpers (herdr-hotkeys, HerdrCalendar.app) & copy cal-today.sh
   --services   Render services/*.plist.tmpl into ~/Library/LaunchAgents and load them
   --shell      Add Herdr terminal `open` viewer shim to ~/.zshrc (idempotent)
-  --switch     Start Herdr if needed and switch it to the `herdr-code` layout
+  --switch     Start Herdr if needed and switch it to the `herdr-setup` layout
   --check      Run tools/doctor.sh --mods
   --dry-run    Print what would happen without making changes
   -h, --help   Show this help
@@ -112,7 +112,7 @@ if (( DO_BUILD )); then
   run_cmd chmod +x "$APP/tools/discord-run.sh" "$APP/tools/keep-awake.sh" \
     "$APP/tools/new-worktree.sh" "$APP/tools/pr-worktree.sh" \
     "$APP/tools/herdr-remote.py" "$APP/tools/worktrees.py" \
-    "$APP/tools/herdr-code-sync.py" "$APP/tools/doctor.sh"
+    "$APP/tools/doctor.sh"
 
   if [[ -f "$APP/tools/src/cal-today.sh" ]]; then
     note "install tools/bin/cal-today.sh"
@@ -189,20 +189,20 @@ fi
 # 5. Optional layout switch
 # -----------------------------------------------------------------------------
 if (( DO_SWITCH )); then
-  step "Switching Herdr to the herdr-code layout"
+  step "Switching Herdr to the herdr-setup layout"
   ha=$(command -v herdr-app 2>/dev/null || echo "$HOME/.local/bin/herdr-app")
   if [[ ! -x "$ha" ]]; then
     note "${YELLOW}skip${RESET}   herdr-app not found: open Herdr once (it installs ~/.local/bin/herdr-app), then ./setup.sh --switch"
   elif (( DRY_RUN )); then
-    printf "    ${DIM}[dry-run] open -a Herdr && herdr-app do layout.switch herdr-code${RESET}\n"
+    printf "    ${DIM}[dry-run] open -a Herdr && herdr-app do layout.switch herdr-setup${RESET}\n"
   else
     if ! "$ha" status >/dev/null 2>&1; then
       note "starting Herdr"
       open -a Herdr 2>/dev/null || true
       for _ in {1..40}; do "$ha" status >/dev/null 2>&1 && break; sleep 0.5; done
     fi
-    if "$ha" do layout.switch '{"name":"herdr-code"}' >/dev/null 2>&1; then
-      note "${GREEN}done${RESET}   Herdr now shows herdr-code (switch back any time: ⌘⇧L)"
+    if "$ha" do layout.switch '{"name":"herdr-setup"}' >/dev/null 2>&1; then
+      note "${GREEN}done${RESET}   Herdr now shows herdr-setup (switch back any time: ⌘⇧L)"
     else
       note "${YELLOW}skip${RESET}   Herdr isn't answering yet: start it, then ./setup.sh --switch"
     fi

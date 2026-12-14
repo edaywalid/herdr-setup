@@ -1,6 +1,6 @@
 {
   "frame.welcomed": "finished",
-  "layout": "herdr-code",
+  "layout": "herdr-setup",
   "workspace.panels": ["files", "changes"],
   "ask.worktree": "on",
   "ask.project": "bortocall"

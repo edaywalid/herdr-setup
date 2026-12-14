@@ -73,7 +73,7 @@ else
 fi
 
 if p=$(find_bin git); then ok "git" "$(git --version | awk '{print $3}')"; else fail "git" "Install Xcode Command Line Tools"; fi
-if p=$(find_bin python3); then ok "python3" "$(python3 --version 2>&1 | awk '{print $2}')"; else fail "python3" "Required for remote, worktrees & upstream sync"; fi
+if p=$(find_bin python3); then ok "python3" "$(python3 --version 2>&1 | awk '{print $2}')"; else fail "python3" "Required for remote & worktrees"; fi
 if p=$(find_bin node /opt/homebrew/bin/node /usr/local/bin/node); then
   ok "node" "$($p --version)"
 else
