@@ -17,6 +17,7 @@ DO_SERVICES=0
 DO_SHELL=0
 DO_SWITCH=0
 DO_CHECK=0
+DO_IMPORT=0
 DRY_RUN=0
 EXPLICIT=0
 
@@ -24,11 +25,13 @@ usage() {
   cat <<'EOF'
 Usage: ./setup.sh [options]
 
-Without options, runs: --configs --build --services --shell --check
+Without options, runs: --configs --import --build --services --shell --switch --check
 
 Options:
   --all        Run every setup step (default when no flags given)
   --configs    Copy *.example.json templates if personal configs don't exist yet
+  --import     Bring back your own keys, mods, layouts and themes from ~/.config/herdr-app.before
+               (the folder the install moved aside), never replacing this setup's
   --build      Compile Swift helpers (herdr-hotkeys, HerdrCalendar.app) & copy cal-today.sh
   --services   Render services/*.plist.tmpl into ~/Library/LaunchAgents and load them
   --shell      Add Herdr terminal `open` viewer shim to ~/.zshrc (idempotent)
@@ -41,8 +44,9 @@ EOF
 
 for arg in "$@"; do
   case "$arg" in
-    --all)      DO_BUILD=1; DO_CONFIGS=1; DO_SERVICES=1; DO_SHELL=1; DO_SWITCH=1; DO_CHECK=1; EXPLICIT=1 ;;
+    --all)      DO_BUILD=1; DO_CONFIGS=1; DO_IMPORT=1; DO_SERVICES=1; DO_SHELL=1; DO_SWITCH=1; DO_CHECK=1; EXPLICIT=1 ;;
     --configs)  DO_CONFIGS=1; EXPLICIT=1 ;;
+    --import)   DO_IMPORT=1; EXPLICIT=1 ;;
     --build)    DO_BUILD=1; EXPLICIT=1 ;;
     --services) DO_SERVICES=1; EXPLICIT=1 ;;
     --shell)    DO_SHELL=1; EXPLICIT=1 ;;
@@ -55,7 +59,7 @@ for arg in "$@"; do
 done
 
 if (( EXPLICIT == 0 )); then
-  DO_CONFIGS=1; DO_BUILD=1; DO_SERVICES=1; DO_SHELL=1; DO_SWITCH=1; DO_CHECK=1
+  DO_CONFIGS=1; DO_IMPORT=1; DO_BUILD=1; DO_SERVICES=1; DO_SHELL=1; DO_SWITCH=1; DO_CHECK=1
 fi
 
 if [[ -t 1 ]]; then
@@ -101,6 +105,18 @@ if (( DO_CONFIGS )); then
     fi
   done
   run_cmd mkdir -p "$APP/data/notes"
+fi
+
+# -----------------------------------------------------------------------------
+# 1b. Bring back what was yours from the folder the install moved aside
+# -----------------------------------------------------------------------------
+if (( DO_IMPORT )); then
+  step "Importing your own keys, mods, layouts and themes"
+  if [[ -d "$HOME/.config/herdr-app.before" ]]; then
+    if (( DRY_RUN )); then python3 "$APP/tools/import-old.py" --dry-run; else python3 "$APP/tools/import-old.py"; fi
+  else
+    note "${DIM}nothing to import (no ~/.config/herdr-app.before)${RESET}"
+  fi
 fi
 
 # -----------------------------------------------------------------------------
