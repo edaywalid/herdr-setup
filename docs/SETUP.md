@@ -59,19 +59,22 @@ git clone https://github.com/edaywalid/herdr-setup.git ~/.config/herdr-app
 cd ~/.config/herdr-app && ./setup.sh
 ```
 
-`./setup.sh` does six things and is safe to run again:
+`./setup.sh` does seven things and is safe to run again:
 
 1. **Personal files**: creates `templates.json`, `today.json` and `space-logos.json` from their `*.example.json`
    versions, never overwriting ones you already have.
-2. **Helpers**: builds the global hotkeys (`⌃⌥Space`, `⌃⌥A`) and the calendar reader into `tools/bin/`.
-3. **Background services**: installs three LaunchAgents (keep the Mac awake while agents work, the phone page,
+2. **Your old setup**: from `~/.config/herdr-app.before` it brings back your key bindings (only those whose keys
+   this setup leaves free; clashes are listed), and your own mods, layouts and themes whose names are free here.
+   Herdr's shipped ones are skipped: Herdr writes them itself. Alone: `./setup.sh --import`.
+3. **Helpers**: builds the global hotkeys (`⌃⌥Space`, `⌃⌥A`) and the calendar reader into `tools/bin/`.
+4. **Background services**: installs three LaunchAgents (keep the Mac awake while agents work, the phone page,
    the hotkeys) into `~/Library/LaunchAgents/` and starts them.
-4. **Shell**: adds one line to `~/.zshrc` so `open file.pdf` *inside Herdr terminals* opens Herdr's viewer.
+5. **Shell**: adds one line to `~/.zshrc` so `open file.pdf` *inside Herdr terminals* opens Herdr's viewer.
    Everywhere else `open` is untouched.
-5. **Layout**: starts Herdr if needed and switches it to the `herdr-setup` layout.
-6. **Check**: runs `tools/doctor.sh`, which lists what's installed, what's optional and what's missing.
+6. **Layout**: starts Herdr if needed and switches it to the `herdr-setup` layout.
+7. **Check**: runs `tools/doctor.sh`, which lists what's installed, what's optional and what's missing.
 
-One step only: `./setup.sh --configs`, `--build`, `--services`, `--shell`, `--switch` (make `herdr-setup` the active
+One step only: `./setup.sh --configs`, `--import`, `--build`, `--services`, `--shell`, `--switch` (make `herdr-setup` the active
 layout) or `--check`. Add `--dry-run` to see what it would do.
 
 ---
