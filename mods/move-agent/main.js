@@ -13,23 +13,39 @@ export default class MoveAgent extends View {
   }
 
   // The menu stays open until the move is done: closing it first would stop the steps below.
+  // Each step waits until Herdr has really done the previous one (no fixed delays), and retries.
   move(cx, target) {
     const { terminal, overlay } = props();
     if (checking() || !terminal || this.moving) return;
     const agent = agents().find((a) => a.address === terminal);
-    const name = agent?.tab_name && !/^\d+$/.test(agent.tab_name) ? agent.tab_name : null;
+    // The tab's own name; a tab named after its command ("agy --…") or a number has none worth keeping.
+    const raw = agent?.tab_name ?? "";
+    this.name = raw && !/^\d+$/.test(raw) && !/^\S+ --/.test(raw) ? raw : this.name ?? null;
     this.moving = target.name === "~" ? "home" : target.name;
     cx.notify();
+    const paneOf = () => panes().find((p) => p.terminal === terminal);
+    const done = (cx, note) => { this.moving = note; cx.notify(); cx.timer.after(note ? 1500 : 0, () => closeOverlay(overlay)); };
     run("space.select", { id: target.id });
     run("terminal.park", { terminal });
-    cx.timer.after(1200, (cx) => {
+    let tries = 0;
+    const waitParked = (cx) => {
+      if (paneOf() && tries++ < 20) return cx.timer.after(250, waitParked);
+      tries = 0;
+      run("space.select", { id: target.id });
       run("terminal.keep", { terminal });
-      cx.timer.after(1200, () => {
-        const tab = panes().find((p) => p.terminal === terminal)?.tab;
-        if (tab && name) run("tab.rename", { id: tab, name });
-        closeOverlay(overlay);
-      });
-    });
+      cx.timer.after(300, waitKept);
+    };
+    const waitKept = (cx) => {
+      const pane = paneOf();
+      if (!pane) {
+        if (tries++ % 8 === 7) run("terminal.keep", { terminal }); // asked again every 2 s
+        if (tries < 40) return cx.timer.after(250, waitKept);
+        return done(cx, "Couldn't place it: try again");
+      }
+      if (this.name) run("tab.rename", { id: pane.tab, name: this.name });
+      done(cx, null);
+    };
+    cx.timer.after(250, waitParked);
   }
 
   // The space's logo, as the sidebar shows it (shared "space.logos" from logo-side), else a letter tile.
