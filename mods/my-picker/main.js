@@ -10,6 +10,7 @@ import { v_flex, h_flex, InputState, Input, ScrollHandle } from "gpui-base";
 import { agents, spaces, terminals, run, hc, theme, settings, props, closeOverlay, openOverlay, shared, setShared } from "herdr";
 import { Entrance, popIn } from "./motion.js";
 import { prepare, fuzzyMatch } from "./fuzzy.js";
+import { workingMark } from "./working.js";
 
 const MARK = { ansi6: "#22a99a", ansi3: "#e3814f", ansi4: "#5b8def", ansi5: "#8b7cf6", ansi2: "#3fae6a", ansi1: "#d9649a" };
 
@@ -184,7 +185,7 @@ export default class Picker extends View {
   }
 
   glyph(t, st) {
-    if (st === "working") return svg("mods/workspace-chrome/spinner.svg").size(12).flex_none().text_color(t.working).spin(900);
+    if (st === "working") return workingMark(t);
     // Drawn dots, as the sidebar's: a ring when idle, filled for a status, a faint speck for a plain tab.
     const size = st ? 7 : 3;
     const dot = div().size(size).rounded(size);
