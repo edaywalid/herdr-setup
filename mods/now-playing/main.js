@@ -10,7 +10,7 @@ import { Entrance, fadeIn } from "./motion.js";
 // Talks to the Spotify app through AppleScript (no account or API key) and never starts it by itself.
 // Keys: "now-playing.toggle", "now-playing.next", "now-playing.prev" in keys.json.
 
-const OSA = "/usr/bin/osascript";
+const OSA = "osascript"; // from PATH: a stand-in in demo/
 const READ = `tell application "Spotify"
   set s to player state as string
   if s is "stopped" then return "stopped"
@@ -82,7 +82,7 @@ export default class NowPlaying extends View {
     cx.spawn(async (cx) => {
       try {
         // Asking a closed Spotify through AppleScript would launch it: look first.
-        this.running = (await exec("/usr/bin/pgrep", ["-x", "Spotify"], { timeout: 4000 })).code === 0;
+        this.running = (await exec("pgrep", ["-x", "Spotify"], { timeout: 4000 })).code === 0;
         if (!this.running) { this.track = null; this.err = null; }
         else if (Date.now() >= this.quietUntil) {
           const r = await exec(OSA, ["-e", READ], { timeout: 6000 });

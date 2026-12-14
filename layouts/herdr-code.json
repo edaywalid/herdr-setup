@@ -370,19 +370,34 @@
                   "type": "column",
                   "children": [
                     {
-                      "id": "p-ccswap",
+                      "id": "p-docker",
                       "type": "block",
                       "content": {
-                        "mod": "ccswap-watch",
+                        "mod": "docker-watch",
                         "props": {
                           "bare": true
                         }
                       },
                       "size": {
-                        "px": 450
+                        "px": 434
                       },
                       "min": 120,
-                      "hidden": true,
+                      "background": "background",
+                      "radius": 11
+                    },
+                    {
+                      "id": "p-music",
+                      "type": "block",
+                      "content": {
+                        "mod": "now-playing",
+                        "props": {
+                          "bare": true
+                        }
+                      },
+                      "size": {
+                        "px": 250
+                      },
+                      "min": 120,
                       "background": "background",
                       "radius": 11
                     },
@@ -414,23 +429,6 @@
                       },
                       "size": {
                         "weight": 1
-                      },
-                      "min": 120,
-                      "hidden": true,
-                      "background": "background",
-                      "radius": 11
-                    },
-                    {
-                      "id": "p-docker",
-                      "type": "block",
-                      "content": {
-                        "mod": "docker-watch",
-                        "props": {
-                          "bare": true
-                        }
-                      },
-                      "size": {
-                        "px": 434
                       },
                       "min": 120,
                       "hidden": true,
@@ -489,23 +487,6 @@
                       "radius": 11
                     },
                     {
-                      "id": "p-music",
-                      "type": "block",
-                      "content": {
-                        "mod": "now-playing",
-                        "props": {
-                          "bare": true
-                        }
-                      },
-                      "size": {
-                        "px": 250
-                      },
-                      "min": 120,
-                      "hidden": true,
-                      "background": "background",
-                      "radius": 11
-                    },
-                    {
                       "id": "p-discord",
                       "type": "block",
                       "content": {
@@ -522,14 +503,30 @@
                         6,
                         4
                       ]
+                    },
+                    {
+                      "id": "p-ccswap",
+                      "type": "block",
+                      "content": {
+                        "mod": "ccswap-watch",
+                        "props": {
+                          "bare": true
+                        }
+                      },
+                      "size": {
+                        "px": 450
+                      },
+                      "min": 120,
+                      "hidden": true,
+                      "background": "background",
+                      "radius": 11
                     }
                   ],
                   "size": {
-                    "px": 418
+                    "px": 320
                   },
                   "min": 280,
                   "max": 900,
-                  "hidden": true,
                   "padding": 0,
                   "gap": 8,
                   "divider": {

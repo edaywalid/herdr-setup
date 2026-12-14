@@ -7,7 +7,7 @@ import { Entrance, fadeIn } from "./motion.js";
 // first rows of a table, or any query you type. Everything runs read-only (the session refuses writes).
 // Keys: ⌘↵ runs the query, esc closes.
 
-const DOCKER = "/Applications/OrbStack.app/Contents/MacOS/xbin/docker";
+const DOCKER = "docker"; // from PATH (OrbStack here; a stand-in in demo/)
 const PG_IMAGE = /postgres|pgvector|postgis|timescale|supabase\/postgres/i;
 const LIMIT = 100;
 const SEP = "\u001f";
