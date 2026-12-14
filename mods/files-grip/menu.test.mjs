@@ -1,4 +1,4 @@
-// node --import ../../tools/register.mjs menu.test.mjs (npm test from the repo runs it)
+// node --import ../../tools/test/register.mjs menu.test.mjs (npm test from the repo runs it)
 // Menu entries that must not offer what would fail or do nothing, and the PRs mode's check summary.
 import assert from "node:assert/strict";
 import { items, off } from "./menu.js";

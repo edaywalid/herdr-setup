@@ -1,4 +1,4 @@
-// node --import ../../tools/register.mjs strip.test.mjs (npm test from the repo runs it)
+// node --import ../../tools/test/register.mjs strip.test.mjs (npm test from the repo runs it)
 // The change strip beside the editor: a mark must sit level with its lines and stay put when other changes
 // come and go (it once jumped when a second change was made), and clicking it goes to that change.
 import assert from "node:assert/strict";

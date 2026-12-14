@@ -1,4 +1,4 @@
-// node --import ../../tools/register.mjs status.test.mjs (npm test from the repo runs it)
+// node --import ../../tools/test/register.mjs status.test.mjs (npm test from the repo runs it)
 // The code tab's status bar: it must draw in every mode (a bad style call here once replaced the whole tab
 // with "This view could not be rendered"), keep quiet when saved, and keep the mode switch when narrow.
 import assert from "node:assert/strict";

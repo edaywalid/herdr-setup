@@ -1,4 +1,4 @@
-// node --import ../../tools/register.mjs imagediff.test.mjs (npm test from the repo runs it)
+// node --import ../../tools/test/register.mjs imagediff.test.mjs (npm test from the repo runs it)
 // Which two versions an image diff compares, and how its change is put into words.
 import assert from "node:assert/strict";
 import { sides, changeText, ImageDiff } from "./imagediff.js";

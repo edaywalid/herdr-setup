@@ -1,4 +1,4 @@
-// node --import ../../tools/register.mjs queue.test.mjs (npm test from the repo runs it)
+// node --import ../../tools/test/register.mjs queue.test.mjs (npm test from the repo runs it)
 // Git writes to one repository run one at a time, across the Files panel and the file tabs (two mods sharing
 // the queue through globalThis), and a write whose task died must not block the next one forever.
 import assert from "node:assert/strict";

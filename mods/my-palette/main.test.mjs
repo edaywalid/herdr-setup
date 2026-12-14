@@ -1,4 +1,4 @@
-// node --import ../../tools/register.mjs main.test.mjs (npm test from the repo runs it)
+// node --import ../../tools/test/register.mjs main.test.mjs (npm test from the repo runs it)
 // The shortcut the palette shows next to a command must be the one that actually runs it here.
 import assert from "node:assert/strict";
 import { state } from "herdr";

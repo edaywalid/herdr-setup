@@ -1,0 +1,13 @@
+{
+  "name": "herdr-setup",
+  "private": true,
+  "type": "module",
+  "description": "A Herdr desktop app configuration: mods, layouts, themes, tools",
+  "license": "SEE LICENSE IN NOTICE.md",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node tools/test/run.mjs",
+    "check": "node tools/test/check.mjs",
+    "doctor": "./tools/doctor.sh --mods"
+  }
+}
