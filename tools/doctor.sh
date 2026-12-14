@@ -120,6 +120,16 @@ if p=$(find_bin discordo /opt/homebrew/bin/discordo /usr/local/bin/discordo "$HO
 else
   warn "discordo" "Optional, go install github.com/ayn2op/discordo@latest (Discord panel)"
 fi
+if p=$(find_bin pdftoppm /opt/homebrew/bin/pdftoppm /usr/local/bin/pdftoppm); then
+  ok "poppler" "PDF viewer ($p)"
+else
+  warn "poppler" "Optional, brew install poppler (PDFs in the viewer)"
+fi
+if [[ -s "$APP/mods/clickup-tasks/token.txt" ]]; then
+  ok "ClickUp token" "ClickUp panel"
+else
+  warn "ClickUp token" "Optional, put a ClickUp API token in mods/clickup-tasks/token.txt (ClickUp panel)"
+fi
 
 # AI agents found
 found_agents=()

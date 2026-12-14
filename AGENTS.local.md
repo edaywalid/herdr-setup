@@ -20,13 +20,19 @@ Herdr's shipped built-ins (`frame/`, `icons/`, default `mods/*`, default `layout
   - Docker, Ports, GitHub, and Notes share `scope.js` (`currentProject()` resolves focused terminal `cwd`, never trusts `space.folder` alone).
   - Files panel has no PRs tab, PRs live in `mods/github` with isolated worktree checkout (`tools/pr-worktree.sh`).
 - **Custom mods (`OURS` in `tools/herdr-code-sync.py`)**:
-  - `ask`, `board`, `ccswap-watch`, `clickup-tasks`, `compose`, `db`, `docker-watch`, `github`, `notes`, `now-playing`, `ports`, `recap`, `templates`, `today`, `worktrees` (15). `changes-grip`/`open-prs` are upstream herdr-code mods.
+  - `ask`, `board`, `ccswap-watch`, `clickup-tasks`, `compose`, `db`, `docker-watch`, `github`, `notes`, `now-playing`, `open-path`, `ports`, `recap`, `templates`, `today`, `worktrees` (16). `changes-grip`/`open-prs` are upstream herdr-code mods.
   - `ccswap-watch` stays minimal: one line per limit, thin bar, hover actions only, Dock badge = blocked agent count, optional `ntfy.sh` idle alerts (`phone-alerts.js` sends only program + space name, never terminal text or tokens).
   - `now-playing` checks `pgrep -x Spotify` before `osascript` so it never launches Spotify. It shows synced lyrics from
     lrclib.net beside the cover (only the song's name, artist, album and length are sent; click a line to seek), and has no
-    volume row. Opening the Discord panel brings Music in right under it.
-  - `clickup-tasks`: your assigned ClickUp tasks, opened with GitHub right under it. Needs a personal API token in
-    `mods/clickup-tasks/token.txt` (gitignored).
+    volume row. Discord and Music are independent panels (Discord no longer pulls Music in; the user asked, 2026-12-14).
+  - `clickup-tasks`: its own panel. Needs a personal API token in `mods/clickup-tasks/token.txt` (gitignored).
+    Polls every 30 s while open and the window is active, and at once on open/return (no webhooks: they need a
+    public URL). Skips refreshes while a status move is in flight so an older answer can't undo it.
+  - `open-path` ("Files on screen", `⌥⌘O`, terminal right-click menu): reads the terminal via `hc read`, finds paths
+    (joins lines a TUI wrapped, resolves ~ and relative to cwd or git root), keeps those on disk. ↵ Herdr viewer,
+    ⌘↵ default app, ⌘R Finder. Run `node mods/open-path/paths.test.mjs` after editing `paths.js`.
+  - `viewer` (upstream, 3-way merged): PDFs, images, CSV, office docs etc. poll their file every 1 s and reload once
+    a change settles (two equal looks), keeping zoom/page/scroll. Text/Markdown already followed the disk.
   - Run button (`logo-side/runner.js`, `tools/space-run.py`): Run/Stop on each space row. The first press has your agent write
     `run/<project>/run.sh` (kept in the app folder, gitignored, never in the project), later presses run it in a "Run" tab;
     right-click has Run staging / Run prod. Stopping cleans up the run's whole process tree and the containers it started.
