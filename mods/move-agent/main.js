@@ -12,20 +12,22 @@ export default class MoveAgent extends View {
     this.focus.focus();
   }
 
+  // The menu stays open until the move is done: closing it first would stop the steps below.
   move(cx, target) {
     const { terminal, overlay } = props();
+    if (checking() || !terminal || this.moving) return;
     const agent = agents().find((a) => a.address === terminal);
     const name = agent?.tab_name && !/^\d+$/.test(agent.tab_name) ? agent.tab_name : null;
-    closeOverlay(overlay);
-    if (checking() || !terminal) return;
+    this.moving = target.name === "~" ? "home" : target.name;
+    cx.notify();
     run("space.select", { id: target.id });
     run("terminal.park", { terminal });
-    // The park lands first; then give it a tab here and put its name back.
     cx.timer.after(1200, (cx) => {
       run("terminal.keep", { terminal });
-      if (name) cx.timer.after(1200, () => {
+      cx.timer.after(1200, () => {
         const tab = panes().find((p) => p.terminal === terminal)?.tab;
-        if (tab) run("tab.rename", { id: tab, name });
+        if (tab && name) run("tab.rename", { id: tab, name });
+        closeOverlay(overlay);
       });
     });
   }
@@ -49,7 +51,7 @@ export default class MoveAgent extends View {
     const rows = tops.flatMap((s) => [{ s, sub: false }, ...all.filter((c) => parents[c.id] === s.id).map((c) => ({ s: c, sub: true }))]);
     return v_flex().id("move-agent").track_focus(this.focus).size_full().p(6).gap(1).overflow_y_scrollbar()
       .on_key_down((e, cx) => { if (e.keystroke === "escape") { closeOverlay(props().overlay); cx.stop_propagation(); } })
-      .child(div().px(8).py(4).text_size(11).text_color(t.dim).child("Move to"))
+      .child(div().px(8).py(4).text_size(11).text_color(this.moving ? t.accent : t.dim).child(this.moving ? `Moving to ${this.moving}…` : "Move to"))
       .children(rows.map(({ s, sub }) => {
         const on = s.id === here;
         return h_flex().id(`mv-${s.id}`).h(30).pl(sub ? 24 : 8).pr(8).gap(8).items_center().rounded(6)
