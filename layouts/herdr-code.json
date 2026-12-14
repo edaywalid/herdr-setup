@@ -370,16 +370,16 @@
                   "type": "column",
                   "children": [
                     {
-                      "id": "p-ports",
+                      "id": "p-docker",
                       "type": "block",
                       "content": {
-                        "mod": "ports",
+                        "mod": "docker-watch",
                         "props": {
                           "bare": true
                         }
                       },
                       "size": {
-                        "px": 493
+                        "px": 489
                       },
                       "min": 120,
                       "background": "background",
@@ -420,16 +420,16 @@
                       "radius": 11
                     },
                     {
-                      "id": "p-docker",
+                      "id": "p-ports",
                       "type": "block",
                       "content": {
-                        "mod": "docker-watch",
+                        "mod": "ports",
                         "props": {
                           "bare": true
                         }
                       },
                       "size": {
-                        "px": 434
+                        "px": 436
                       },
                       "min": 120,
                       "hidden": true,
@@ -541,7 +541,7 @@
                     }
                   ],
                   "size": {
-                    "px": 300
+                    "px": 320
                   },
                   "min": 280,
                   "max": 900,
