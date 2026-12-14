@@ -1,0 +1,38 @@
+# Runs on every push and pull request: the mod tests (with stand-ins for Herdr's runtime, so no app is
+# needed), repo hygiene (JSON parses, every mod complete, nothing private tracked), and a syntax check of
+# the shell and Python tools. `herdr-app check` needs the app: run `./tools/doctor.sh --mods` locally.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Mod tests
+        run: npm test
+      - name: Repo hygiene
+        run: npm run check
+      - name: Shell and Python syntax
+        run: |
+          sudo apt-get install -y -qq zsh >/dev/null
+          for f in $(git ls-files '*.sh' setup.sh); do
+            case "$(head -1 "$f")" in *zsh*) zsh -n "$f" ;; *) bash -n "$f" ;; esac || exit 1
+          done
+          python3 -m py_compile $(git ls-files '*.py')

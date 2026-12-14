@@ -1,4 +1,4 @@
-// node --import ../../tools/register.mjs scm.test.mjs (npm test from the repo runs it)
+// node --import ../../tools/test/register.mjs scm.test.mjs (npm test from the repo runs it)
 // The Changes view: what it shows where, and which Git commands its actions run.
 import assert from "node:assert/strict";
 import { theme } from "herdr";

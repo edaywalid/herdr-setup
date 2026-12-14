@@ -1,0 +1,31 @@
+// Repo hygiene that needs neither Herdr nor macOS (CI runs it): every JSON file parses, every mod has a
+// main.js or link.js and a mod.json, no secret or machine-only file is tracked, no em dash in the docs.
+import { execFileSync } from "node:child_process";
+import { readFileSync, existsSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
+const tracked = execFileSync("git", ["ls-files"], { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean);
+const problems = [];
+
+for (const f of tracked.filter(f => f.endsWith(".json")))
+  try { JSON.parse(readFileSync(join(root, f), "utf8")); } catch (e) { problems.push(`${f}: ${e.message}`); }
+
+const mods = [...new Set(tracked.filter(f => f.startsWith("mods/")).map(f => f.split("/")[1]))];
+for (const m of mods) {
+  const has = f => existsSync(join(root, "mods", m, f));
+  if (!has("mod.json")) problems.push(`mods/${m}: no mod.json`);
+  if (!has("main.js") && !has("link.js")) problems.push(`mods/${m}: no main.js or link.js`);
+}
+
+// Kept out of git on purpose (see .gitignore): tokens, personal presets, runtime state.
+const FORBIDDEN = [/(^|\/)token\.txt$/, /remote-token\.txt$/, /ntfy-topic\.txt$/, /\.auth-header$/, /^space-logos\.json$/,
+  /^mods\/templates\/templates\.json$/, /^mods\/today\/today\.json$/, /^(shared|view|window|seen|installed)\.json$/, /^data\//, /^telemetry\//];
+for (const f of tracked) if (FORBIDDEN.some(re => re.test(f))) problems.push(`${f}: must not be tracked`);
+
+for (const f of tracked.filter(f => f.endsWith(".md")))
+  if (readFileSync(join(root, f), "utf8").includes("\u2014")) problems.push(`${f}: has an em dash`);
+
+if (problems.length) { console.log(problems.join("\n")); process.exit(1); }
+console.log(`ok: ${tracked.filter(f => f.endsWith(".json")).length} JSON files, ${mods.length} mods, nothing private tracked`);
