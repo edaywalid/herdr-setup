@@ -1,0 +1,9 @@
+{
+  "projects": [
+    { "name": "bortocall", "folder": "~/work/bortocall", "tabs": [ { "name": "Claude", "argv": ["claude"] } ] },
+    { "name": "microclub", "folder": "~/work/microclub", "tabs": [ { "name": "Claude", "argv": ["claude"] }, { "name": "dev", "argv": ["pnpm", "dev"] } ] },
+    { "name": "vinted", "folder": "~/work/vinted", "tabs": [ { "name": "Claude", "argv": ["claude"] }, { "name": "dev", "argv": ["pnpm", "dev"] } ] },
+    { "name": "power-age", "folder": "~/study/power-age", "tabs": [ { "name": "Antigravity", "argv": ["agy"] } ] },
+    { "name": "noussour-s9", "folder": "~/study/noussour-s9", "tabs": [ { "name": "Claude", "argv": ["claude"] } ] }
+  ]
+}

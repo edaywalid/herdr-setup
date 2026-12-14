@@ -202,6 +202,20 @@ export default class Today extends View {
     }
   }
 
+  // Courses split into rows that fit the panel (about 34 characters of chip text per row).
+  courseRows() {
+    const rows = [];
+    let row = [], used = 0;
+    for (const c of this.courses) {
+      const w = c.name.length + 4;
+      if (row.length && used + w > 38) { rows.push(row); row = []; used = 0; }
+      row.push(c);
+      used += w;
+    }
+    if (row.length) rows.push(row);
+    return rows;
+  }
+
   openCourse(c) {
     const s = spaces().find((x) => !x.machine && (x.folder === c.path || x.folder?.startsWith(`${c.path}/`)));
     if (s) run("space.select", { id: s.id });
@@ -299,7 +313,8 @@ export default class Today extends View {
           .children(upcoming.map(event)))
         .when(this.courses.length > 0, (el) => el.child(v_flex().gap(6)
           .child(this.section(t, "Courses", null))
-          .child(h_flex().flex_wrap().gap(6).px(4).children(this.courses.map(course))))))))
+          // Fixed rows, not flex_wrap: a wrapping row measures 0 high, which broke the panel's fit height.
+          .children(this.courseRows().map((row, i) => h_flex().id(`co-row-${i}`).gap(6).px(4).children(row.map(course)))))))))
       .child(panelGrip(this, "today", t));
   }
 

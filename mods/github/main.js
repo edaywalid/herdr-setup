@@ -9,7 +9,7 @@ import { Scope, inside } from "./scope.js";
 // checks (pass / fail / running) and review state. Click to open on GitHub; hover for copy link and
 // "Review with an agent" (a Claude tab in that repo's local checkout, asked to review the PR).
 
-const GH = "/opt/homebrew/bin/gh";
+const GH = "gh"; // from PATH: the real one here, a stand-in in demo/
 const REFRESH_MS = 3 * 60 * 1000;
 const QUERY = `{
   viewer { pullRequests(states: OPEN, first: 30, orderBy: {field: UPDATED_AT, direction: DESC}) { nodes {
@@ -52,8 +52,8 @@ export default class GitHub extends View {
   // Local checkouts under ~/work and ~/study, by their GitHub remote (a folder named like the repo wins).
   scanRepos(cx) {
     cx.spawn(async (cx) => {
-      const script = 'for d in "$HOME"/work/*/ "$HOME"/work/*/*/ "$HOME"/study/*/ "$HOME"/study/*/*/ "$HOME"/study/*/*/*/*/; do '
-        + 'u=$(git -C "$d" remote get-url origin 2>/dev/null) && printf "%s\\t%s\\n" "${d%/}" "$u"; done';
+      const script = 'setopt nullglob; for d in "$HOME"/work/*/ "$HOME"/work/*/*/ "$HOME"/study/*/ "$HOME"/study/*/*/ "$HOME"/study/*/*/*/*/; do '
+        + '[ -e "$d/.git" ] && u=$(git -C "$d" remote get-url origin 2>/dev/null) && printf "%s\\t%s\\n" "${d%/}" "$u"; done';
       try {
         const r = await exec("/bin/zsh", ["-c", script], { timeout: 20000 });
         const repos = {};

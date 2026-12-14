@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""A stand-in coding agent for screenshots: draws a made-up session with the agent's input box and
+status line at the bottom, reports its status to Herdr the way real agents do (OSC 7501), then waits.
+Usage: demo-agent <session> <state>"""
+import os, signal, subprocess, sys, termios, time
+
+DIM, BOLD, OFF = "\x1b[2m", "\x1b[1m", "\x1b[0m"
+ORANGE, GREEN, RED, BLUE, GREY, CYAN = "\x1b[38;5;173m", "\x1b[32m", "\x1b[31m", "\x1b[34m", "\x1b[90m", "\x1b[36m"
+
+SESSIONS = {
+    "seats": ("claude-code", "Seat limits per plan", f"""
+{GREY}>{OFF} orgs on the Team plan can add more members than they pay for. enforce seat limits, with tests
+
+{ORANGE}●{OFF} Members are added in two places (invites and SSO first sign-in), so the check belongs in
+  {BOLD}internal/seats{OFF}, called from both.
+
+{ORANGE}●{OFF} {BOLD}Read{OFF}(internal/seats/seats.go)
+  {GREY}└ Read 41 lines{OFF}
+
+{ORANGE}●{OFF} {BOLD}Update{OFF}(internal/seats/seats.go)
+  {GREY}└ Added 27 lines, removed 3 lines{OFF}
+     {GREEN}+ func (s *Service) Reserve(ctx context.Context, orgID string) error {{{OFF}
+     {GREEN}+     used, limit, err := s.store.Usage(ctx, orgID){OFF}
+     {GREEN}+     if err != nil {{ return err }}{OFF}
+     {GREEN}+     if used >= limit {{ return ErrSeatsFull }}{OFF}
+
+{ORANGE}●{OFF} {BOLD}Bash{OFF}(go test ./internal/seats/...)
+  {GREY}└ ok   identity-service/internal/seats   0.84s{OFF}
+     {GREY}14 passed{OFF}
+
+{ORANGE}✻{OFF} {ORANGE}Wiring the check into SSO sign-in…{OFF} {GREY}(2m 04s · ↓ 3.1k tokens · esc to interrupt){OFF}
+""", "input"),
+    "checkout": ("claude-code", "Checkout summary shows savings", f"""
+{GREY}>{OFF} the checkout summary should show how much they save and the delivery wilaya
+
+{ORANGE}●{OFF} {BOLD}Read{OFF}(apps/web/src/components/CheckoutSummary.astro)
+  {GREY}└ Read 88 lines{OFF}
+
+{ORANGE}●{OFF} {BOLD}Update{OFF}(apps/web/src/components/CheckoutSummary.astro)
+  {GREY}└ Added 19 lines, removed 6 lines{OFF}
+
+{ORANGE}●{OFF} The layout changed, so the visual tests need new snapshots.
+""", "permission"),
+    "tiles": ("antigravity", "Hand-drawn road and rail tiles", f"""
+{GREY}>{OFF} replace the procedural roads and rails with hand-drawn isometric tiles
+
+{BOLD}• Generated{OFF} 7 master sheets in a hand-inked watercolour style
+{BOLD}• Cut{OFF} 82 seamless tiles (roads, rails, canals, pipes, power lines)
+{BOLD}• Checked{OFF} every seam on a multi-tile test map: no gaps, no colour steps
+
+{BOLD}Done.{OFF} The new tiles are in game/assets/tiles; the old procedural ones are kept for now.
+""", "agy"),
+    "events": ("claude-code", "Event sign-up form", f"""
+{GREY}>{OFF} validate the event sign-up form and show errors inline
+
+{ORANGE}●{OFF} {BOLD}Update{OFF}(src/app/events/page.tsx)
+  {GREY}└ Added 34 lines, removed 2 lines{OFF}
+
+{ORANGE}●{OFF} Done: every field shows its error under it, and the submit button waits until the
+  form is valid.
+""", "input"),
+}
+
+def branch():
+    r = subprocess.run(["git", "branch", "--show-current"], capture_output=True, text=True)
+    return r.stdout.strip()
+
+
+def place():
+    home = os.environ.get("HOME", "")
+    cwd = os.getcwd()
+    return "~" + cwd[len(home):] if home and cwd.startswith(home) else cwd
+
+
+def bottom(kind, cols):
+    """The lines pinned to the bottom of the screen, and where the cursor rests (index, column)."""
+    rule = GREY + "─" * cols + OFF
+    where, br = place(), branch()
+    if kind == "input":
+        status = f"  {CYAN}{where}{OFF}  {BLUE}{br}{OFF}  {GREY}Opus 5.5 · ctx 38% · $1.42{OFF}"
+        return [rule, f"{BOLD}❯{OFF} ", rule, status, f"  {GREY}⏵⏵ accept edits on (shift+tab to cycle){OFF}"], (1, 3)
+    if kind == "permission":
+        return [
+            rule,
+            f" {BOLD}Bash command{OFF}",
+            "",
+            "   pnpm test:e2e checkout --update-snapshots",
+            f"   {GREY}Update the checkout snapshots{OFF}",
+            "",
+            " Do you want to proceed?",
+            f" {BLUE}❯ 1. Yes{OFF}",
+            "   2. Yes, and don't ask again for pnpm test:e2e",
+            "   3. No, and tell Claude what to do differently (esc)",
+            "",
+        ], None
+    if kind == "agy":
+        rule = GREY + "─" * cols + OFF
+        return [rule, f"{BOLD}>{OFF} ", rule,
+                f"{GREY}? for shortcuts{OFF}" + " " * max(0, cols - 44) + f"{GREY}auto · Gemini 4 Neon · high{OFF}"], (1, 3)
+    box = "─" * max(0, cols - 2)
+    return [
+        f"{GREY}╭{box}╮{OFF}",
+        f"{GREY}│{OFF} {BOLD}›{OFF} {GREY}Ask Codex to do anything{OFF}" + " " * max(0, cols - 30) + f"{GREY}│{OFF}",
+        f"{GREY}╰{box}╯{OFF}",
+        f"  {GREY}⏎ send   ⇧⏎ newline   ⌃T transcript   ⌃C quit   {where}   82% context left{OFF}",
+    ], (1, 5)
+
+
+name, state = sys.argv[1], sys.argv[2]
+app, title, text, kind = SESSIONS[name]
+out = sys.stdout
+
+
+def draw(*_):
+    cols, rows = os.get_terminal_size()
+    lines, cursor = bottom(kind, cols)
+    out.write(f"\x1b]0;{title}\x07\x1b[2J\x1b[H")
+    out.write(text.lstrip("\n").replace("\n", "\r\n"))
+    top = rows - len(lines) + 1
+    for i, line in enumerate(lines):
+        out.write(f"\x1b[{top + i};1H\x1b[2K{line}")
+    if cursor:
+        out.write(f"\x1b[{top + cursor[0]};{cursor[1]}H\x1b[?25h")
+    else:
+        out.write("\x1b[?25l")
+    out.flush()
+
+
+try:
+    # Keys typed into the demo terminal stay off the screenshot.
+    attrs = termios.tcgetattr(0)
+    attrs[3] &= ~(termios.ECHO | termios.ICANON)
+    termios.tcsetattr(0, termios.TCSANOW, attrs)
+except termios.error:
+    pass
+
+signal.signal(signal.SIGWINCH, draw)
+signal.signal(signal.SIGHUP, lambda *_: sys.exit(0))
+draw()
+if state == "done":
+    # Start as working while stage.sh focuses the new space, then finish once focus moves away
+    # so Herdr keeps the "done" badge instead of clearing it as already seen.
+    out.write(f"\x1b7\x1b]7501;state=working:app={app}:msg={title}\x07\x1b8")
+    out.flush()
+    time.sleep(6)
+while True:
+    detail = ":kind=permission" if state == "blocked" else ""
+    out.write(f"\x1b7\x1b]7501;state={state}:app={app}:msg={title}{detail}\x07\x1b8")
+    out.flush()
+    time.sleep(5)
