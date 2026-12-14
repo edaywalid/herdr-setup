@@ -1,0 +1,8 @@
+{
+  "place": "none",
+  "title": "Files on screen",
+  "overlay": { "width": 520, "height": 380 },
+  "palette": [
+    { "title": "Files on screen", "command": "mod.open", "args": { "name": "open-path" }, "words": "open path file pdf image agent answer claude finder" }
+  ]
+}

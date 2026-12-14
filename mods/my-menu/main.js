@@ -58,6 +58,8 @@ function items(p, git) {
                 : ["Send right-clicks to pane", "terminal.right_click", { terminal: term.address, to: "program" }],
             ]
           : []),
+        // The paths this terminal shows (an agent's answer), to open in Herdr or the default app.
+        ...(term ? [["Files on screen", "open-path", { terminal: term.address, cwd: term.cwd ?? null }]] : []),
         ...(parent ? [[`Send back to ${parent.name || parent.address}`, "terminal.park", { terminal: term.address }]] : []),
         ...(inTab ? [["Close pane", "pane.close", { pane: tg.pane }]] : []),
       ];
@@ -86,6 +88,7 @@ function items(p, git) {
 
 function menuIcon(command, args) {
   if (command === "copy-path") return "mods/files-grip/i/copy.svg";
+  if (command === "open-path") return "mods/files-grip/i/file-symlink.svg";
   const name = command.endsWith(".close") ? "x" : command.endsWith(".rename") ? "square-pen" : command.endsWith(".new") ? "plus" : command === "worktree" ? "git-branch" : command === "app.help" ? "terminal" : command === "app.theme" ? "settings" : command === "pane.split" ? (args?.direction === "down" ? "panel-bottom" : "panel-right") : command === "pane.zoom" ? "square" : "terminal";
   return `mods/workspace-chrome/${name}.svg`;
 }
@@ -185,6 +188,7 @@ export default class Menu extends View {
     if (it[2]?.viaTabs) { setShared("tab.close-request", it[2].id); run("logo-tabs.close"); }
     // Renames ask in my-prompt, not Herdr's own prompt.
     else if (it[1] === "copy-path") copyText(it[2].path).catch(() => {});
+    else if (it[1] === "open-path") openOverlay({ mod: "open-path", kind: "dialog", width: 520, height: 380, props: it[2] });
     else if (it[1] === "tab.rename") { setShared("tab.rename-request", it[2].id); run("logo-tabs.rename"); }
     else if (it[1] === "space.rename") rename("Rename space", spaces().find(s => s.id === it[2].id)?.name, "space.rename", it[2]);
     else if (it[1] === "pane.rename") rename("Rename pane", panes().find(p => p.id === it[2].pane)?.name, "pane.rename", it[2]);
