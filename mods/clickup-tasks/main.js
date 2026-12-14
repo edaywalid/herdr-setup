@@ -1,6 +1,6 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { exec, theme, window, checking, layout, appHome, readTextFile } from "herdr";
+import { exec, theme, window, checking, layout, appHome, readTextFile , writeTextFile } from "herdr";
 import { panelGrip, panelTitle, isCollapsed, collapsedPanel, panelFade } from "./grip.js";
 import { fit } from "./fit.js";
 
@@ -40,7 +40,18 @@ export default class ClickUpTasks extends View {
   }
 
   async get(token, path) {
-    const r = await exec("/usr/bin/curl", ["-sf", "--max-time", "20", "-H", `Authorization: ${token}`, `${API}${path}`], { timeout: 25000 });
+    // The token goes to curl through a file (-H @file), never on its command line, where any program
+    // listing processes could read it.
+    const header = `${appHome()}/mods/clickup-tasks/.auth-header`;
+    const line = `Authorization: ${token}\n`;
+    if (this.headerFor !== token) {
+      let old = null;
+      try { old = await readTextFile(header); } catch {}
+      if (old !== line) await writeTextFile(header, line, old);
+      await exec("/bin/chmod", ["600", header]);
+      this.headerFor = token;
+    }
+    const r = await exec("/usr/bin/curl", ["-sf", "--max-time", "20", "-H", `@${header}`, `${API}${path}`], { timeout: 25000 });
     if (r.code !== 0) throw new Error(r.code === 22 ? "ClickUp refused the token" : "Couldn't reach ClickUp");
     return JSON.parse(r.stdout);
   }

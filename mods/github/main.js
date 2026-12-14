@@ -1,4 +1,4 @@
-import { View, div, svg } from "gpui-kit";
+import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { exec, theme, window, checking, home, run, spaces, knownAgents, appHome, readTextFile } from "herdr";
 import { panelGrip, panelTitle, isCollapsed, collapsedPanel, panelFade } from "./grip.js";
@@ -92,16 +92,27 @@ export default class GitHub extends View {
     });
   }
 
-  reviewWithAgent(cx, pr) {
+  // The agents installed here (programs.json entries with `run`), for the review picker.
+  loadAgents(cx) {
+    if (this.agents) return;
+    this.agents = [];
+    cx.spawn(async (cx) => {
+      try { this.agents = (await knownAgents()).filter((a) => a.installed && a.agent); } catch {}
+      cx.notify();
+    });
+  }
+
+  reviewWithAgent(cx, pr, agent) {
+    this.picking = null;
+    try { localStorage.setItem("review-agent", agent.key); } catch {}
     cx.spawn(async () => {
       const dir = this.repos[pr.repository.nameWithOwner];
-      let claude = ["claude"];
-      try { claude = (await knownAgents()).find((a) => a.key === "claude")?.run ?? claude; } catch {}
+      const claude = agent.run;
       const task = `Review GitHub pull request ${pr.url} ("${pr.title}"). Use gh to read the diff and the discussion. `
         + "List real problems first (bugs, security, missing tests), most serious first, then smaller notes. Don't change files or post anything.";
       const folder = dir ?? home();
       const space = spaces().find((s) => !s.machine && s.folder && s.folder !== home() && (folder === s.folder || folder.startsWith(`${s.folder}/`)));
-      const name = `review #${pr.number}`;
+      const name = `${agent.name} review #${pr.number}`;
       if (space) run("tab.new", { space: space.id, name, folder, argv: claude, task });
       else run("space.new", { name: pr.repository.name, folder, tab: name, argv: claude, task });
     });
@@ -172,8 +183,25 @@ export default class GitHub extends View {
         .when(Boolean(this.repos[pr.repository.nameWithOwner]), (r) => r.child(this.icon(t, `co-${key}`, "branch.svg",
           "Check out in its own worktree (opens as a space)", (cx) => this.checkout(cx, pr))))
         .child(this.icon(t, `hd-${key}`, "eye-off.svg", `Hide ${pr.repository.name}`, (cx) => { this.scope.hide(pr.repository.nameWithOwner); cx.notify(); }))
-        .child(this.icon(t, `ag-${key}`, "agent.svg", this.repos[pr.repository.nameWithOwner] ? "Review with an agent" : "Review with an agent (no local checkout found)",
-          (cx) => this.reviewWithAgent(cx, pr))));
+        .child(this.icon(t, `ag-${key}`, "agent.svg", this.repos[pr.repository.nameWithOwner] ? "Review with an agent: pick which" : "Review with an agent (no local checkout found)",
+          (cx) => { this.picking = this.picking === pr.url ? null : pr.url; this.loadAgents(cx); cx.notify(); })));
+  }
+
+  // "Review with": one chip per installed agent, the one used last first.
+  picker(t, pr) {
+    let last = null;
+    try { last = localStorage.getItem("review-agent"); } catch {}
+    const list = [...(this.agents ?? [])].sort((a, b) => (b.key === last) - (a.key === last));
+    return h_flex().id(`pick-${pr.url}`).flex_wrap().gap(5).px(18).pb(6).items_center()
+      .child(div().text_size(11).text_color(t.dim).mr(2).child("Review with"))
+      .when(!this.agents?.length, (el) => el.child(div().text_size(11).text_color(t.dim).child(this.agents ? "No agents installed" : "…")))
+      .children(list.map((a, i) => h_flex().id(`pa-${pr.url}-${a.key}`).h(22).px(8).gap(5).items_center().rounded(11).cursor_pointer()
+        .bg(i === 0 && a.key === last ? t.selected : t.raised).hover((s) => s.bg(t.hover))
+        .on_click((_e, cx) => { cx.stop_propagation(); this.reviewWithAgent(cx, pr, a); cx.notify(); })
+        .when(Boolean(a.icon), (el) => el.child(a.tint ? svg(a.icon).size(11).text_color(t.muted) : image(a.icon).size(11)))
+        .child(div().text_size(11).text_color(t.foreground).child(a.name))))
+      .child(div().id(`pc-${pr.url}`).text_size(11).text_color(t.dim).cursor_pointer().ml(2).child("cancel")
+        .on_click((_e, cx) => { cx.stop_propagation(); this.picking = null; cx.notify(); }));
   }
 
   group(t, id, label, list) {
@@ -191,7 +219,7 @@ export default class GitHub extends View {
         .child(div().text_size(11.5).text_color(t.dim).opacity(0.7).child(String(list.length))))
       .when(!folded, (el) => el
         .when(!list.length, (r) => r.child(div().px(6).py(4).text_size(12).text_color(t.dim).child(this.loaded || this.error ? "None" : "Loading…")))
-        .children(list.map((pr) => this.row(t, pr, id))));
+        .children(list.flatMap((pr) => this.picking === pr.url ? [this.row(t, pr, id), this.picker(t, pr)] : [this.row(t, pr, id)])));
   }
 
   body() {

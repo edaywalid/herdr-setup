@@ -1,6 +1,6 @@
 import { View, div, svg, image, PathBuilder, Background } from "gpui-kit";
 import { Button, h_flex, v_flex, ScrollHandle } from "gpui-base";
-import { spaces, panes, checking, run, nextCommand, openOverlay, closeOverlay, props, theme, window, shared, setShared, layout, settings, terminals, exec, home } from "herdr";
+import { spaces, panes, checking, run, nextCommand, openOverlay, closeOverlay, props, theme, window, shared, setShared, layout, settings, terminals, exec, home, appHome, readTextFile } from "herdr";
 import { SkyLayer } from "./sky-layer.js";
 import { Entrance, popIn, below } from "./motion.js";
 import { SIDEBAR, DEFAULT_SIDEBAR_WIDTH, expanded, findNode, railWidth, sidebarMode, sidebarWidthKey, resizeSidebar, rememberWidth, toggleSidebar, hideSidebar, showSidebar } from "./sidebar.js";
@@ -76,6 +76,10 @@ function readOpen() {
 
 export default class Tabs extends View {
   init(_props, cx) {
+    // ClickUp pairs with GitHub only for people who set a token (mods/clickup-tasks/token.txt).
+    const clickupCheck = () => readTextFile(`${appHome()}/mods/clickup-tasks/token.txt`)
+      .then((t) => { const ok = Boolean(t?.trim()); if (ok !== this.clickupReady) { this.clickupReady = ok; cx.notify(); } }).catch(() => {});
+    if (!checking()) { clickupCheck(); cx.timer.every(60000, () => clickupCheck()); }
     this.skyLayer = new SkyLayer();
     this.open = readOpen();
     this.swapSeen = shared("panel.swap")?.n ?? 0;
@@ -702,8 +706,8 @@ export default class Tabs extends View {
     this.takeSwap();
     this.enabledNow = enabled;
     let visible = this.open.filter((id) => enabled.includes(id));
-    // GitHub brings ClickUp (assigned tasks) in right under it.
-    if (visible.includes("github")) {
+    // GitHub brings ClickUp (assigned tasks) in right under it, once a ClickUp token is set up.
+    if (visible.includes("github") && this.clickupReady) {
       visible = visible.filter((id) => id !== "clickup");
       visible.splice(visible.indexOf("github") + 1, 0, "clickup");
     }

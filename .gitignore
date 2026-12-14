@@ -91,3 +91,4 @@ jsconfig.json
 *.bak-*
 *.bak
 *.tgz
+/mods/clickup-tasks/.auth-header
