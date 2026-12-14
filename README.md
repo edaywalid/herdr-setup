@@ -97,7 +97,7 @@ gh auth login                   # GitHub panel
 mv ~/.config/herdr-app ~/.config/herdr-app.before 2>/dev/null
 git clone https://github.com/edaywalid/herdr-setup.git ~/.config/herdr-app
 
-# 4. Build the helpers, start the background services, open Herdr on this layout, check everything
+# 4. Bring back your own keys and mods, build the helpers, start the services, open Herdr on this layout, check
 cd ~/.config/herdr-app && ./setup.sh
 
 # 5. Make it yours: your projects, your city for prayer times, your logos
@@ -161,6 +161,7 @@ doctor: a mod that breaks shows up there.
 
 ## Credits
 
-Built on [Herdr](https://herdr.dev). Where code came from, and its licenses: [NOTICE.md](NOTICE.md).
+Built on [Herdr](https://herdr.dev). This repo's own code is [MIT](LICENSE); where the rest came from, and its
+licenses: [NOTICE.md](NOTICE.md).
 Uses [ccswap](https://github.com/errhythm/ccswap) for accounts, [Discordo](https://github.com/ayn2op/discordo) for
 Discord, [ntfy](https://ntfy.sh) for phone pushes and the [Aladhan API](https://aladhan.com) for prayer times.
