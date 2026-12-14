@@ -45,7 +45,7 @@ const PANELS = ["files", "notes", "docker", "ports", "github", "clickup", "today
 // panels' grip.js COLLAPSED_HEIGHT. PANEL_MIN is the layout's min height for an open panel.
 const COLLAPSED_HEIGHT = 34, PANEL_MIN = 120;
 // The column's width for each panel on top until it is dragged: narrow for widgets, wider for lists.
-const PANEL_WIDTHS = { files: 340, changes: 340, notes: 320, docker: 320, ports: 300, github: 360, today: 300, music: 300, discord: 480, ccswap: 320 };
+const PANEL_WIDTHS = { files: 340, changes: 340, notes: 320, docker: 320, ports: 300, github: 360, today: 300, music: 300, discord: 480, clickup: 340, ccswap: 320 };
 // Panels that show a program running in a background terminal (hc name = the panel id, no tab): its argv.
 const TERM_PANELS = {
   discord: (h) => [`${h}/.config/herdr-app/tools/discord-run.sh`],
@@ -76,13 +76,6 @@ function readOpen() {
 
 export default class Tabs extends View {
   init(_props, cx) {
-    // ClickUp pairs with GitHub only for people who set a token (mods/clickup-tasks/token.txt).
-    const clickupCheck = (cx) => cx.spawn(async (cx) => {
-      let ok = false;
-      try { ok = Boolean((await readTextFile(`${appHome()}/mods/clickup-tasks/token.txt`))?.trim()); } catch {}
-      if (ok !== this.clickupReady) { this.clickupReady = ok; cx.notify(); }
-    });
-    if (!checking()) { clickupCheck(cx); cx.timer.every(60000, (cx) => clickupCheck(cx)); }
     this.skyLayer = new SkyLayer();
     this.open = readOpen();
     this.swapSeen = shared("panel.swap")?.n ?? 0;
@@ -709,11 +702,6 @@ export default class Tabs extends View {
     this.takeSwap();
     this.enabledNow = enabled;
     let visible = this.open.filter((id) => enabled.includes(id));
-    // GitHub brings ClickUp (assigned tasks) in right under it, once a ClickUp token is set up.
-    if (visible.includes("github") && this.clickupReady) {
-      visible = visible.filter((id) => id !== "clickup");
-      visible.splice(visible.indexOf("github") + 1, 0, "clickup");
-    }
     // Discord brings the Music panel (Spotify) in right under it.
     if (visible.includes("discord")) {
       visible = visible.filter((id) => id !== "music");
@@ -767,6 +755,7 @@ export default class Tabs extends View {
         .when(panelIcons && enabled.includes("docker"), el => el.child(panelButton("docker", "Docker", "mods/docker-watch/docker.svg")))
         .when(panelIcons && enabled.includes("ports"), el => el.child(panelButton("ports", "Ports", "mods/ports/ports.svg")))
         .when(panelIcons && enabled.includes("github"), el => el.child(panelButton("github", "GitHub", "mods/github/github.svg")))
+        .when(panelIcons && enabled.includes("clickup"), el => el.child(panelButton("clickup", "ClickUp", "mods/clickup-tasks/clickup.svg")))
         .when(panelIcons && enabled.includes("today"), el => el.child(panelButton("today", "Today", "mods/today/today.svg")))
         .when(panelIcons && enabled.includes("music"), el => el.child(panelButton("music", "Music", "mods/now-playing/music.svg")))
         .when(panelIcons && enabled.includes("discord"), el => el.child(panelButton("discord", "Discord", "my-icons/discord.svg")))
