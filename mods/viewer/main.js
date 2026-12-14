@@ -19,6 +19,7 @@ import { HexKind } from "./hex.js";
 import { DiffKind } from "./diff.js";
 import { OfficeKind } from "./office.js";
 import { GitDiffKind, CommitKind } from "./gitkinds.js";
+import { takeNote } from "./review.js";
 
 const KINDS = {
   text: TextKind, markdown: MarkdownKind, image: ImageKind, pdf: PdfKind, csv: CsvKind, audio: AudioKind, video: VideoKind,
@@ -106,6 +107,8 @@ export default class Viewer extends View {
         // ⌘K is Markdown's link; anywhere else it opens Go to.
         else if (c === "link" && this.kind !== "markdown") run("mod.open", { name: "my-picker" });
         else if (c === "confirm") { const job = this.confirming; this.confirming = null; job?.(cx); }
+        // A review note was written in my-prompt (review.js).
+        else if (c === "note") takeNote();
         else this.impl?.command?.(c, cx);
         cx.notify();
       }

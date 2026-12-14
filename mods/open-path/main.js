@@ -66,7 +66,9 @@ export default class OpenPath extends View {
     if (it.dir) return this.openNative(it);
     const req = { path: it.abs, root: this.cwd, ...(it.line ? { line: it.line, col: it.col ?? 1 } : {}) };
     const r = await exec("herdr-app", ["do", `files-grip.open:${JSON.stringify(req)}`]).catch(() => null);
-    if (r?.code !== 0) run("tab.new", { mod: "viewer", name: base(it.abs), props: { path: it.abs } });
+    // Files panel hidden (its command is unknown then): a viewer tab directly, still at the line.
+    if (r?.code !== 0) run("tab.new", { mod: "viewer", name: base(it.abs),
+      props: { path: it.abs, root: this.cwd, ...(it.line ? { goto: { line: it.line, col: it.col ?? 1, len: 0 } } : {}) } });
     this.close();
   }
 

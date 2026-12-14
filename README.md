@@ -37,6 +37,9 @@ you; you don't watch them type.
   the agent you're on.
 
 ### Stay in the loop
+- **Review the agent's changes**: in a diff (Files › Changes, click a file), click a line number to leave a note on
+  that line. **Send N notes to agent** pastes them all as one message (`file:line: note`, with the line's code) to
+  the agent working in that project, and brings it forward.
 - **Who needs you** (`⌘J`, or `⌃⌥A` from any app): jumps to the agent waiting on you, then to the newest finished one.
   Right-click an agent to **Mark unread** or **Settle** it; **Clean up finished agents** (palette) ends the ones that
   have been done and quiet for half an hour, after showing you the list.

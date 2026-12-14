@@ -500,7 +500,7 @@
                       "size": {
                         "weight": 1
                       },
-                      "min": 120,
+                      "min": 88,
                       "hidden": true,
                       "background": "background",
                       "radius": 11

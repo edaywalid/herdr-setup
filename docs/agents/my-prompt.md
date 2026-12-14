@@ -4,6 +4,7 @@ A one-line text prompt (rename a tab or a space), in the near-black card of the 
 
 ## Behavior to preserve
 
+- `result: "<shared key>"` writes the text to that key before running the command: mod commands carry no arguments.
 - None recorded yet. Add here what the person asks to keep working.
 
 <!-- Generated below by tools/mod-notes.py: edit above this line only. -->
