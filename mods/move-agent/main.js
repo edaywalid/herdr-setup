@@ -1,4 +1,4 @@
-import { View, div } from "gpui-kit";
+import { View, div, image } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { props, closeOverlay, theme, spaces, shared, run, panes, agents, checking } from "herdr";
 
@@ -30,6 +30,15 @@ export default class MoveAgent extends View {
     });
   }
 
+  // The space's logo, as the sidebar shows it (shared "space.logos" from logo-side), else a letter tile.
+  mark(t, s, dim) {
+    const logo = (shared("space.logos") ?? {})[s.id];
+    if (logo) return image(logo).size(18).flex_none().rounded(4).opacity(dim ? 0.5 : 1);
+    const name = s.name === "~" ? "home" : s.name;
+    return div().size(18).flex_none().rounded(5).bg(t.raised).flex().items_center().justify_center()
+      .text_size(10).font_semibold().text_color(t.muted).child(name.slice(0, 1).toUpperCase());
+  }
+
   render(_cx) {
     const t = theme();
     const here = agents().find((a) => a.address === props()?.terminal)?.space;
@@ -43,8 +52,9 @@ export default class MoveAgent extends View {
       .child(div().px(8).py(4).text_size(11).text_color(t.dim).child("Move to"))
       .children(rows.map(({ s, sub }) => {
         const on = s.id === here;
-        return h_flex().id(`mv-${s.id}`).h(26).pl(sub ? 22 : 8).pr(8).items_center().rounded(6)
+        return h_flex().id(`mv-${s.id}`).h(30).pl(sub ? 24 : 8).pr(8).gap(8).items_center().rounded(6)
           .when(!on, (el) => el.cursor_pointer().hover((st) => st.bg(t.hover)).on_click((_e, cx) => this.move(cx, s)))
+          .child(this.mark(t, s, on))
           .child(div().flex_1().truncate().text_size(12.5).text_color(on ? t.dim : t.foreground).child(s.name === "~" ? "home" : s.name))
           .when(on, (el) => el.child(div().text_size(10.5).text_color(t.dim).child("here")));
       }));
