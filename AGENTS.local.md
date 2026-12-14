@@ -110,7 +110,7 @@ while an agent worked, mod scripts ~5%. So in our mods:
   (~/.herdr-demo, HC_SESSION=herdr-demo) with the user's own project names (bortocall, microclub, vinted,
   power-age, noussour-s9, s9 courses), made-up work, Algiers prayer times, fake ccswap/gh/agy/calendar in
   demo/fake. Never use other people's project names or another city. start.sh, stage.sh, shoot-all.sh
-  (needs Screen Recording), stop.sh. Banner = assets/src/banner.html around assets/overview.png, wordmark
+  (needs Screen Recording), stop.sh. Banner = assets/src/banner.html around assets/hero.png, wordmark
   "❯ herdr-setup" + pink cursor, no invented logo. mods/github and mods/recap call `gh` from PATH.
 - PR #1 (wailbentafat) merged with fixes: ClickUp block in herdr-setup/glass, ClickUp is its own panel (top-bar icon), not tied to GitHub; it needs
   mods/clickup-tasks/token.txt. Token sent to curl via a 600 header file (.auth-header, ignored).

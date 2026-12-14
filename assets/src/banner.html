@@ -1,63 +1,107 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
-<!-- The README banner: rendered by build.py at 2x. The screenshot is the demo window's (assets/overview.png). -->
+<!-- The README banner: rendered by build.py at 2x. The window is the demo's (assets/hero.png, demo/shoot-all.sh);
+     the two cards echo what the demo shows: vinted's agent asking, and review notes on bortocall's diff. -->
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 1280px; height: 720px; overflow: hidden; background: #07080b; }
+  html, body { width: 1280px; height: 760px; overflow: hidden; background: #05060a; }
   body { font-family: -apple-system, "SF Pro Display", "SF Pro Text", sans-serif; color: #f5f5f7; position: relative;
          -webkit-font-smoothing: antialiased; }
-  /* A faint dot grid that fades out toward the edges. */
-  .grid { position: absolute; inset: 0;
-          background-image: radial-gradient(#ffffff14 1px, transparent 1.2px); background-size: 22px 22px;
-          -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 75%); }
-  .glow { position: absolute; border-radius: 50%; filter: blur(90px); }
-  .g1 { width: 620px; height: 360px; left: 330px; top: 250px; background: #3d7bff40; }
-  .g2 { width: 420px; height: 280px; left: 90px; top: -90px; background: #8b5cf633; }
-  .g3 { width: 440px; height: 300px; right: 40px; top: -110px; background: #e0569330; }
-  .head { position: absolute; left: 0; right: 0; top: 50px; text-align: center; }
-  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; border-radius: 999px;
-          background: #ffffff0d; box-shadow: inset 0 0 0 1px #ffffff1f; font-size: 13px; color: #c7c7cc; letter-spacing: 0.01em; }
-  .pill .agents { display: inline-flex; }
-  .pill .agents img { width: 18px; height: 18px; border-radius: 5px; margin-right: 4px; }
-  .pill .agents img:last-child { margin-right: 8px; }
-  .word { margin-top: 20px; font-family: "JetBrainsMono Nerd Font Mono", "JetBrains Mono", Menlo, monospace; font-size: 64px;
-          font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
-  .word .p { color: #7cb4ff; margin-right: 18px; font-weight: 700; }
-  .word .t { background: linear-gradient(180deg, #ffffff 30%, #a9b4c8 100%); -webkit-background-clip: text; color: transparent; }
-  .word .c { display: inline-block; width: 26px; height: 58px; background: linear-gradient(180deg, #ff6aa8, #d3578e);
-             vertical-align: -9px; margin-left: 10px; border-radius: 3px; box-shadow: 0 0 24px #e0569370; }
-  .tag { margin-top: 18px; font-size: 21px; color: #9a9aa3; letter-spacing: -0.01em; }
-  .tag b { color: #ececf1; font-weight: 500; }
-  .chips { margin-top: 22px; display: flex; justify-content: center; gap: 8px; }
-  .chip { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 9px; font-size: 13px;
-          color: #d4d4d8; background: linear-gradient(180deg, #ffffff0f, #ffffff07); box-shadow: inset 0 0 0 1px #ffffff17; }
-  .chip .ic { width: 14px; height: 14px; color: #9fb7ff; }
-  .chip .dot { width: 7px; height: 7px; border-radius: 50%; }
-  /* The window, tilted back a little, with light catching its top edge. */
-  .stage { position: absolute; left: 0; right: 0; top: 318px; display: flex; justify-content: center; perspective: 1600px; }
-  .frame { width: 1040px; padding: 6px; border-radius: 18px; transform: rotateX(14deg); transform-origin: 50% 0;
-           background: linear-gradient(180deg, #ffffff26, #ffffff08 30%, #ffffff05);
-           box-shadow: 0 50px 120px #000000e0, 0 0 0 1px #ffffff14, 0 -1px 0 #ffffff30 inset; }
-  .frame img { display: block; width: 100%; border-radius: 13px; }
-  .fade { position: absolute; left: 0; right: 0; bottom: 0; height: 230px; background: linear-gradient(#07080b00, #07080bf2 75%, #07080b); }
+  .mono { font-variant-ligatures: none; font-family: "JetBrainsMono Nerd Font Mono", "JetBrains Mono", Menlo, monospace; }
+
+  /* Light: an aurora behind the title, a pool of blue under the window, film grain over all. */
+  .aurora { position: absolute; inset: -200px -100px auto; height: 700px; filter: blur(70px); opacity: .9;
+            background: radial-gradient(40% 50% at 28% 40%, #4f46e540, transparent 70%),
+                        radial-gradient(35% 45% at 72% 35%, #db277738, transparent 70%),
+                        radial-gradient(30% 40% at 50% 70%, #0ea5e930, transparent 70%); }
+  .pool { position: absolute; left: 190px; right: 190px; top: 380px; height: 300px; border-radius: 50%;
+          background: #3b82f640; filter: blur(110px); }
+  .grid { position: absolute; inset: 0; background-image: linear-gradient(#ffffff08 1px, transparent 1px),
+          linear-gradient(90deg, #ffffff08 1px, transparent 1px); background-size: 48px 48px;
+          -webkit-mask-image: radial-gradient(60% 50% at 50% 28%, #000 10%, transparent 80%); }
+  .grain { position: absolute; inset: 0; opacity: .07; mix-blend-mode: overlay;
+           background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+  .head { position: absolute; left: 0; right: 0; top: 46px; text-align: center; }
+  .pill { display: inline-flex; align-items: center; gap: 10px; padding: 5px 14px 5px 6px; border-radius: 999px; font-size: 13px;
+          color: #c9cad3; background: linear-gradient(180deg, #ffffff12, #ffffff06); box-shadow: inset 0 0 0 1px #ffffff1c, 0 8px 30px #00000060; }
+  .pill .ag { display: inline-flex; gap: 4px; padding: 3px 6px; border-radius: 999px; background: #ffffff0d; }
+  .pill .ag img { width: 16px; height: 16px; border-radius: 4px; }
+  .pill i { width: 3px; height: 3px; border-radius: 50%; background: #ffffff40; }
+  .word { margin-top: 22px; font-size: 70px; font-weight: 800; letter-spacing: -0.035em; line-height: 1; }
+  .word .p { color: #7cb4ff; margin-right: 18px; font-weight: 700; text-shadow: 0 0 30px #3b82f680; }
+  .word .t { background: linear-gradient(180deg, #ffffff 35%, #9aa6bd 100%); -webkit-background-clip: text; color: transparent; }
+  .word .c { display: inline-block; width: 28px; height: 62px; margin-left: 10px; vertical-align: -10px; border-radius: 4px;
+             background: linear-gradient(180deg, #ff7ab6, #d9468a); box-shadow: 0 0 34px #ec489990; }
+  .tag { margin-top: 20px; font-size: 21px; color: #8f909b; letter-spacing: -0.01em; }
+  .tag b { color: #ededf2; font-weight: 500; }
+
+  /* The window, leaning back, with a lit gradient rim. */
+  .stage { position: absolute; left: 0; right: 0; top: 268px; display: flex; justify-content: center; perspective: 2000px; }
+  .rim { width: 1000px; padding: 1px; border-radius: 16px; transform: rotateX(16deg); transform-origin: 50% 0;
+         background: linear-gradient(170deg, #a5c8ff90, #ffffff14 30%, #ffffff08 60%, #f472b660);
+         box-shadow: 0 -20px 80px #3b82f622, 0 60px 140px #000000f0; }
+  .rim img { display: block; width: 100%; border-radius: 15px; }
+  .fade { position: absolute; left: 0; right: 0; bottom: 0; height: 260px;
+          background: linear-gradient(#05060a00, #05060ad8 60%, #05060a); }
+
+  /* Floating glass cards over the window's edges. */
+  .card { position: absolute; width: 292px; padding: 14px 16px; border-radius: 16px; backdrop-filter: blur(18px) saturate(140%);
+          background: linear-gradient(180deg, #1c1e27e6, #12131ae6); box-shadow: inset 0 0 0 1px #ffffff1a, inset 0 1px 0 #ffffff1f, 0 24px 60px #000000c0; }
+  .card .top { display: flex; align-items: center; gap: 10px; }
+  .card .tile { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: #2a1d17; box-shadow: inset 0 0 0 1px #ffffff14; }
+  .card .tile img, .card .tile .ic { width: 18px; height: 18px; color: #9fc0ff; }
+  .card .who { font-size: 14px; font-weight: 600; color: #f3f3f6; }
+  .card .who span { color: #8b8c97; font-weight: 400; }
+  .card .when { margin-left: auto; font-size: 12px; color: #6e6f7a; }
+  .card .body { margin-top: 10px; font-size: 13px; line-height: 1.45; color: #b4b5bf; }
+  .card code { font-size: 12px; color: #e6e6ea; background: #ffffff0f; padding: 2px 6px; border-radius: 5px; }
+  .card .foot { margin-top: 12px; display: flex; align-items: center; gap: 8px; font-size: 12px; color: #8b8c97; }
+  .key { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 22px; padding: 0 6px; border-radius: 6px;
+         font-size: 12px; color: #e8e8ee; background: linear-gradient(180deg, #ffffff1a, #ffffff0a); box-shadow: inset 0 0 0 1px #ffffff1f, 0 1px 0 #00000080; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #ff5f7e; box-shadow: 0 0 0 3px #ff5f7e2a, 0 0 12px #ff5f7e; }
+  .left { left: 44px; top: 560px; transform: rotate(-1deg); }
+  .right { right: 44px; top: 586px; transform: rotate(1deg); }
+  .diff { margin-top: 10px; border-radius: 9px; overflow: hidden; box-shadow: inset 0 0 0 1px #ffffff12; font-size: 11.5px; }
+  .diff .ln { display: flex; gap: 10px; padding: 4px 10px; background: #22c55e12; color: #86efac; }
+  .diff .ln b { color: #7cb4ff; font-weight: 700; width: 16px; text-align: right; }
+  .diff .note { padding: 7px 10px; background: #3b82f614; color: #c8d6f0; font-family: -apple-system, sans-serif; font-size: 12.5px; border-top: 1px solid #ffffff0d; }
+  .btn { margin-left: auto; padding: 5px 10px; border-radius: 7px; font-size: 12px; font-weight: 600; color: #fff;
+         background: linear-gradient(180deg, #4f8cff, #2f6ae6); box-shadow: inset 0 1px 0 #ffffff40, 0 4px 14px #2f6ae680; }
 </style></head>
 <body>
-  <div class="grid"></div>
-  <div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div>
+  <div class="aurora"></div><div class="grid"></div><div class="pool"></div>
+
   <div class="head">
-    <div class="pill"><span class="agents"><img src="../../icons/claude.svg"><img src="../../icons/codex.svg"><img src="../../icons/antigravity.svg"></span>A Herdr setup for macOS</div>
-    <div class="word"><span class="p">❯</span><span class="t">herdr-setup</span><span class="c"></span></div>
+    <div class="pill"><span class="ag"><img src="../../icons/claude.svg"><img src="../../icons/codex.svg"><img src="../../icons/antigravity.svg"></span>A Herdr setup for macOS<i></i>MIT</div>
+    <div class="word mono"><span class="p">❯</span><span class="t">herdr-setup</span><span class="c"></span></div>
     <div class="tag">Run <b>several coding agents</b> at once, and stay on top of every one of them.</div>
-    <div class="chips">
-      <span class="chip"><span class="dot" style="background:#ff5f7e;box-shadow:0 0 8px #ff5f7e"></span>Who needs you</span>
-      <span class="chip">{{icon:github}}Review &amp; PRs</span>
-      <span class="chip">{{icon:ports}}Running servers</span>
-      <span class="chip">{{icon:docker}}Docker</span>
-      <span class="chip">{{icon:today}}Today</span>
-      <span class="chip">{{icon:accounts}}Usage limits</span>
-      <span class="chip">{{icon:music}}Music</span>
-    </div>
   </div>
-  <div class="stage"><div class="frame"><img src="../overview.png"></div></div>
+
+  <div class="stage"><div class="rim"><img src="../hero.png"></div></div>
   <div class="fade"></div>
+
+  <div class="card left">
+    <div class="top">
+      <div class="tile"><img src="../../icons/claude.svg"></div>
+      <div class="who">vinted <span>needs you</span></div>
+      <div class="when">now</div>
+    </div>
+    <div class="body">Update the checkout snapshots?<br><code class="mono" style="display:inline-block;margin-top:6px">pnpm test:e2e checkout -u</code></div>
+    <div class="foot"><span class="dot"></span>Jump there with <span class="key">⌘</span><span class="key">J</span></div>
+  </div>
+
+  <div class="card right">
+    <div class="top">
+      <div class="tile" style="background:#16233a">{{icon:github}}</div>
+      <div class="who">Review notes <span>· seats.go</span></div>
+    </div>
+    <div class="diff mono">
+      <div class="ln"><b>42</b>if used &gt;= limit {</div>
+      <div class="note">Count pending invites as used seats too.</div>
+    </div>
+    <div class="foot">2 notes<span class="btn">Send to agent</span></div>
+  </div>
+
+  <div class="grain"></div>
 </body></html>

@@ -174,7 +174,7 @@ The images come from a second, throwaway Herdr window with its own home folder a
 projects, so nothing private shows: `sh demo/start.sh && sh demo/stage.sh`, then `sh demo/shoot-all.sh`;
 `sh demo/stop.sh` closes it.
 
-The banner and the link preview are HTML designs around the overview shot (`assets/src/banner.html`,
+The banner and the link preview are HTML designs around the hero shot (`assets/src/banner.html`,
 `assets/src/social.html`); `python3 assets/src/build.py` renders them to `assets/banner.png` and `assets/social.png`.
 The link preview is set by hand in the repo's **Settings › General › Social preview**.
 
