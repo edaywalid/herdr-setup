@@ -370,6 +370,22 @@
                   "type": "column",
                   "children": [
                     {
+                      "id": "p-ports",
+                      "type": "block",
+                      "content": {
+                        "mod": "ports",
+                        "props": {
+                          "bare": true
+                        }
+                      },
+                      "size": {
+                        "px": 493
+                      },
+                      "min": 120,
+                      "background": "background",
+                      "radius": 11
+                    },
+                    {
                       "id": "p-files",
                       "type": "block",
                       "content": {
@@ -414,23 +430,6 @@
                       },
                       "size": {
                         "px": 434
-                      },
-                      "min": 120,
-                      "hidden": true,
-                      "background": "background",
-                      "radius": 11
-                    },
-                    {
-                      "id": "p-ports",
-                      "type": "block",
-                      "content": {
-                        "mod": "ports",
-                        "props": {
-                          "bare": true
-                        }
-                      },
-                      "size": {
-                        "px": 633
                       },
                       "min": 120,
                       "hidden": true,
@@ -501,6 +500,7 @@
                         "px": 263
                       },
                       "min": 120,
+                      "hidden": true,
                       "background": "background",
                       "radius": 11
                     },
@@ -514,6 +514,7 @@
                         "weight": 1
                       },
                       "min": 120,
+                      "hidden": true,
                       "background": "background",
                       "radius": 11,
                       "padding": [
@@ -540,7 +541,7 @@
                     }
                   ],
                   "size": {
-                    "px": 700
+                    "px": 300
                   },
                   "min": 280,
                   "max": 900,
