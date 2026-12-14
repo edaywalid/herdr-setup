@@ -8,6 +8,7 @@ import { v_flex, h_flex } from "gpui-base";
 import { spaces, machines, panes, run, openOverlay, exec, hc, shared, setShared, watchFolder, window, checking, layoutOptions, pickFiles, notify, home } from "herdr";
 import { Logos } from "./logos.js";
 import { Runner } from "./runner.js";
+import { workingMark } from "./working.js";
 
 // A picture drawn for the first time paints a frame or two late, with nothing to say when: the sidebar
 // redraws shortly after a new logo appears (or it can stay blank until something else redraws).
@@ -749,7 +750,7 @@ export class SpaceList {
           .child(g ? this.gitTail(g, tree, w.name, t) : div().flex_1())
           .when(Boolean(kids), el => el.child(svg(`mods/workspace-chrome/chevron-${this.subOpen.has(w.id) ? "down" : "right"}.svg`)
             .size(12).flex_none().text_color(t.dim)))
-          .when(w.status === "working", el => el.child(svg("mods/workspace-chrome/spinner.svg").size(12).flex_none().text_color(t.working).spin(900)))
+          .when(w.status === "working", el => el.child(workingMark(t)))
           .when(w.status === "blocked" || w.status === "done", el => el.child(h_flex().size(12).flex_none().items_center().justify_center()
             .child(div().size(6).rounded(3).bg(t[w.status]))))
           // Run lives in the space's right-click menu and the palette, not on every row.
