@@ -104,7 +104,7 @@ if p=$(find_bin gh /opt/homebrew/bin/gh /usr/local/bin/gh); then
 else
   warn "GitHub CLI (gh)" "brew install gh, enables GitHub panel & PR checkout"
 fi
-if p=$(find_bin ccswap "$HOME/.local/bin/ccswap"); then ok "ccswap" "Accounts panel usage & auto-switch"; else warn "ccswap" "Optional, powers Accounts panel usage tracking"; fi
+if p=$(find_bin ccswap "$HOME/.local/bin/ccswap"); then ok "ccswap" "Accounts panel usage & auto-switch"; else warn "ccswap" "Optional: uv tool install ccswap (Accounts panel & auto-switch)"; fi
 if p=$(find_bin docker /Applications/OrbStack.app/Contents/MacOS/xbin/docker /opt/homebrew/bin/docker); then
   ok "Docker / OrbStack" "$p"
 else

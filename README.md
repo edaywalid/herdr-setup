@@ -78,8 +78,9 @@ you; you don't watch them type.
 
 ## Install
 
-You need a Mac with Apple Silicon and [Herdr](https://herdr.dev). The full list, optional tools and permissions are in
-the **[setup guide](docs/SETUP.md)**.
+You need a Mac with Apple Silicon and [Herdr](https://herdr.dev). For the Accounts panel and automatic account
+switching, also install [ccswap](https://github.com/errhythm/ccswap) (`uv tool install ccswap`). The full list,
+optional tools and permissions are in the **[setup guide](docs/SETUP.md)**.
 
 ```sh
 # 1. Put the setup where Herdr reads it (move any existing config aside first)
