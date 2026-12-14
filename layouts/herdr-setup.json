@@ -379,9 +379,9 @@
                         }
                       },
                       "size": {
-                        "px": 54
+                        "px": 450
                       },
-                      "min": 54,
+                      "min": 120,
                       "background": "background",
                       "radius": 11
                     },

@@ -47,6 +47,18 @@ Herdr's shipped built-ins (`frame/`, `icons/`, default `mods/*`, default `layout
 - **LaunchAgents (`services/*.plist.tmpl` → `~/Library/LaunchAgents/`)**:
   - `com.herdr.keepawake` (`tools/keep-awake.sh`), `com.herdr.remote` (`tools/herdr-remote.py`, `:7429`, `127.0.0.1` + `100.64.0.0/10` only, 6-digit pairing), `com.herdr.hotkeys` (`tools/bin/herdr-hotkeys`, Carbon).
 - **Terminal `open` shim**: `~/.zshrc` prepends `mods/files-grip/bin` only when `$HC_TERMINAL_SOCKET` is set. Never change macOS system default file associations.
+- **Repo tooling (2026-12-14)**:
+  - `npm test` runs every `mods/*/*.test.mjs` through `tools/test/register.mjs` (our own stand-ins for `herdr`,
+    `gpui-kit`, `gpui-base`, `herdr-test`, plus an in-memory localStorage). New tests go next to their mod.
+  - `npm run check` (tools/test/check.mjs): JSON parses, mods complete, nothing private tracked, no em dash in .md.
+  - CI: `.github/workflows/checks.yml` runs both plus shell/Python syntax on every push and PR.
+  - `.claude/skills/herdr-update`: after a Herdr update, diff Herdr's shipped mods against our copies; log in
+    `docs/herdr-updates.md` (baseline app 0.1.21, core 0.1.23).
+  - `tools/import-old.py` (`./setup.sh --import`): brings a new user's own keys/mods/layouts/themes back from
+    `~/.config/herdr-app.before` without replacing ours.
+  - License: our own code MIT (`LICENSE`); what came from elsewhere keeps its terms (`NOTICE.md`, `LICENSES/`).
+  - Gallery: root `RECIPE.md` + `preview.png` describe the herdr-setup layout (herdr.dev/layouts needs the repo
+    topic `herdr-layout`; ask before setting it).
 - **Validation**:
   - Run `./tools/doctor.sh --mods` after mod edits (`mods/viewer` can occasionally time out under load due to `prism.js`: rerun once).
   - No upstream sync any more (the sync script and tools/sync-base were removed 2026-12-14). Don't reintroduce one.
