@@ -36,12 +36,13 @@ Everything you need to get this setup running on a Mac, make it yours, and fix w
 | **Discordo** | Discord panel and tab | `go install github.com/ayn2op/discordo@latest` (not in Homebrew) |
 | **Spotify** | Music panel (it never starts Spotify by itself) | Spotify app |
 | **poppler** | PDFs in the viewer (`pdfinfo`, `pdftoppm`) | `brew install poppler` |
+| **terminal-notifier** | Click a desktop alert to open that agent | `brew install terminal-notifier` |
 | **ClickUp API token** | ClickUp panel (your tasks, live every 30 s while it is open) | see [ClickUp](#clickup-modsclickup-taskstokentxt) below |
 
 The quick way to get the common ones:
 
 ```sh
-brew install node ripgrep gh poppler
+brew install node ripgrep gh poppler terminal-notifier
 brew install --cask font-jetbrains-mono-nerd-font orbstack tailscale
 uv tool install ccswap        # Accounts panel; needs uv: brew install uv
 ```
