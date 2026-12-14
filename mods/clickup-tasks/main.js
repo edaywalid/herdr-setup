@@ -40,9 +40,17 @@ export default class ClickUpTasks extends View {
     } catch {}
     if (checking()) return;
     this.load(cx);
-    cx.timer.every(120000, (cx) => {
-      if (window()?.visible === false || hidden(layout(), "p-clickup") !== false) return;
-      this.load(cx);
+    // ClickUp has no push to a desktop app without a public webhook URL, so the panel polls: every 30 s
+    // while it is open and the window shows, and at once when the panel opens or the window comes back.
+    // One refresh is 2 requests (the list, its tasks), far below ClickUp's 100 a minute.
+    this.loadedAt = Date.now();
+    let wasShown = true;
+    cx.timer.every(5000, (cx) => {
+      const shown = window()?.visible !== false && window()?.active !== false && hidden(layout(), "p-clickup") === false;
+      const back = shown && !wasShown;
+      wasShown = shown;
+      if (!shown || this.moving > 0 || this.menu) return;
+      if (back || Date.now() - this.loadedAt >= 30000) this.load(cx, true);
     });
   }
 
@@ -95,9 +103,13 @@ export default class ClickUpTasks extends View {
     });
   }
 
-  load(cx) {
+  // quiet: a background refresh, without the spinner.
+  load(cx, quiet = false) {
     if (this.loading) return;
     this.loading = true;
+    this.spinning = !quiet;
+    this.loadedAt = Date.now();
+    const moves = this.moves ?? 0;
     cx.notify();
     cx.spawn(async (cx) => {
       try {
@@ -123,6 +135,8 @@ export default class ClickUpTasks extends View {
           for (const k of raw) if (k.status && !seen.has(k.status.status)) seen.set(k.status.status, { name: k.status.status, color: k.status.color, type: k.status.type, order: k.status.orderindex });
           this.statuses = [...seen.values()].sort((a, b) => a.order - b.order);
         }
+        // A status moved while this was on its way: its answer may predate the move, keep what we show.
+        if ((this.moves ?? 0) !== moves || this.moving > 0) return;
         this.tasks = raw.map((k) => ({
           id: k.id, name: k.name, url: k.url, status: k.status?.status ?? "", color: k.status?.color ?? "#888888",
           due: k.due_date ? Number(k.due_date) : null, list: k.list?.name ?? "", created: Number(k.date_created ?? 0),
@@ -133,6 +147,7 @@ export default class ClickUpTasks extends View {
         this.err = String(e?.message ?? e);
       } finally {
         this.loading = false;
+        this.spinning = false;
         cx.notify();
       }
     });
@@ -144,6 +159,8 @@ export default class ClickUpTasks extends View {
     k.status = st.name; k.color = st.color;
     this.menu = null;
     this.note = `Moving to ${st.name}…`;
+    this.moving = (this.moving ?? 0) + 1;
+    this.moves = (this.moves ?? 0) + 1; // a refresh now could bring the old status back
     cx.notify();
     cx.spawn(async (cx) => {
       try {
@@ -152,6 +169,8 @@ export default class ClickUpTasks extends View {
       } catch (e) {
         Object.assign(k, before);
         this.note = `Couldn't move it: ${String(e?.message ?? e)}`;
+      } finally {
+        this.moving--;
       }
       cx.notify();
       cx.timer.after(2500, (cx) => { this.note = null; cx.notify(); });
@@ -217,8 +236,8 @@ export default class ClickUpTasks extends View {
       .child(h_flex().id("cu-refresh").size(22).items_center().justify_center().rounded(6).cursor_pointer()
         .hover((s) => s.bg(t.hover)).tooltip("Refresh")
         .on_click((_e, cx) => this.load(cx))
-        .child(svg(this.loading ? "mods/github/spinner.svg" : "mods/github/refresh.svg").size(12).text_color(t.dim)
-          .when(this.loading, (el) => el.spin(900))));
+        .child(svg(this.spinning ? "mods/github/spinner.svg" : "mods/github/refresh.svg").size(12).text_color(t.dim)
+          .when(this.spinning, (el) => el.spin(900))));
 
     let content;
     const note = (text) => div().px(6).text_size(11.5).text_color(t.dim).child(text);
