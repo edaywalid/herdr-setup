@@ -701,12 +701,8 @@ export default class Tabs extends View {
       .child(globalThis.window.paint_path(rect, Background.linear_gradient(side === "left" ? 270 : 90, `${t.chrome}00`, t.chrome)).absolute().top(0).left(0).size_full());
     this.takeSwap();
     this.enabledNow = enabled;
-    let visible = this.open.filter((id) => enabled.includes(id));
-    // Discord brings the Music panel (Spotify) in right under it.
-    if (visible.includes("discord")) {
-      visible = visible.filter((id) => id !== "music");
-      visible.splice(visible.indexOf("discord") + 1, 0, "music");
-    }
+    // Each panel opens on its own: Discord no longer brings Music with it.
+    const visible = this.open.filter((id) => enabled.includes(id));
     this.applyPanels(root, visible, cx);
     this.applyWidth(root, visible);
     for (const id of Object.keys(TERM_PANELS)) this.ensureTerminal(id, root, visible.includes(id), cx);
