@@ -285,7 +285,11 @@ export default class Ports extends View {
         .child(`:${it.ports[0]}`))
       .child(div().flex_1().min_w(0).truncate().text_size(12).text_color(t.foreground).child(it.what))
       .when(!hot && !asking, (el) => el
-        .when(it.ports.length > 1, (r) => r.child(div().flex_none().text_size(11).text_color(t.dim).child(`+${it.ports.length - 1}`)))
+        // Its other ports, written out (mailpit: :28025 is its web inbox); click one to open it.
+        .children(it.ports.slice(1, 3).map((port) => div().id(`po-${it.key}-${port}`).flex_none().text_size(11).text_color(t.dim)
+          .cursor_pointer().hover((st) => st.text_color(t.accent)).tooltip(`Open http://localhost:${port}`)
+          .on_click((_e, cx) => { cx.stop_propagation(); this.openUrl(`http://localhost:${port}`); }).child(`:${port}`)))
+        .when(it.ports.length > 3, (r) => r.child(div().flex_none().text_size(11).text_color(t.dim).child(`+${it.ports.length - 3}`)))
         .when(Boolean(it.open), (r) => r.child(div().flex_none().px(5).rounded(4).bg(t.raised).text_size(9.5).text_color(t.ansi3)
           .tooltip("Reachable from other devices on your network (it listens on all addresses)").child("LAN"))))
       .when(hot || asking, (el) => el
