@@ -7,7 +7,7 @@ import { Entrance, fadeIn } from "./motion.js";
 // first rows of a table, or any query you type. Everything runs read-only (the session refuses writes).
 // Keys: ⌘↵ runs the query, esc closes.
 
-const DOCKER = "/Applications/OrbStack.app/Contents/MacOS/xbin/docker";
+const DOCKER = "docker"; // from PATH (OrbStack here; a stand-in in demo/)
 const PG_IMAGE = /postgres|pgvector|postgis|timescale|supabase\/postgres/i;
 const LIMIT = 100;
 const SEP = "\u001f";
@@ -36,7 +36,7 @@ export default class Db extends View {
           this.dbs.push({ container, image, user, db: get("POSTGRES_DB") ?? user });
         }
         if (!this.dbs.length) this.error = "No Postgres container is running";
-      } catch (e) { this.error = String(e?.message ?? e).split("\n")[0]; }
+      } catch (e) { const m = String(e?.message ?? e); this.error = /cannot run|No such file/i.test(m) ? "Database peek needs Docker (OrbStack): brew install --cask orbstack" : m.split("\n")[0]; }
       cx.notify();
       if (this.dbs.length) this.pick(cx, this.dbs[0]);
     });

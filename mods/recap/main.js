@@ -7,7 +7,7 @@ import { Entrance, fadeIn } from "./motion.js";
 // requests to review, your failing checks and what got merged since yesterday. Opens by itself the
 // first time Herdr is used each day (see showRecapOnce in ccswap-watch), or from the palette.
 
-const GH = "/opt/homebrew/bin/gh";
+const GH = "gh"; // from PATH: the real one here, a stand-in in demo/
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const ago = (ms) => {

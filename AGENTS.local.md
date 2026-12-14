@@ -72,3 +72,9 @@ Herdr's shipped built-ins (`frame/`, `icons/`, default `mods/*`, default `layout
   and panel icons, made-up project names) and rebuilt with `python3 assets/src/build.py` (headless Chrome, 2x).
   The user rejected Antigravity's earlier banner (it showed hexxt's workspace). Docs: README, docs/SETUP.md,
   docs/PHONE.md, docs/HOW-IT-WORKS.md, docs/SHORTCUTS.md. No em dashes in any of them.
+- README images are real screenshots from demo/ (adapted from hexxt's demo): a throwaway Herdr window
+  (~/.herdr-demo, HC_SESSION=herdr-demo) with the user's own project names (bortocall, microclub, vinted,
+  power-age, noussour-s9, s9 courses), made-up work, Algiers prayer times, fake ccswap/gh/agy/calendar in
+  demo/fake. Never use hexxt's orvane/glint projects or another city. start.sh, stage.sh, shoot-all.sh
+  (needs Screen Recording), stop.sh. Banner = assets/src/banner.html around assets/overview.png, wordmark
+  "❯ herdr-setup" + pink cursor, no invented logo. mods/github and mods/recap call `gh` from PATH.

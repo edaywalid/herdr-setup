@@ -31,7 +31,7 @@ Everything you need to get this setup running on a Mac, make it yours, and fix w
 | **GitHub CLI** (`gh`) | GitHub panel, PR checkout, *Review with an agent*, the morning recap's PRs | `brew install gh && gh auth login` |
 | **ripgrep** (`rg`) | Code search in the Files panel (`⌃⌥F`) | `brew install ripgrep` |
 | **OrbStack** or Docker | Docker panel, containers in Ports, Database peek (it runs `psql` inside the container) | `brew install --cask orbstack` |
-| **ccswap** | Accounts panel: usage of Claude, Codex and Antigravity, and auto-switch | see [ccswap](https://github.com/errhythm/ccswap) |
+| **[ccswap](https://github.com/errhythm/ccswap)** | Accounts panel (usage of Claude, Codex and Antigravity) and switching Claude accounts before a limit. Add your accounts with `ccswap add` | `uv tool install ccswap` (or `pipx install ccswap`) |
 | **Tailscale** | Reaching the phone page from anywhere | `brew install --cask tailscale` |
 | **Discordo** | Discord panel and tab | `go install github.com/ayn2op/discordo@latest` (not in Homebrew) |
 | **Spotify** | Music panel (it never starts Spotify by itself) | Spotify app |
@@ -41,11 +41,15 @@ The quick way to get the common ones:
 ```sh
 brew install node ripgrep gh
 brew install --cask font-jetbrains-mono-nerd-font orbstack tailscale
+uv tool install ccswap        # Accounts panel; needs uv: brew install uv
 ```
 
 ---
 
 ## Install
+
+Install Herdr from herdr.dev, open it once so it installs `herdr-app` and `hc` in `~/.local/bin`, and quit it
+(⌘Q) before swapping its folder. Then:
 
 ```sh
 mv ~/.config/herdr-app ~/.config/herdr-app.before 2>/dev/null     # keep any existing config
@@ -53,7 +57,7 @@ git clone https://github.com/edaywalid/herdr-setup.git ~/.config/herdr-app
 cd ~/.config/herdr-app && ./setup.sh
 ```
 
-`./setup.sh` does five things and is safe to run again:
+`./setup.sh` does six things and is safe to run again:
 
 1. **Personal files**: creates `templates.json`, `today.json` and `space-logos.json` from their `*.example.json`
    versions, never overwriting ones you already have.
@@ -62,7 +66,8 @@ cd ~/.config/herdr-app && ./setup.sh
    the hotkeys) into `~/Library/LaunchAgents/` and starts them.
 4. **Shell**: adds one line to `~/.zshrc` so `open file.pdf` *inside Herdr terminals* opens Herdr's viewer.
    Everywhere else `open` is untouched.
-5. **Check**: runs `tools/doctor.sh`, which lists what's installed, what's optional and what's missing.
+5. **Layout**: starts Herdr if needed and switches it to the `herdr-code` layout.
+6. **Check**: runs `tools/doctor.sh`, which lists what's installed, what's optional and what's missing.
 
 One step only: `./setup.sh --configs`, `--build`, `--services`, `--shell`, `--switch` (make `herdr-code` the active
 layout) or `--check`. Add `--dry-run` to see what it would do.

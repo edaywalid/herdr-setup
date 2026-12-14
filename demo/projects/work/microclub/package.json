@@ -1,0 +1,1 @@
+{ "name": "hr-events", "private": true, "scripts": { "dev": "next dev", "test": "vitest", "build": "next build", "lint": "eslint ." } }

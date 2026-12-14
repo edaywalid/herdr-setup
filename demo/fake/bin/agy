@@ -1,0 +1,3 @@
+#!/bin/sh
+# Stand-in for Antigravity in the demo: reports no usage, so the Accounts panel shows ccswap's accounts only.
+echo '{"status":"FAILED"}'; exit 1
