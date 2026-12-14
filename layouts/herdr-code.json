@@ -370,22 +370,6 @@
                   "type": "column",
                   "children": [
                     {
-                      "id": "p-clickup",
-                      "type": "block",
-                      "content": {
-                        "mod": "clickup-tasks",
-                        "props": {
-                          "bare": true
-                        }
-                      },
-                      "size": {
-                        "px": 238
-                      },
-                      "min": 120,
-                      "background": "background",
-                      "radius": 11
-                    },
-                    {
                       "id": "p-files",
                       "type": "block",
                       "content": {
@@ -471,6 +455,23 @@
                       "radius": 11
                     },
                     {
+                      "id": "p-clickup",
+                      "type": "block",
+                      "content": {
+                        "mod": "clickup-tasks",
+                        "props": {
+                          "bare": true
+                        }
+                      },
+                      "size": {
+                        "px": 238
+                      },
+                      "min": 120,
+                      "hidden": true,
+                      "background": "background",
+                      "radius": 11
+                    },
+                    {
                       "id": "p-today",
                       "type": "block",
                       "content": {
@@ -497,10 +498,9 @@
                         }
                       },
                       "size": {
-                        "px": 250
+                        "px": 263
                       },
                       "min": 120,
-                      "hidden": true,
                       "background": "background",
                       "radius": 11
                     },
@@ -514,7 +514,6 @@
                         "weight": 1
                       },
                       "min": 120,
-                      "hidden": true,
                       "background": "background",
                       "radius": 11,
                       "padding": [
@@ -541,7 +540,7 @@
                     }
                   ],
                   "size": {
-                    "px": 340
+                    "px": 700
                   },
                   "min": 280,
                   "max": 900,
