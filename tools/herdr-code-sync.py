@@ -30,7 +30,7 @@ HOME = os.path.expanduser("~")
 APP = os.path.join(HOME, ".config/herdr-app")
 CACHE = os.path.join(HOME, ".cache/herdr-code-upstream")
 OURS = {
-    "ask", "board", "ccswap-watch", "changes-grip", "clickup-tasks", "compose", "db",
+    "ask", "board", "ccswap-watch", "changes-grip", "clickup-tasks", "compose", "move-agent", "db",
     "docker-watch", "github", "notes", "now-playing", "open-prs",
     "ports", "recap", "templates", "today", "worktrees",
 }  # our own mods: never replaced

@@ -1,11 +1,18 @@
 import { div, image, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { agents, terminals, panes, focused, spaces, hc, run, shared, setAgentOrder, window, layoutOptions } from "herdr";
+import { agents, terminals, panes, focused, spaces, hc, run, shared, setAgentOrder, window, layoutOptions, openOverlay } from "herdr";
 import { railBadge } from "./spaces.js";
 
 const rank = { blocked: 4, done: 3, working: 2, idle: 1 };
 const urgency = status => rank[status] ?? 0;
 const sections = { blocked: "Needs you", done: "Done", working: "Working", idle: "Idle" };
+// A sub-space's agents show under "parent › sub-space" (shared "space.parents").
+function spaceLabel(agent) {
+  const parent = (shared("space.parents") ?? {})[agent.space];
+  const p = parent && spaces().find((s) => s.id === parent);
+  return p ? `${p.name === "~" ? "home" : p.name} › ${agent.space_name}` : agent.space_name;
+}
+
 export const groupedBySpace = () => shared("agents.sort") === "grouped";
 
 // Keep the same title rules as the shipped Agents list.
@@ -201,6 +208,10 @@ export class AgentList {
       .when(a.focused, el => el.bg(t.selected))
       .hover(s => s.bg(t.hover)).cursor_pointer()
       .tooltip([a.space_name, detail, machine].filter(Boolean).join(" · "))
+      .on_mouse_down("right", (e, cx) => {
+        cx.stop_propagation();
+        openOverlay({ mod: "move-agent", kind: "popup", at: e.position, props: { terminal: a.address } });
+      })
       .on_hover((over, cx) => {
         if (over) this.hovered = a.address;
         else if (this.hovered === a.address) this.hovered = null;
@@ -307,7 +318,7 @@ export class AgentList {
       const section = state ?? "idle";
       const id = byPriority ? `status-${section}` : `space-${agent.space}`;
       if (groups.at(-1)?.id === id) groups.at(-1).members.push(item);
-      else groups.push({ id, label: byPriority ? sections[section] : agent.space_name, members: [item], state: byPriority ? section : null });
+      else groups.push({ id, label: byPriority ? sections[section] : spaceLabel(agent), members: [item], state: byPriority ? section : null });
     }
     return groups.flatMap(({ id, label, members, state }) => {
       const idle = state === "idle";
