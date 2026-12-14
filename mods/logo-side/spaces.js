@@ -803,6 +803,10 @@ export class SpaceList {
     this.colorOf = colors;
     const ps = panes();
     this.logoOf = Object.fromEntries(sp.map(s => [s.id, this.logos.of(s, place(s, ps))]));
+    // Shared for other mods (the agent "Move to" menu): space id -> logo image path.
+    const marks = Object.fromEntries(Object.entries(this.logoOf).filter(([, m]) => m?.image).map(([id, m]) => [id, m.image]));
+    const marksKey = JSON.stringify(marks);
+    if (marksKey !== this.marksKey && !checking()) { this.marksKey = marksKey; setShared("space.logos", marks); }
     // ⌘K draws the same logos.
     const images = Object.fromEntries(Object.entries(this.logoOf).filter(([, m]) => m?.image).map(([id, m]) => [id, m.image]));
     const key = JSON.stringify(images);

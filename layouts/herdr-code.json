@@ -240,7 +240,7 @@
                 }
               },
               "size": {
-                "weight": 1.2813186645507812
+                "weight": 1.0962655544281006
               },
               "min": 90
             },
@@ -254,7 +254,7 @@
                 }
               },
               "size": {
-                "weight": 0.718681275844574
+                "weight": 0.9037345051765442
               },
               "min": 90
             }
@@ -430,10 +430,9 @@
                         }
                       },
                       "size": {
-                        "px": 717
+                        "px": 633
                       },
                       "min": 120,
-                      "hidden": true,
                       "background": "background",
                       "radius": 11
                     },
@@ -501,6 +500,7 @@
                         "px": 263
                       },
                       "min": 120,
+                      "hidden": true,
                       "background": "background",
                       "radius": 11
                     },
@@ -514,6 +514,7 @@
                         "weight": 1
                       },
                       "min": 120,
+                      "hidden": true,
                       "background": "background",
                       "radius": 11,
                       "padding": [
@@ -540,7 +541,7 @@
                     }
                   ],
                   "size": {
-                    "px": 700
+                    "px": 300
                   },
                   "min": 280,
                   "max": 900,
