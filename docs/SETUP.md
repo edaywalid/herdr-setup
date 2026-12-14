@@ -48,13 +48,16 @@ uv tool install ccswap        # Accounts panel; needs uv: brew install uv
 
 ## Install
 
+Install Herdr from herdr.dev, open it once so it installs `herdr-app` and `hc` in `~/.local/bin`, and quit it
+(⌘Q) before swapping its folder. Then:
+
 ```sh
 mv ~/.config/herdr-app ~/.config/herdr-app.before 2>/dev/null     # keep any existing config
 git clone https://github.com/edaywalid/herdr-setup.git ~/.config/herdr-app
 cd ~/.config/herdr-app && ./setup.sh
 ```
 
-`./setup.sh` does five things and is safe to run again:
+`./setup.sh` does six things and is safe to run again:
 
 1. **Personal files**: creates `templates.json`, `today.json` and `space-logos.json` from their `*.example.json`
    versions, never overwriting ones you already have.
@@ -63,7 +66,8 @@ cd ~/.config/herdr-app && ./setup.sh
    the hotkeys) into `~/Library/LaunchAgents/` and starts them.
 4. **Shell**: adds one line to `~/.zshrc` so `open file.pdf` *inside Herdr terminals* opens Herdr's viewer.
    Everywhere else `open` is untouched.
-5. **Check**: runs `tools/doctor.sh`, which lists what's installed, what's optional and what's missing.
+5. **Layout**: starts Herdr if needed and switches it to the `herdr-code` layout.
+6. **Check**: runs `tools/doctor.sh`, which lists what's installed, what's optional and what's missing.
 
 One step only: `./setup.sh --configs`, `--build`, `--services`, `--shell`, `--switch` (make `herdr-code` the active
 layout) or `--check`. Add `--dry-run` to see what it would do.

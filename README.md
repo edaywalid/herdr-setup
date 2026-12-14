@@ -78,23 +78,32 @@ you; you don't watch them type.
 
 ## Install
 
-You need a Mac with Apple Silicon and [Herdr](https://herdr.dev). For the Accounts panel and automatic account
-switching, also install [ccswap](https://github.com/errhythm/ccswap) (`uv tool install ccswap`). The full list,
-optional tools and permissions are in the **[setup guide](docs/SETUP.md)**.
+You need a Mac with Apple Silicon and [Homebrew](https://brew.sh). The full list of tools, what each one turns on and
+the permissions macOS asks for are in the **[setup guide](docs/SETUP.md)**.
 
 ```sh
-# 1. Put the setup where Herdr reads it (move any existing config aside first)
+# 1. Herdr itself: install it from https://herdr.dev, open it once (it installs its
+#    herdr-app and hc commands in ~/.local/bin), then quit it (⌘Q).
+
+# 2. The tools the panels use (each one is optional, see the setup guide)
+brew install git node ripgrep gh uv
+brew install --cask font-jetbrains-mono-nerd-font orbstack tailscale
+uv tool install ccswap          # Accounts panel; then: ccswap add (once per account)
+gh auth login                   # GitHub panel
+
+# 3. This setup, in the folder Herdr reads (your old config is kept aside)
 mv ~/.config/herdr-app ~/.config/herdr-app.before 2>/dev/null
 git clone https://github.com/edaywalid/herdr-setup.git ~/.config/herdr-app
 
-# 2. Build the helpers, install the background services, check everything
+# 4. Build the helpers, start the background services, open Herdr on this layout, check everything
 cd ~/.config/herdr-app && ./setup.sh
 
-# 3. Make it yours: projects, prayer city, logos (created from the *.example.json files)
+# 5. Make it yours: your projects, your city for prayer times, your logos
 open mods/templates/templates.json mods/today/today.json space-logos.json
 ```
 
-`./setup.sh` is safe to run again at any time; `./tools/doctor.sh` tells you what's installed and what's missing.
+Herdr shows its own welcome the first time; click through it and the panels appear on the right.
+`./setup.sh` is safe to run again; `./tools/doctor.sh` lists what's installed and what's missing.
 
 ## Keys worth learning
 
