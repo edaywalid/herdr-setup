@@ -6,6 +6,7 @@ import { readTextFile, settings } from "herdr";
 import { fmtBytes, chip, toggle, message, sep, pref, setPref } from "./util.js";
 import { innerChange, parseDiff } from "./gitparse.js";
 import { highlightLines, grammarFor } from "./syntax.js";
+import { askNote, noteAt, removeNote } from "./review.js";
 export { parseDiff };
 
 // More rows than this drawn at once run past Herdr's render time limit.
@@ -20,7 +21,9 @@ const untab = s => s.replace(/\t/g, "    ");
 // `scroll` (a ScrollHandle made by the owner) lets step() bring the next or previous hunk into view.
 export class DiffView {
   // `path` names the language when a diff has no file header of its own.
-  constructor({ rows, files }, { split = true, actions = null, header = true, wrap = wrapPreference(), scroll = null, vscroll = null, path = null } = {}) {
+  // `review` ({ root, rel }) makes line numbers take notes for the agent (review.js); short diffs only.
+  constructor({ rows, files }, { split = true, actions = null, header = true, wrap = wrapPreference(), scroll = null, vscroll = null, path = null, review = null } = {}) {
+    this.review = review;
     this.vscroll = vscroll;
     this.path = path;
     this.rows = rows;
@@ -162,13 +165,42 @@ export class DiffView {
       .children(this.pieces(t, s, range, tint(s.kind === "del" ? t.ansi1 : t.ansi2, "48")));
   }
 
-  side(t, s, w, other, m) {
+  // Which numbering a line uses: a removed line (and the left column) counts in the old file, the rest in the new.
+  sideOf(s, left) {
+    return s.kind === "del" || (left && s.kind !== "add") ? "old" : "new";
+  }
+
+  // The line number; in a reviewable diff it takes a note (accent when the line has one).
+  gutter(t, s, left, live) {
+    const num = div().w(44).flex_none().pr(8).text_right().text_color(t.dim).child(s ? String(s.n) : "");
+    if (!s || !live || !this.review) return num;
+    const { root, rel } = this.review, side = this.sideOf(s, left);
+    const has = noteAt(root, rel, side, s.n);
+    return num.id(`ln-${side}-${s.n}`).cursor_pointer().when(Boolean(has), el => el.text_color(t.accent).font_weight(700))
+      .hover(st => st.text_color(t.accent)).tooltip(has ? "Edit the note" : "Note for the agent")
+      .on_click(() => askNote(root, rel, side, s.n, s.text));
+  }
+
+  // A line's note, drawn under it, with a button to drop it.
+  noteRow(t, s, left, width) {
+    if (!s || !this.review) return null;
+    const { root, rel } = this.review, note = noteAt(root, rel, this.sideOf(s, left), s.n);
+    if (!note) return null;
+    return h_flex().w(width).flex_none().pl(58).pr(12).py(4).gap(8).items_start().bg(tint(t.accent, "14"))
+      .font_family(settings().ui_font ?? "Geist").text_size(12)
+      .child(div().flex_1().min_w(0).text_color(t.foreground).child(note.text))
+      .child(div().id(`note-x-${note.side}-${note.line}`).px(5).rounded(4).cursor_pointer().text_color(t.dim)
+        .hover(st => st.bg(t.hover).text_color(t.foreground)).tooltip("Drop this note")
+        .on_click((_e, cx) => { removeNote(root, note); cx.notify(); }).child("×"));
+  }
+
+  side(t, s, w, other, m, left = false, live = false) {
     const bg = s?.kind === "del" ? t.ansi1 : s?.kind === "add" ? t.ansi2 : null;
     const cols = Math.max(8, Math.floor((w - m.gutter - 12) / m.cw));
     return h_flex().w(w).flex_none().self_stretch().items_start().py(Math.floor((m.row - m.size * 1.25) / 2)).overflow_hidden()
       .when(Boolean(bg), el => el.bg(tint(bg, "1c")))
       .when(!s, el => el.bg(tint(t.foreground, "05")))
-      .child(div().w(44).flex_none().pr(8).text_right().text_color(t.dim).child(s ? String(s.n) : ""))
+      .child(this.gutter(t, s, left, live))
       .child(div().w(14).flex_none().text_color(bg ?? t.dim).child(s?.kind === "del" ? "−" : s?.kind === "add" ? "+" : ""))
       .child(s ? this.text(t, s, other, cols).text_color(t.foreground) : div().flex_1());
   }
@@ -193,12 +225,19 @@ export class DiffView {
       .child(div().text_color(t.ansi2).child(`+${r.file.adds}`))
       .child(div().text_color(t.ansi1).child(`−${r.file.dels}`));
     if (r.hunk !== undefined) return this.hunkRow(t, r, live, m, width);
-    if (r.one) return line(h_flex().w(width).flex_none()).child(this.side(t, r.one, width, this.pairs.get(r.one), m));
+    // A line with a note gets it drawn underneath (only where rows can take clicks: short diffs).
+    const withNotes = (el, ...notes) => {
+      const shown = live ? notes.filter(Boolean) : [];
+      return shown.length ? v_flex().w(width).flex_none().child(el).children(shown) : el;
+    };
+    if (r.one) return withNotes(line(h_flex().w(width).flex_none()).child(this.side(t, r.one, width, this.pairs.get(r.one), m, false, live)),
+      live && this.noteRow(t, r.one, false, width));
     const pair = r.a?.kind === "del" && r.b?.kind === "add";
-    return line(h_flex().w(width).flex_none())
-      .child(this.side(t, r.a, half, pair ? r.b : null, m))
+    return withNotes(line(h_flex().w(width).flex_none())
+      .child(this.side(t, r.a, half, pair ? r.b : null, m, true, live))
       .child(div().w(1).flex_none().self_stretch().bg(t.border))
-      .child(this.side(t, r.b, half, pair ? r.a : null, m));
+      .child(this.side(t, r.b, half, pair ? r.a : null, m, false, live)),
+      live && this.noteRow(t, r.a, true, width), live && this.noteRow(t, r.b, false, width));
   }
 
   // Moves to the next or previous hunk (dir 1 or -1), wrapping around.

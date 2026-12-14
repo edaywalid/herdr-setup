@@ -1,10 +1,11 @@
 // A one-line text prompt (rename a tab or a space), in the near-black card of the confirm dialog. Opened as a
 // frameless dialog with props { title, value?, hint?, label?, command: { name, args } }: Save runs the command
-// with `name` set to the text. Enter saves, Esc cancels.
+// with `name` set to the text. Enter saves, Esc cancels. A mod command (`<mod>.<x>`) gets no arguments: give
+// `result: "<shared key>"` and the text is written there first, for the mod to read.
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
 import { Entrance, riseIn } from "./motion.js";
-import { run, props, closeOverlay, theme, settings } from "herdr";
+import { run, props, closeOverlay, theme, settings, setShared } from "herdr";
 
 const look = t => settings().dark
   ? { panel: "#050505", line: "#ffffff12", field: "#ffffff0f", fieldOn: "#ffffff12", chip: "#ffffff12", title: "#f5f5f5", text: "#e5e5e5", hint: "#6b6b6b", solid: "#f5f5f5", solidText: "#050505" }
@@ -28,6 +29,7 @@ export default class MyPrompt extends View {
     const p = props();
     const name = this.input.value().trim();
     closeOverlay(p.overlay);
+    if (name && p.result) setShared(p.result, name);
     if (name) run(p.command.name, { ...(p.command.args ?? {}), name });
   }
 

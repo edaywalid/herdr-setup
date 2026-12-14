@@ -9,6 +9,7 @@ import { hunkPatch, relTime } from "./gitparse.js";
 import { chip, message, sep, baseName, kindOf, extOf } from "./util.js";
 import { ImageDiff } from "./imagediff.js";
 import { stat, copyText } from "./sys.js";
+import { notesOf, sendNotes } from "./review.js";
 
 const READ = ["--no-optional-locks", "-c", "core.fsmonitor=false", "-c", "diff.autoRefreshIndex=false"];
 export const git = (root, on, args, timeout) => exec("git", [...READ, ...args], { cwd: root, on, timeout });
@@ -125,7 +126,8 @@ export class GitDiff {
       this.text = r.stdout;
       const parsed = parseDiff(r.stdout);
       const split = this.view?.split ?? this.split;
-      this.view = new DiffView(parsed, { split, wrap: this.view?.wrap, header: false, scroll: this.scroll, vscroll: this.vscroll, path: this.rel, actions: h => this.hunkActions(h) });
+      this.view = new DiffView(parsed, { split, wrap: this.view?.wrap, header: false, scroll: this.scroll, vscroll: this.vscroll, path: this.rel, actions: h => this.hunkActions(h),
+        review: this.on ? null : { root: this.root, rel: this.rel } });
       this.error = null;
     } catch (e) {
       this.error = String(e?.message ?? e);
@@ -300,6 +302,9 @@ export class GitDiffKind {
     if (this.against === "staged") right.push(chip(t, "diff-unstage", "Unstage file", cx => this.stage(cx, true)), sep(t));
     else right.push(chip(t, "diff-stage", "Stage file", cx => this.stage(cx, false)), sep(t));
     right.push(chip(t, "diff-open", "Open file", cx => this.v.openFileTab(cx)), sep(t));
+    // Review notes for the whole repo (review.js): one message to the agent working in it.
+    const notes = this.diff.on ? [] : notesOf(this.diff.root);
+    if (notes.length) right.push(chip(t, "diff-send-notes", `Send ${notes.length} note${notes.length === 1 ? "" : "s"} to agent`, cx => { cx.spawn(async () => sendNotes(this.diff.root)); }), sep(t));
     return { left, right };
   }
 }
