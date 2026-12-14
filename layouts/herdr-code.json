@@ -370,16 +370,16 @@
                   "type": "column",
                   "children": [
                     {
-                      "id": "p-ccswap",
+                      "id": "p-github",
                       "type": "block",
                       "content": {
-                        "mod": "ccswap-watch",
+                        "mod": "github",
                         "props": {
                           "bare": true
                         }
                       },
                       "size": {
-                        "px": 450
+                        "px": 1323
                       },
                       "min": 120,
                       "background": "background",
@@ -429,7 +429,7 @@
                         }
                       },
                       "size": {
-                        "px": 310
+                        "px": 434
                       },
                       "min": 120,
                       "hidden": true,
@@ -446,7 +446,7 @@
                         }
                       },
                       "size": {
-                        "px": 717
+                        "px": 633
                       },
                       "min": 120,
                       "hidden": true,
@@ -454,10 +454,10 @@
                       "radius": 11
                     },
                     {
-                      "id": "p-github",
+                      "id": "p-clickup",
                       "type": "block",
                       "content": {
-                        "mod": "github",
+                        "mod": "clickup-tasks",
                         "props": {
                           "bare": true
                         }
@@ -521,10 +521,27 @@
                         6,
                         4
                       ]
+                    },
+                    {
+                      "id": "p-ccswap",
+                      "type": "block",
+                      "content": {
+                        "mod": "ccswap-watch",
+                        "props": {
+                          "bare": true
+                        }
+                      },
+                      "size": {
+                        "px": 450
+                      },
+                      "min": 120,
+                      "hidden": true,
+                      "background": "background",
+                      "radius": 11
                     }
                   ],
                   "size": {
-                    "px": 338
+                    "px": 360
                   },
                   "min": 280,
                   "max": 900,
