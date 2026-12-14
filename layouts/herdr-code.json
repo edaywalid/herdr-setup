@@ -370,22 +370,6 @@
                   "type": "column",
                   "children": [
                     {
-                      "id": "p-github",
-                      "type": "block",
-                      "content": {
-                        "mod": "github",
-                        "props": {
-                          "bare": true
-                        }
-                      },
-                      "size": {
-                        "weight": 1
-                      },
-                      "min": 120,
-                      "background": "background",
-                      "radius": 11
-                    },
-                    {
                       "id": "p-clickup",
                       "type": "block",
                       "content": {
@@ -470,6 +454,23 @@
                       "radius": 11
                     },
                     {
+                      "id": "p-github",
+                      "type": "block",
+                      "content": {
+                        "mod": "github",
+                        "props": {
+                          "bare": true
+                        }
+                      },
+                      "size": {
+                        "px": 1323
+                      },
+                      "min": 120,
+                      "hidden": true,
+                      "background": "background",
+                      "radius": 11
+                    },
+                    {
                       "id": "p-today",
                       "type": "block",
                       "content": {
@@ -540,7 +541,7 @@
                     }
                   ],
                   "size": {
-                    "px": 360
+                    "px": 340
                   },
                   "min": 280,
                   "max": 900,
