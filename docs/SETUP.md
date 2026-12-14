@@ -35,11 +35,13 @@ Everything you need to get this setup running on a Mac, make it yours, and fix w
 | **Tailscale** | Reaching the phone page from anywhere | `brew install --cask tailscale` |
 | **Discordo** | Discord panel and tab | `go install github.com/ayn2op/discordo@latest` (not in Homebrew) |
 | **Spotify** | Music panel (it never starts Spotify by itself) | Spotify app |
+| **poppler** | PDFs in the viewer (`pdfinfo`, `pdftoppm`) | `brew install poppler` |
+| **ClickUp API token** | ClickUp panel (your tasks, live every 30 s while it is open) | see [ClickUp](#clickup-modsclickup-taskstokentxt) below |
 
 The quick way to get the common ones:
 
 ```sh
-brew install node ripgrep gh
+brew install node ripgrep gh poppler
 brew install --cask font-jetbrains-mono-nerd-font orbstack tailscale
 uv tool install ccswap        # Accounts panel; needs uv: brew install uv
 ```
@@ -103,6 +105,13 @@ Used by **Open project** (`⌥⌘N`), **New agent** and the ▶ buttons in **Por
 - `now_minutes`: how long the current prayer shows a bright **now** badge (it stays shown until the next prayer).
 - `remind_minutes_before`: the early reminder; `0` turns it off. `pause_music` pauses Spotify at prayer time.
 - `study.folder`: the folder whose subfolders show as course buttons.
+
+### ClickUp: `mods/clickup-tasks/token.txt`
+
+Create a personal token in ClickUp (Settings > Apps > API Token) and save it, alone on one line, in
+`mods/clickup-tasks/token.txt`. The file is gitignored and the token reaches `curl` only through a
+private header file, never on a command line. The panel refreshes every 30 s while it is open and the
+window shows, and at once when you open it or come back to the window.
 
 ### Logos: `space-logos.json`
 

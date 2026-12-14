@@ -61,6 +61,9 @@ you; you don't watch them type.
 
 - **GitHub**: PRs waiting for your review and your own, with checks; *Check out* puts a PR in its own worktree,
   *Review with an agent* hands it to a fresh agent.
+- **Viewer** for code, Markdown, PDFs, images, CSV and more. PDFs and images reload by themselves when the file
+  changes (a `typst watch`, a render, an agent's output). **Files on screen** (`⌥⌘O`, or right-click a terminal)
+  lists the files an agent just mentioned, to open in Herdr or the default app.
 - **Docker**, **Files & Changes**, **Notes** per project, **Database peek** (`⌥⌘D`, read-only) and **Worktrees**
   (`⌥⌘W`: see them all, remove merged ones safely).
 

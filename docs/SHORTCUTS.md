@@ -85,6 +85,8 @@ Click a panel icon in the top-right tab bar to **solo** that panel (click again 
 | :--- | :--- |
 | `⇧↩` | Insert newline inside coding agents (`ESC CR`) |
 | `⌘F` | Search terminal scrollback |
+| `⌘`-click a path | Open the file in a viewer tab (at its `:line`) |
+| `⌥⌘O` | **Files on screen**: the files the focused terminal shows (an agent's answer), `↵` opens in Herdr, `⌘↵` in the default app, `⌘R` in Finder. Also on the terminal's right-click menu |
 | `⌃V` | Paste image into terminal |
 | `⌘S` | Save file (in code / Markdown viewer) |
 | `⌘B` / `⌘K` | Bold / insert link (in Markdown viewer) |
