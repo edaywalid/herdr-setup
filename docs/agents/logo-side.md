@@ -1,0 +1,24 @@
+# logo-side: logo-side
+
+TODO: what it is, in one paragraph.
+
+## Behavior to preserve
+
+- Spaces are grouped by `CODE_ROOTS = ["work", "study"]` in `spaces.js` (also `ROOTS` in `tools/worktrees.py`).
+- `detect.js` lists `agy`/`antigravity` in `AGENTS`; run `node mods/logo-side/detect.test.mjs` after editing it.
+- Sub-spaces nest under a parent (`shared("space.parents")`); agents headings show `parent › sub`.
+- Run button: first press has an agent write `run/<project>/run.sh` (gitignored, never inside the project); Stop ends the whole process tree and its containers.
+
+<!-- Generated below by tools/mod-notes.py: edit above this line only. -->
+
+## Facts
+
+- **Files:** `.sky-v1.js`, `agents.js`, `detect.js`, `detect.test.mjs`, `logos.js`, `main.js`, `menus.js`, `mod.json`, `motion.js`, `png.js`, `runner.js`, `servers.js`, `sidebar.js`, `sky-layer.js`, `sky.js`, `sky.test.mjs`, `skyview.js`, `spaces.js`, `sys.js`
+- **Copy of Herdr's** `sheet-side` (version 0.1.21); see `.claude/skills/herdr-update`.
+- **Docks:** `none`
+- **Runs:** `bash`, `docker`, `find`, `git`, `lsof`, `ps`, `sh`
+- **Network:** `http://localhost:`, `https://wttr.in/?format=j1`
+- **Reads shared:** `agents.sort`, `layout`, `sidebar.width`, `space.colors`, `space.logo-request`, `space.logos`, `space.parents`, `space.run-request`, `space.sub-request`
+- **Writes shared:** `agents.sort`, `space.colors`, `space.logo-request`, `space.logos`, `space.parents`, `space.run-request`, `space.sub-request`
+- **Answers commands:** `clear`, `fog`, `partly`, `rain`, `sky-stop`, `sky-tour`, `snow`, `space.rename`, `storm`
+- **Tests:** `detect.test.mjs`, `sky.test.mjs` (`npm test`)
