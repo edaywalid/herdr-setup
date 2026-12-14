@@ -58,8 +58,8 @@ function spaceLocations(sp, ps) {
 // path, shown by its name. ~ stands alone on top as "home"; a project right in home or at the root is "other".
 // This machine: projects live under ~/work and ~/study (any depth), grouped by that root.
 const CODE_ROOTS = ["work", "study"];
-// Folder grouping is off on this machine: spaces are nested by hand (shared "space.parents").
-const FOLDER_GROUPS = false;
+// Spaces are grouped by their folder (work, study), and can also be nested by hand (shared "space.parents").
+const FOLDER_GROUPS = true;
 export function groupOf(cwd, checkout) {
   const h = home();
   if (!FOLDER_GROUPS) return "home";
@@ -752,7 +752,8 @@ export class SpaceList {
           .when(w.status === "working", el => el.child(svg("mods/workspace-chrome/spinner.svg").size(12).flex_none().text_color(t.working).spin(900)))
           .when(w.status === "blocked" || w.status === "done", el => el.child(h_flex().size(12).flex_none().items_center().justify_center()
             .child(div().size(6).rounded(3).bg(t[w.status]))))
-          .children([this.runner.button(t, w)].filter(Boolean)),
+          // Run lives in the space's right-click menu and the palette, not on every row.
+          .children([]),
       );
   }
 

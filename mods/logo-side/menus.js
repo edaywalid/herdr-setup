@@ -169,7 +169,6 @@ export class SidebarMenu {
       { label: `Fix ${env} script with agent`, icon: "settings", action: askRun("fix") },
     ];
     return [
-      ...runItems,
       command("Rename", "square-pen", "space.rename"),
       ...subItems,
       ...(this.git ? [worktree("New worktree", "new"), worktree("Open worktree", "open")] : []),
@@ -177,6 +176,7 @@ export class SidebarMenu {
       { label: "Color", icon: "circle-check", action: () => { this.colors = !this.colors; this.colorAt = -1; } },
       ...this.logoItems(id),
       { ...command("Close", "x", "space.close"), separated: true },
+      ...runItems,
     ];
   }
 
