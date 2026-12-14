@@ -1,6 +1,6 @@
 import { View, div, image, svg } from "gpui-kit";
 import { h_flex, v_flex, ScrollHandle } from "gpui-base";
-import { agents, checking, keys, layout, machines, nextCommand, openOverlay, props, run, settings, spaces, theme, updates, window } from "herdr";
+import { agents, checking, keys, layout, machines, nextCommand, openOverlay, props, run, setShared, shared, settings, spaces, theme, updates, window } from "herdr";
 import { Entrance, fadeIn, below, above } from "./motion.js";
 import { SkyPainter } from "./skyview.js";
 import { SkyLayer } from "./sky-layer.js";
@@ -35,6 +35,9 @@ export default class SheetSide extends View {
       if (persist) cx.spawn(async cx => {
         for (;;) {
           const command = await nextCommand();
+          // nest-<child space id>-under-<parent space id>: make a sub-space (scripts; the menu does it by hand).
+          const nest = /^nest-(.+)-under-(.+)$/.exec(command ?? "");
+          if (nest) { setShared("space.parents", { ...(shared("space.parents") ?? {}), [nest[1]]: nest[2] }); cx.notify(); continue; }
           if (!command?.startsWith("run-")) continue;
           // run-<space id>, run-staging-<space id>, or run-prod-<space id> (sent once prod is confirmed).
           const [, env, named] = /^run-(?:(staging|prod)-)?(.+)$/.exec(command);

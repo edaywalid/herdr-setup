@@ -82,3 +82,4 @@ Herdr's shipped built-ins (`frame/`, `icons/`, default `mods/*`, default `layout
   mods/clickup-tasks/token.txt. Token sent to curl via a 600 header file (.auth-header, ignored).
   ClickUp panel: list picker (saved), tasks grouped by the list's statuses (done/closed folded), Mine toggle,
   status dot = move to another status (PUT /task/{id}). GitHub "Review with an agent" opens a picker of installed agents (knownAgents), last used first.
+- Moving a tab's agent to another space: space.select target, terminal.park <t>, terminal.keep <t> (new tab there), tab.rename. Nest by script: herdr-app do logo-side.nest-<child>-under-<parent>. bortocall has sub-spaces security, features, product (2026-12-14).
