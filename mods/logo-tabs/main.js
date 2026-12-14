@@ -17,7 +17,8 @@ const TAB_HEIGHT = 35;
 // An unnamed tab with a plain shell is called after its folder, and its git branch when that is not the default
 // one ("api · feat/login"), so a row of "zsh" tabs tells them apart. Herdr reports both live; nothing is polled.
 function shellName(lead) {
-  const folder = (lead?.cwd ?? "").replace(/\/+$/, "").split("/").pop();
+  const cwd = (lead?.cwd ?? "").replace(/\/+$/, "");
+  const folder = cwd === home() ? "~" : cwd.split("/").pop();
   if (!folder) return null;
   const branch = lead.branch && !["main", "master", "develop", "dev"].includes(lead.branch) ? lead.branch : null;
   return branch ? `${folder} · ${branch}` : folder;
