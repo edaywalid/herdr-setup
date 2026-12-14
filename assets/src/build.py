@@ -19,7 +19,7 @@ def icon(name):
 
 
 # name: (output, width, height, scale). The link preview stays at 1x: GitHub wants it under 1 MB.
-PAGES = {"banner.html": ("banner.png", 1280, 760, 2), "social.html": ("social.png", 1280, 640, 1)}
+PAGES = {"banner.html": ("banner.png", 1280, 800, 2), "social.html": ("social.png", 1280, 640, 1)}
 
 for src, (out, w, h, scale) in PAGES.items():
     path = os.path.join(HERE, src)
