@@ -753,7 +753,7 @@ export default class Tabs extends View {
         .when(panelIcons && enabled.includes("files"), el => el.child(panelButton("files", "File system","mods/files/file.svg")))
         .when(panelIcons && enabled.includes("notes"), el => el.child(panelButton("notes", "Notes", "mods/notes/notes.svg")))
         .when(panelIcons && enabled.includes("docker"), el => el.child(panelButton("docker", "Docker", "mods/docker-watch/docker.svg")))
-        .when(panelIcons && enabled.includes("ports"), el => el.child(panelButton("ports", "Ports", "mods/ports/ports.svg")))
+        .when(panelIcons && enabled.includes("ports"), el => el.child(panelButton("ports", "Running", "mods/ports/activity.svg")))
         .when(panelIcons && enabled.includes("github"), el => el.child(panelButton("github", "GitHub", "mods/github/github.svg")))
         .when(panelIcons && enabled.includes("clickup"), el => el.child(panelButton("clickup", "ClickUp", "mods/clickup-tasks/clickup.svg")))
         .when(panelIcons && enabled.includes("today"), el => el.child(panelButton("today", "Today", "mods/today/today.svg")))

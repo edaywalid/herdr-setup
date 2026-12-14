@@ -1,6 +1,6 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { exec, theme, window, checking, home, appHome, readTextFile, focused, run } from "herdr";
+import { exec, theme, window, checking, home, appHome, readTextFile, focused, run, panes, spaces, shared } from "herdr";
 import { panelGrip, panelTitle, isCollapsed, collapsedPanel, panelFade } from "./grip.js";
 import { fit } from "./fit.js";
 import { Scope, inside, currentProject } from "./scope.js";
@@ -57,6 +57,24 @@ function project(dir) {
 const SCRIPTS = ["dev", "start", "test", "build", "lint", "typecheck", "storybook"];
 const AGENTS = /^(claude|codex|agy|antigravity|opencode|omp|pi|cursor-agent|gemini)$/;
 const expand = (p) => (p?.startsWith("~") ? home() + p.slice(1) : p);
+
+// Running: what runs in your Herdr tabs that isn't an agent or an idle shell (dev servers, workers,
+// watchers, test runs, compose…), by space, with the port it listens on when it has one. Then servers and
+// containers outside Herdr (lsof, docker). Ports are a detail here, not the list.
+function runningInHerdr(p) {
+  const par = shared("space.parents") ?? {};
+  const sp = spaces();
+  const tabSpace = {};
+  for (const s of sp) for (const tb of s.tabs ?? []) tabSpace[tb.id] = s;
+  return panes().filter((x) => x.terminal && !x.status && !x.program?.agent && !x.program?.shell)
+    .filter((x) => !p || inside(x.cwd, p.folder))
+    .map((x) => {
+      const s = tabSpace[x.tab];
+      const parent = s && par[s.id] && sp.find((o) => o.id === par[s.id]);
+      const tab = (s?.tabs ?? []).find((tb) => tb.id === x.tab);
+      return { ...x, space: s, where: s ? (parent ? `${parent.name} › ${s.name}` : s.name === "~" ? "home" : s.name) : "", tabName: tab?.name };
+    });
+}
 
 export default class Ports extends View {
   init(_props, cx) {
@@ -210,6 +228,26 @@ export default class Ports extends View {
     });
   }
 
+  // One program running in a Herdr tab: its icon and name, what it says it's doing, the port it serves.
+  runRow(t, x) {
+    const port = this.items.find((it) => it.kind === "proc" && it.dir && x.cwd && (it.dir === x.cwd || it.dir.startsWith(`${x.cwd}/`)));
+    const key = `hr-${x.terminal}`;
+    const hot = this.hot === key;
+    const label = x.name || (x.tabName && !/^\d+$/.test(x.tabName) ? x.tabName : null) || x.title || x.program?.name;
+    return h_flex().id(key).h(30).px(6).gap(8).items_center().rounded(6).cursor_pointer()
+      .hover((s) => s.bg(t.hover)).tooltip(`${x.title || x.program?.name} · ${(x.cwd ?? "").replace(home(), "~")}`)
+      .on_hover((h, cx) => { this.hot = h ? key : this.hot === key ? null : this.hot; cx.notify(); })
+      .on_click(() => run("pane.focus", { pane: x.pane }))
+      .child(div().size(6).flex_none().rounded(3).bg(t.ansi2).loop("opacity", { from: 0.45, to: 1, period: 1600 }))
+      .child(v_flex().flex_1().min_w(0)
+        .child(div().truncate().text_size(12).text_color(t.foreground).child(label))
+        .child(div().truncate().text_size(10.5).text_color(t.dim).child(x.program?.name ?? "")))
+      .when(Boolean(port) && !hot, (el) => el.child(div().flex_none().text_size(11).text_color(t.accent).child(`:${port.ports[0]}`)))
+      .when(hot, (el) => el
+        .when(Boolean(port), (r) => r.child(this.icon(t, `ho-${key}`, "open.svg", `Open :${port.ports[0]}`, () => this.openUrl(this.url(port)))))
+        .child(this.icon(t, `hs-${key}`, "stop.svg", "Stop it (Ctrl-C)", () => exec(`${home()}/.local/bin/hc`, ["interrupt", x.terminal]), t.blocked)));
+  }
+
   icon(t, id, file, tip, action, color) {
     return h_flex().id(id).size(22).flex_none().rounded(6).justify_center().items_center().cursor_pointer()
       .tooltip(tip).hover((s) => s.bg(t.hover))
@@ -243,9 +281,14 @@ export default class Ports extends View {
 
   body() {
     const t = theme();
-    if (isCollapsed("ports")) return collapsedPanel(this, "ports", "Ports", t);
+    if (isCollapsed("ports")) return collapsedPanel(this, "ports", "Running", t);
     const p = this.scope.project();
-    const items = this.items.filter((it) => (!p || belongs(it, p.folder)) && !this.scope.isHidden(it.project));
+    const running = runningInHerdr(p);
+    // Servers already shown under their Herdr tab don't repeat below.
+    const claimed = (it) => it.kind === "proc" && running.some((x) => x.cwd && it.dir && (it.dir === x.cwd || it.dir.startsWith(`${x.cwd}/`)));
+    const items = this.items.filter((it) => (!p || belongs(it, p.folder)) && !this.scope.isHidden(it.project) && !claimed(it));
+    const runGroups = {};
+    for (const x of running) (runGroups[x.where] ??= []).push(x);
     const groups = {};
     for (const it of items) (groups[it.project] ??= []).push(it);
     const names = Object.keys(groups).sort((a, b) => {
@@ -255,9 +298,9 @@ export default class Ports extends View {
     for (const n of names) groups[n].sort((a, b) => a.ports[0] - b.ports[0]);
     return v_flex().relative().size_full().px(12).pb(12)
       .child(h_flex().h(32).flex_none().px(2).gap(6).items_center()
-        .child(panelTitle("ports", "Ports", t))
+        .child(panelTitle("ports", "Running", t))
         .child(this.scope.chip(t, "ports"))
-        .child(div().text_size(12).text_color(t.dim).child(items.length ? `${items.length} open` : ""))
+        .child(div().text_size(12).text_color(t.dim).child(running.length ? `${running.length} running` : ""))
         .child(div().flex_1())
         .child(h_flex().id("ports-refresh").size(24).rounded(6).justify_center().items_center().cursor_pointer()
           .hover((s) => s.bg(t.hover))
@@ -280,9 +323,13 @@ export default class Ports extends View {
               .child(div().text_size(11.5).text_color(t.foreground).child(c.repo ? `${c.repo}: ${c.name}` : c.name))
               .when(Boolean(live), (el) => el.child(div().text_size(11).text_color(t.dim).child(`:${live.ports[0]}`)));
           }))))
-        .when(!items.length && this.loading && !this.items.length, (el) => el.child(div().px(6).text_size(12).text_color(t.dim).child("Loading…")))
-        .when(!items.length && !this.loading, (el) => el.child(div().px(6).text_size(12).text_color(t.dim)
-          .child(p ? `Nothing running in ${p.name}` : "No local servers running")))
+        .children(Object.keys(runGroups).sort().map((g) => v_flex().gap(1)
+          .child(div().px(6).h(20).text_size(11.5).text_color(t.dim).child(g))
+          .children(runGroups[g].map((x) => this.runRow(t, x)))))
+        .when(items.length > 0 && running.length > 0, (el) => el.child(div().px(6).pt(4).text_size(10.5).font_semibold().text_color(t.dim).child("OUTSIDE HERDR")))
+        .when(!items.length && !running.length && this.loading && !this.items.length, (el) => el.child(div().px(6).text_size(12).text_color(t.dim).child("Loading…")))
+        .when(!items.length && !running.length && !this.loading, (el) => el.child(div().px(6).text_size(12).text_color(t.dim)
+          .child(p ? `Nothing running in ${p.name}` : "Nothing running")))
         .children(names.map((n) => v_flex().gap(1)
           .child(h_flex().id(`pg-${n}`).px(6).h(20).items_center().rounded(6)
             .on_hover((h, cx) => { this.hotGroup = h ? n : this.hotGroup === n ? null : this.hotGroup; cx.notify(); })

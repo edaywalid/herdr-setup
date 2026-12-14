@@ -184,7 +184,7 @@ export default class SheetSide extends View {
         .child("Agents show up here once they report their status.")))
       .child(v_flex().id("sheet-agents").flex_1().min_h(0).px(narrow ? 0 : 8).when(narrow, el => el.pt(8).gap(2))
         .overflow_y_scrollbar().mode("hover").children(this.agents.rows(t, narrow, sharedMark)))
-      .when(Boolean(this.servers?.list.length), el => el.child(this.servers.rows(t, narrow)))
+      // Servers moved to the Running panel (top bar), with everything else that runs in a tab.
       .when(narrow, el => el.child(h_flex().h(28).flex_none().items_center().justify_center()
         .child(div().id("sheet-agents-expand").text_color(t.dim).hover(s => s.text_color(t.foreground)).tooltip("Expand sidebar")
           .accessibility_label("Expand sidebar").on_click(toggleSidebar).child(svg("mods/logo-side/chevrons-right.svg").size(14)))));

@@ -84,3 +84,4 @@ Herdr's shipped built-ins (`frame/`, `icons/`, default `mods/*`, default `layout
   status dot = move to another status (PUT /task/{id}). GitHub "Review with an agent" opens a picker of installed agents (knownAgents), last used first.
 - Moving a tab's agent to another space: space.select target, terminal.park <t>, terminal.keep <t> (new tab there), tab.rename. Nest by script: herdr-app do logo-side.nest-<child>-under-<parent>. bortocall has sub-spaces security, features, product (2026-12-14).
 - Agents list headings show "parent › sub-space"; right-click an agent: mods/move-agent popup moves it to any space/sub-space (park + keep + rename).
+- Ports panel is now "Running" (pulse icon): non-agent, non-shell programs in Herdr tabs by space (parent › sub), port shown when found, Stop = hc interrupt; then servers/containers outside Herdr. Sidebar Servers list removed.
