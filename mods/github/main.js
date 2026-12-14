@@ -190,7 +190,7 @@ export default class GitHub extends View {
         .child(div().text_size(11.5).text_color(t.dim).child(label))
         .child(div().text_size(11.5).text_color(t.dim).opacity(0.7).child(String(list.length))))
       .when(!folded, (el) => el
-        .when(!list.length, (r) => r.child(div().px(6).py(4).text_size(12).text_color(t.dim).child(this.loaded ? "None" : "Loading…")))
+        .when(!list.length, (r) => r.child(div().px(6).py(4).text_size(12).text_color(t.dim).child(this.loaded || this.error ? "None" : "Loading…")))
         .children(list.map((pr) => this.row(t, pr, id))));
   }
 

@@ -47,7 +47,9 @@ export default class DockerWatch extends View {
         });
         this.error = null;
       } catch (e) {
-        this.error = /Cannot connect|daemon/i.test(String(e)) ? "Docker isn't running" : String(e?.message ?? e);
+        const msg = String(e?.message ?? e);
+        this.error = /Cannot connect|daemon/i.test(msg) ? "Docker isn't running"
+          : /cannot run|No such file|not found/i.test(msg) ? "Docker isn't installed: brew install --cask orbstack" : msg.split("\n")[0];
       }
       this.loading = false;
       cx.notify();

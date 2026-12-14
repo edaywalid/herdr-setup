@@ -171,7 +171,10 @@ export default class CcswapWatch extends View {
         this.error = null;
         this.fetchedAt = Date.now();
       } catch (e) {
-        this.error = String(e?.message ?? e).split("\n")[0];
+        const msg = String(e?.message ?? e).split("\n")[0];
+        // Not installed yet (a new setup): say how to get it, not the raw error.
+        this.error = /No such file|not found|cannot run/i.test(msg)
+          ? "Accounts needs ccswap: run  uv tool install ccswap  then  ccswap add" : msg;
       }
       await this.readCodexPlan();
       try {
