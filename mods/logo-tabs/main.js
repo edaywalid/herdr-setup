@@ -77,9 +77,12 @@ function readOpen() {
 export default class Tabs extends View {
   init(_props, cx) {
     // ClickUp pairs with GitHub only for people who set a token (mods/clickup-tasks/token.txt).
-    const clickupCheck = () => readTextFile(`${appHome()}/mods/clickup-tasks/token.txt`)
-      .then((t) => { const ok = Boolean(t?.trim()); if (ok !== this.clickupReady) { this.clickupReady = ok; cx.notify(); } }).catch(() => {});
-    if (!checking()) { clickupCheck(); cx.timer.every(60000, () => clickupCheck()); }
+    const clickupCheck = (cx) => cx.spawn(async (cx) => {
+      let ok = false;
+      try { ok = Boolean((await readTextFile(`${appHome()}/mods/clickup-tasks/token.txt`))?.trim()); } catch {}
+      if (ok !== this.clickupReady) { this.clickupReady = ok; cx.notify(); }
+    });
+    if (!checking()) { clickupCheck(cx); cx.timer.every(60000, (cx) => clickupCheck(cx)); }
     this.skyLayer = new SkyLayer();
     this.open = readOpen();
     this.swapSeen = shared("panel.swap")?.n ?? 0;

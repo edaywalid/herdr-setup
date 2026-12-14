@@ -379,7 +379,23 @@
                         }
                       },
                       "size": {
-                        "px": 1323
+                        "weight": 1
+                      },
+                      "min": 120,
+                      "background": "background",
+                      "radius": 11
+                    },
+                    {
+                      "id": "p-clickup",
+                      "type": "block",
+                      "content": {
+                        "mod": "clickup-tasks",
+                        "props": {
+                          "bare": true
+                        }
+                      },
+                      "size": {
+                        "px": 262
                       },
                       "min": 120,
                       "background": "background",
@@ -429,7 +445,7 @@
                         }
                       },
                       "size": {
-                        "px": 434
+                        "px": 310
                       },
                       "min": 120,
                       "hidden": true,
@@ -446,24 +462,7 @@
                         }
                       },
                       "size": {
-                        "px": 633
-                      },
-                      "min": 120,
-                      "hidden": true,
-                      "background": "background",
-                      "radius": 11
-                    },
-                    {
-                      "id": "p-clickup",
-                      "type": "block",
-                      "content": {
-                        "mod": "clickup-tasks",
-                        "props": {
-                          "bare": true
-                        }
-                      },
-                      "size": {
-                        "weight": 1
+                        "px": 717
                       },
                       "min": 120,
                       "hidden": true,
