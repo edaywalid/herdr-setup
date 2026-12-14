@@ -1,6 +1,6 @@
 #!/bin/sh
 # Fills the demo window (started by demo/start.sh) with this setup's projects: agents in four states,
-# two dev servers and a worktree.
+# two dev servers and three worktrees.
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 demo="${HERDR_DEMO_HOME:-$HOME/.herdr-demo}"
@@ -22,5 +22,8 @@ do_ tab.new "{\"space\":\"$vinted\",\"name\":\"dev\",\"argv\":[\"python3\",\"-m\
 do_ space.new "{\"name\":\"bortocall audit\",\"folder\":\"$demo/work/bortocall-audit\"}" > /dev/null
 borto=$(new bortocall work/bortocall "seat limits" seats working)
 do_ tab.new "{\"space\":\"$borto\",\"name\":\"api\",\"argv\":[\"python3\",\"-m\",\"http.server\",\"8080\"],\"focus\":false}" > /dev/null
+# Worktrees of vinted and bortocall, each with its own agent: they nest under their repo in the sidebar.
+new "vinted wilayas" work/vinted-wilayas "wilaya list" wilayas done > /dev/null
+new "bortocall sso" work/bortocall-seats-sso "sso sign-in" sso working > /dev/null
 do_ space.select "{\"id\":\"$borto\"}" > /dev/null
 echo "Staged: $borto"

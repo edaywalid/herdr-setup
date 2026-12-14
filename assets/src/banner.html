@@ -1,63 +1,47 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
 <!-- The README banner: rendered by build.py at 2x. The window is the demo's (assets/hero.png, demo/shoot-all.sh),
-     shown as it is: flat, crisp, rising out of the bottom edge under a lit horizon. Nothing is drawn over it. -->
+     shown as it is: large, flat and crisp, rising out of the bottom edge under a lit horizon. Nothing over it. -->
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 1280px; height: 800px; overflow: hidden; background: #06060a; }
+  html, body { width: 1280px; height: 860px; overflow: hidden; background: #06060a; }
   body { font-family: -apple-system, "SF Pro Display", sans-serif; color: #f4f4f6; position: relative; -webkit-font-smoothing: antialiased; }
   .mono { font-family: "JetBrainsMono Nerd Font Mono", "JetBrains Mono", Menlo, monospace; font-variant-ligatures: none; }
 
-  /* Atmosphere: the sidebar's violet and the accent blue, lighting the window from behind. */
-  .glow { position: absolute; border-radius: 50%; filter: blur(80px); }
-  .g1 { left: 120px; top: 200px; width: 600px; height: 420px; background: #6d28d955; }
-  .g2 { right: 120px; top: 210px; width: 600px; height: 400px; background: #2563eb4a; }
-  .g3 { left: 440px; top: 150px; width: 400px; height: 160px; background: #db27771f; }
-  .lines { position: absolute; inset: 0; opacity: .5;
-           background: repeating-linear-gradient(90deg, #ffffff06 0 1px, transparent 1px 80px);
-           -webkit-mask-image: radial-gradient(55% 45% at 50% 0%, #000, transparent 85%); }
+  /* The sidebar's violet and the accent blue, lighting the window from behind. */
+  .glow { position: absolute; border-radius: 50%; filter: blur(90px); }
+  .g1 { left: 60px; top: 150px; width: 640px; height: 480px; background: #6d28d95c; }
+  .g2 { right: 60px; top: 170px; width: 640px; height: 460px; background: #2563eb4d; }
+  .g3 { left: 420px; top: 40px; width: 440px; height: 200px; background: #db27771c; }
   .grain { position: absolute; inset: 0; opacity: .06; mix-blend-mode: overlay;
            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
   .head { position: absolute; left: 0; right: 0; top: 44px; text-align: center; }
-  .eyebrow { display: inline-flex; align-items: center; gap: 10px; height: 30px; padding: 0 14px 0 8px; border-radius: 999px;
-             font-size: 13px; letter-spacing: .01em; color: #b9b9c4; background: #ffffff0a; box-shadow: inset 0 0 0 1px #ffffff17; }
-  .eyebrow .ag { display: inline-flex; gap: 5px; }
-  .eyebrow img { width: 16px; height: 16px; border-radius: 4px; }
-  .eyebrow .sep { width: 1px; height: 12px; background: #ffffff22; }
-  .word { margin-top: 22px; font-size: 60px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+  .word { font-size: 62px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
   .word .p { color: #8ab8ff; margin-right: 14px; font-weight: 700; }
   .word .t { background: linear-gradient(180deg, #ffffff 40%, #a3a8bd); -webkit-background-clip: text; color: transparent; }
-  .word .c { display: inline-block; width: 24px; height: 54px; margin-left: 8px; vertical-align: -9px; border-radius: 3px;
+  .word .c { display: inline-block; width: 25px; height: 56px; margin-left: 8px; vertical-align: -10px; border-radius: 3px;
              background: linear-gradient(180deg, #ff86bd, #e0569a); box-shadow: 0 0 28px #ec48997a; }
-  .tag { margin-top: 18px; font-size: 20px; font-weight: 400; color: #9496a3; letter-spacing: -0.005em; }
+  .tag { margin-top: 20px; font-size: 21px; color: #9496a3; letter-spacing: -0.01em; }
   .tag b { color: #ececf1; font-weight: 500; }
-  .feats { margin-top: 16px; font-size: 13.5px; color: #6f7180; letter-spacing: .01em; }
-  .feats span + span::before { content: ""; display: inline-block; width: 3px; height: 3px; border-radius: 50%; background: #ffffff38;
-                               vertical-align: middle; margin: 0 12px 2px; }
+  .tag .ag { display: inline-flex; gap: 6px; margin-left: 10px; vertical-align: -3px; }
+  .tag .ag img { width: 20px; height: 20px; border-radius: 5px; }
 
-  /* The horizon: a line of light where the window's top edge meets the dark, and its bloom. */
-  .horizon { position: absolute; left: 150px; right: 150px; top: 277px; height: 1px;
-             background: linear-gradient(90deg, transparent, #a5b4fc 30%, #ffffff 50%, #f0abfc 70%, transparent); opacity: .9; }
-  .bloom { position: absolute; left: 340px; right: 340px; top: 250px; height: 56px; border-radius: 50%;
-           background: #a5b4fc55; filter: blur(26px); }
-
-  .shot { position: absolute; left: 50%; top: 278px; width: 990px; transform: translateX(-50%);
-          filter: drop-shadow(0 -12px 40px #6d28d940) drop-shadow(0 30px 60px #000000c0); }
+  /* The horizon: a line of light along the window's top edge, and its bloom. */
+  .bloom { position: absolute; left: 330px; right: 330px; top: 186px; height: 60px; border-radius: 50%; background: #a5b4fc4d; filter: blur(28px); }
+  .horizon { position: absolute; left: 90px; right: 90px; top: 213px; height: 1px; opacity: .9;
+             background: linear-gradient(90deg, transparent, #a5b4fc 28%, #ffffff 50%, #f0abfc 72%, transparent); }
+  .shot { position: absolute; left: 50%; top: 214px; width: 1180px; transform: translateX(-50%);
+          filter: drop-shadow(0 -10px 40px #6d28d940) drop-shadow(0 30px 60px #000000c0); }
   .shot img { display: block; width: 100%; }
-  .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 70px; background: linear-gradient(#06060a00, #06060a); }
+  .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 60px; background: linear-gradient(#06060a00, #06060a); }
 </style></head>
 <body>
-  <div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div>
-  <div class="lines"></div><div class="grain"></div>
-
+  <div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div><div class="grain"></div>
   <div class="head">
-    <div class="eyebrow"><span class="ag"><img src="../../icons/claude.svg"><img src="../../icons/codex.svg"><img src="../../icons/antigravity.svg"></span><span class="sep"></span>A Herdr setup for macOS</div>
     <div class="word mono"><span class="p">❯</span><span class="t">herdr-setup</span><span class="c"></span></div>
-    <div class="tag">Run <b>several coding agents</b> at once, and stay on top of every one of them.</div>
-    <div class="feats"><span>Who needs you</span><span>Review notes</span><span>A worktree per task</span><span>PRs and checks</span><span>Usage limits</span></div>
+    <div class="tag">A Herdr setup for running <b>several coding agents</b> at once on macOS<span class="ag"><img src="../../icons/claude.svg"><img src="../../icons/codex.svg"><img src="../../icons/antigravity.svg"></span></div>
   </div>
-
   <div class="bloom"></div>
   <div class="shot"><img src="../hero.png"></div>
   <div class="horizon"></div>
