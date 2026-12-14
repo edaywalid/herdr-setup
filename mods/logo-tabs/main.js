@@ -88,7 +88,6 @@ export default class Tabs extends View {
       return;
     }
     this.pressed = null;
-    keepLayoutIndexClean(cx);
     // "logo-tabs.close" (⌘W, the tab menu's Close): closes the tab in shared "tab.close-request",
     // else the shown one, asking first as the tab's own close button does.
     // "logo-tabs.sidebar" (⌘B): the sidebar button's fold or hide.
@@ -559,6 +558,7 @@ export default class Tabs extends View {
   }
 
   render(cx) {
+    if (!this.menu) keepLayoutIndexClean(cx);
     const t = theme();
     if (this.menu) return this.renderMenu(t);
     const space = spaces().find(p => p.active);

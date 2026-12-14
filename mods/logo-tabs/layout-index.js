@@ -4,8 +4,13 @@
 // `git add` refreshes the index: nothing new is staged, the listing goes away. A real edit is left alone.
 import { exec, appHome, window, checking } from "herdr";
 
+// Started from render: a hot reload stops the old build's timer and loads this module again, so `running`
+// starts false in the new build and the next render starts a new timer.
+let running = false;
+
 export function keepLayoutIndexClean(cx) {
-  if (checking()) return;
+  if (running || checking()) return;
+  running = true;
   const git = (...a) => exec("git", ["-C", appHome(), ...a]).catch(() => ({ code: 1, stdout: "" }));
   let busy = false;
   cx.timer.every(10000, () => {
