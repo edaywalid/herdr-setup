@@ -291,12 +291,13 @@ export default class Ports extends View {
       .when(hot || asking, (el) => el
         .child(this.icon(t, `cp-${it.key}`, "copy.svg", "Copy URL", (cx) => { cx.write_to_clipboard(this.url(it)); this.note = `Copied ${this.url(it)}`; cx.notify(); cx.timer.after(2000, (cx) => { this.note = null; cx.notify(); }); }))
         .child(this.icon(t, `op-${it.key}`, "open.svg", "Open in your browser", () => this.openUrl(this.url(it))))
-        // Only containers can be stopped from here: a process started outside Herdr isn't ours to end.
-        .when(it.kind === "docker", (r) => r.child(asking
+        // Stop asks first ("Stop?"). Agents' own servers aren't listed, so they can't be stopped from here.
+        .child(asking
           ? h_flex().id(`sure-${it.key}`).h(22).px(8).rounded(6).items_center().bg(t.blocked).cursor_pointer()
             .on_click((_e, cx) => { cx.stop_propagation(); this.stop(cx, it); })
             .child(div().text_size(11).font_medium().text_color(t.background).child("Stop?"))
-          : this.icon(t, `st-${it.key}`, "stop.svg", "Stop this container (docker stop, data kept)", (cx) => this.stop(cx, it)))));
+          : this.icon(t, `st-${it.key}`, "stop.svg", it.kind === "docker" ? "Stop this container (docker stop, data kept)"
+            : `Stop this server (asks the process to quit, pid ${it.pid})`, (cx) => this.stop(cx, it))));
   }
 
   body() {
