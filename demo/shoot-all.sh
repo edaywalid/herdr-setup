@@ -16,6 +16,8 @@ shoot() { sh "$here/shoot.sh" "$@"; }
 
 # Hero (the banner and link preview): an agent at work in bortocall, GitHub and accounts beside it.
 space bortocall; panels github ccswap
+# A wider sidebar, so the worktree sub-spaces show their names and branches.
+do_ layout.resize --id sidebar --px 310
 sleep 8
 shoot hero 4
 

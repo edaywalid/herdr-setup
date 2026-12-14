@@ -59,6 +59,20 @@ SESSIONS = {
 {ORANGE}●{OFF} Done: every field shows its error under it, and the submit button waits until the
   form is valid.
 """, "input"),
+    "wilayas": ("codex", "Wilaya list from the API", f"""
+{GREY}>{OFF} load the wilaya list from the shipping API instead of the hard-coded one
+
+{BOLD}• Edited{OFF} apps/web/src/lib/wilayas.ts (+41 -58)
+{BOLD}• Ran{OFF} pnpm test wilayas: 9 passed
+
+{BOLD}Done.{OFF} The list now comes from /shipping/wilayas and is cached for a day.
+""", "input"),
+    "sso": ("claude-code", "Seat check on SSO sign-in", f"""
+{GREY}>{OFF} call the seat check from the SSO first sign-in path too
+
+{ORANGE}●{OFF} {BOLD}Read{OFF}(internal/sso/firstlogin.go)
+  {GREY}└ Read 88 lines{OFF}
+""", "input"),
 }
 
 def branch():
