@@ -32,7 +32,7 @@ Options:
   --build      Compile Swift helpers (herdr-hotkeys, HerdrCalendar.app) & copy cal-today.sh
   --services   Render services/*.plist.tmpl into ~/Library/LaunchAgents and load them
   --shell      Add Herdr terminal `open` viewer shim to ~/.zshrc (idempotent)
-  --switch     Switch active Herdr layout to `herdr-code`
+  --switch     Start Herdr if needed and switch it to the `herdr-code` layout
   --check      Run tools/doctor.sh --mods
   --dry-run    Print what would happen without making changes
   -h, --help   Show this help
@@ -41,7 +41,7 @@ EOF
 
 for arg in "$@"; do
   case "$arg" in
-    --all)      DO_BUILD=1; DO_CONFIGS=1; DO_SERVICES=1; DO_SHELL=1; DO_CHECK=1; EXPLICIT=1 ;;
+    --all)      DO_BUILD=1; DO_CONFIGS=1; DO_SERVICES=1; DO_SHELL=1; DO_SWITCH=1; DO_CHECK=1; EXPLICIT=1 ;;
     --configs)  DO_CONFIGS=1; EXPLICIT=1 ;;
     --build)    DO_BUILD=1; EXPLICIT=1 ;;
     --services) DO_SERVICES=1; EXPLICIT=1 ;;
@@ -55,7 +55,7 @@ for arg in "$@"; do
 done
 
 if (( EXPLICIT == 0 )); then
-  DO_CONFIGS=1; DO_BUILD=1; DO_SERVICES=1; DO_SHELL=1; DO_CHECK=1
+  DO_CONFIGS=1; DO_BUILD=1; DO_SERVICES=1; DO_SHELL=1; DO_SWITCH=1; DO_CHECK=1
 fi
 
 if [[ -t 1 ]]; then
@@ -189,12 +189,23 @@ fi
 # 5. Optional layout switch
 # -----------------------------------------------------------------------------
 if (( DO_SWITCH )); then
-  step "Switching Herdr layout to herdr-code"
+  step "Switching Herdr to the herdr-code layout"
   ha=$(command -v herdr-app 2>/dev/null || echo "$HOME/.local/bin/herdr-app")
-  if [[ -x "$ha" ]]; then
-    run_cmd "$ha" do layout.switch '{"name":"herdr-code"}'
+  if [[ ! -x "$ha" ]]; then
+    note "${YELLOW}skip${RESET}   herdr-app not found: open Herdr once (it installs ~/.local/bin/herdr-app), then ./setup.sh --switch"
+  elif (( DRY_RUN )); then
+    printf "    ${DIM}[dry-run] open -a Herdr && herdr-app do layout.switch herdr-code${RESET}\n"
   else
-    note "${YELLOW}skip${RESET}   herdr-app CLI not found"
+    if ! "$ha" status >/dev/null 2>&1; then
+      note "starting Herdr"
+      open -a Herdr 2>/dev/null || true
+      for _ in {1..40}; do "$ha" status >/dev/null 2>&1 && break; sleep 0.5; done
+    fi
+    if "$ha" do layout.switch '{"name":"herdr-code"}' >/dev/null 2>&1; then
+      note "${GREEN}done${RESET}   Herdr now shows herdr-code (switch back any time: ⌘⇧L)"
+    else
+      note "${YELLOW}skip${RESET}   Herdr isn't answering yet: start it, then ./setup.sh --switch"
+    fi
   fi
 fi
 
