@@ -10,8 +10,11 @@ own: nothing is pulled or merged in from another configuration. Some of it began
 | File icons in `mods/files-grip/icons/` and `icons.js` | [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme) 5.40.0, via [cybertron288/herdr-mods](https://github.com/cybertron288/herdr-mods) | MIT ([text](mods/files-grip/LICENSE-material-icon-theme.txt)) |
 | Syntax highlighting, `mods/viewer/prism.js` | [Prism](https://prismjs.com) | MIT (in the file's header) |
 
-Everything else (the `ask`, `board`, `ccswap-watch`, `clickup-tasks`, `compose`, `db`, `docker-watch`, `github`,
+Everything else is under the [MIT license](LICENSE): the `ask`, `board`, `ccswap-watch`, `clickup-tasks`, `compose`, `db`, `docker-watch`, `github`,
 `move-agent`, `notes`, `now-playing`, `open-path`, `ports`, `recap`, `templates`, `today` and `worktrees` mods, the
-`tools/`, `services/`, `setup.sh`, the docs and the images) was written for this repository.
+`tools/`, `services/`, `setup.sh`, the docs and the images, all written for this repository. The MIT license covers
+only those parts: the rows above keep their own terms.
+
+Contributors: [wailbentafat](https://github.com/wailbentafat) (the ClickUp panel, PR #1).
 
 The Herdr app itself is not part of this repository.
