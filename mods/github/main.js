@@ -165,8 +165,9 @@ export default class GitHub extends View {
       .tooltip(`${pr.repository.nameWithOwner} #${pr.number}${c ? ` · checks ${c === "pass" ? "passed" : c === "fail" ? "failed" : "running"}` : ""}${approved ? " · approved" : changes ? " · changes requested" : ""}`)
       .on_hover((h, cx) => { if (h) this.hot = key; else if (this.hot === key) this.hot = null; cx.notify(); })
       .on_click(() => exec("/usr/bin/open", [pr.url]))
-      .child(div().size(6).flex_none().rounded(3).bg(color)
-        .when(c === "run", (el) => el.loop("opacity", { from: 0.3, to: 1, period: 1000 })))
+      // Checks running: a slow two-step blink (.frames, 2 redraws a second), not a 30 fps .loop() fade.
+      .child(c === "run" ? div().w(6).flex_none().text_size(9).line_height(6).text_color(color).frames(["●", "○"], 500).child("●")
+        : div().size(6).flex_none().rounded(3).bg(color))
       .child(v_flex().flex_1().min_w(0)
         .child(div().truncate().text_size(12).text_color(pr.isDraft ? t.muted : t.foreground).child(pr.title))
         .child(div().truncate().text_size(11).text_color(t.dim).child(`#${pr.number} · ${sub}${pr.isDraft ? " · draft" : ""}`)))

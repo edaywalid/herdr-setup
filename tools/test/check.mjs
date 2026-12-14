@@ -27,6 +27,14 @@ for (const f of tracked) if (FORBIDDEN.some(re => re.test(f))) problems.push(`${
 for (const f of tracked.filter(f => f.endsWith(".md")))
   if (readFileSync(join(root, f), "utf8").includes("\u2014")) problems.push(`${f}: has an em dash`);
 
+// Smoothness: a native .loop() animates at 30 fps and every frame redraws the whole window, for as long as it is
+// drawn. Our mods step with .frames() instead (a few redraws a second). Herdr's own mods (cloned_from) are left alone.
+for (const f of tracked.filter(f => /^mods\/[^/]+\/[^/]+\.js$/.test(f) && !f.includes(".test."))) {
+  const meta = join(root, f.split("/").slice(0, 2).join("/"), "mod.json");
+  if (existsSync(meta) && readFileSync(meta, "utf8").includes("cloned_from")) continue;
+  if (/\.loop\(\s*"/.test(readFileSync(join(root, f), "utf8"))) problems.push(`${f}: uses .loop() (30 fps whole-window redraw); step with .frames()`);
+}
+
 // Layouts are committed normalized (tools/layout-clean.py): no terminal address from one machine.
 for (const f of tracked.filter(f => /^layouts\/herdr-.*\.json$/.test(f)))
   if (/"terminal":\s*"t\d+/.test(execFileSync("git", ["show", `:${f}`], { cwd: root, encoding: "utf8" }))) problems.push(`${f}: has a terminal address (run git add --renormalize layouts/)`);

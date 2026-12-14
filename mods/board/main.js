@@ -141,8 +141,9 @@ export default class Board extends View {
         if (e.click_count === 2) return this.open(a);
         this.at = i; this.focus.focus(); cx.notify();
       })
-      .child(div().size(8).flex_none().rounded(4).bg(color)
-        .when(a.status === "working", (el) => el.loop("opacity", { from: 0.35, to: 1, period: 1100 })))
+      // Working: a slow two-step blink (.frames, 2 redraws a second), not a 30 fps .loop() fade.
+      .child(a.status === "working" ? div().w(8).flex_none().text_size(11).line_height(8).text_color(color).frames(["●", "○"], 500).child("●")
+        : div().size(8).flex_none().rounded(4).bg(color))
       .child(v_flex().flex_1().min_w(0)
         .child(h_flex().gap(6).items_center()
           .child(div().truncate().text_size(12.5).font_medium().text_color(t.foreground).child(nameOf(a)))
