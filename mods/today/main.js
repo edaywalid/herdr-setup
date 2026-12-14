@@ -85,8 +85,8 @@ export default class Today extends View {
           this.events = r.stdout.trim().split("\n").filter(Boolean).map((l) => JSON.parse(l));
         }
       } catch (e) { this.calErr = /longer than/.test(String(e)) ? "Allow Herdr to see your calendars in the macOS dialog" : null; }
-      const folder = expand(this.cfg?.study?.folder ?? "~/study/s9");
-      try {
+      const folder = expand(this.cfg?.study?.folder ?? "");
+      if (folder) try {
         const r = await exec("/usr/bin/find", [folder, "-mindepth", "1", "-maxdepth", "1", "-type", "d", "-not", "-name", ".*"], { timeout: 5000 });
         this.courses = r.stdout.trim().split("\n").filter(Boolean).map((p) => ({ name: p.split("/").pop(), path: p })).sort((a, b) => a.name.localeCompare(b.name));
       } catch {}
