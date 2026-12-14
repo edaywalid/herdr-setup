@@ -18,9 +18,10 @@ def icon(name):
     return re.sub(r"<svg ", '<svg class="ic" ', svg, count=1)
 
 
-PAGES = {"banner.html": ("banner.png", 1280, 760)}
+# name: (output, width, height, scale). The link preview stays at 1x: GitHub wants it under 1 MB.
+PAGES = {"banner.html": ("banner.png", 1280, 720, 2), "social.html": ("social.png", 1280, 640, 1)}
 
-for src, (out, w, h) in PAGES.items():
+for src, (out, w, h, scale) in PAGES.items():
     path = os.path.join(HERE, src)
     if not os.path.exists(path):
         continue
@@ -29,7 +30,7 @@ for src, (out, w, h) in PAGES.items():
     open(tmp, "w").write(html)
     dest = os.path.join(APP, "assets", out)
     subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--window-size={w},{h}",
-                    "--force-device-scale-factor=2", f"--screenshot={dest}", f"file://{tmp}"],
+                    f"--force-device-scale-factor={scale}", f"--screenshot={dest}", f"file://{tmp}"],
                    check=True, capture_output=True, timeout=60)
     os.remove(tmp)
     print("built", os.path.relpath(dest, APP))

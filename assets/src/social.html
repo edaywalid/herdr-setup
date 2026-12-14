@@ -1,0 +1,59 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- The link preview (GitHub Settings > Social preview): 1280x640, rendered by build.py. -->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 640px; overflow: hidden; background: #07080b; }
+  body { font-family: -apple-system, "SF Pro Display", sans-serif; color: #f5f5f7; position: relative; -webkit-font-smoothing: antialiased; }
+  .grid { position: absolute; inset: 0; background-image: radial-gradient(#ffffff12 1px, transparent 1.2px); background-size: 22px 22px;
+          -webkit-mask-image: radial-gradient(ellipse 55% 75% at 22% 50%, #000 20%, transparent 80%); }
+  .glow { position: absolute; border-radius: 50%; filter: blur(100px); }
+  .g1 { width: 520px; height: 420px; left: -120px; top: 60px; background: #3d7bff38; }
+  .g2 { width: 520px; height: 380px; right: -80px; bottom: -160px; background: #e0569330; }
+  .g3 { width: 380px; height: 260px; left: 360px; top: -160px; background: #8b5cf62e; }
+  .left { position: absolute; left: 72px; top: 0; bottom: 0; width: 520px; display: flex; flex-direction: column; justify-content: center; }
+  .pill { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; border-radius: 999px;
+          background: #ffffff0d; box-shadow: inset 0 0 0 1px #ffffff1f; font-size: 15px; color: #c7c7cc; }
+  .pill img { width: 20px; height: 20px; border-radius: 5px; margin-right: 4px; }
+  .pill img:last-of-type { margin-right: 8px; }
+  .word { margin-top: 26px; font-family: "JetBrainsMono Nerd Font Mono", "JetBrains Mono", Menlo, monospace; font-size: 62px;
+          font-weight: 800; letter-spacing: -0.03em; line-height: 1; white-space: nowrap; }
+  .word .p { color: #7cb4ff; margin-right: 14px; font-weight: 700; }
+  .word .t { background: linear-gradient(180deg, #ffffff 30%, #a9b4c8 100%); -webkit-background-clip: text; color: transparent; }
+  .word .c { display: inline-block; width: 24px; height: 56px; background: linear-gradient(180deg, #ff6aa8, #d3578e);
+             vertical-align: -9px; margin-left: 8px; border-radius: 3px; box-shadow: 0 0 24px #e0569370; }
+  .tag { margin-top: 22px; font-size: 25px; line-height: 1.35; color: #9a9aa3; letter-spacing: -0.01em; }
+  .tag b { color: #ececf1; font-weight: 500; }
+  .chips { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 9px; font-size: 15px; color: #d4d4d8;
+          background: linear-gradient(180deg, #ffffff0f, #ffffff07); box-shadow: inset 0 0 0 1px #ffffff17; }
+  .chip .ic { width: 15px; height: 15px; color: #9fb7ff; }
+  .chip .dot { width: 7px; height: 7px; border-radius: 50%; background: #ff5f7e; box-shadow: 0 0 8px #ff5f7e; }
+  .url { position: absolute; left: 72px; bottom: 40px; font-family: "JetBrainsMono Nerd Font Mono", Menlo, monospace; font-size: 15px; color: #6b6b75; }
+  /* The window, turned toward the text and running off the right edge. */
+  .stage { position: absolute; left: 640px; top: 70px; perspective: 1800px; }
+  .frame { width: 880px; padding: 6px; border-radius: 18px; transform: rotateY(-16deg) rotateX(4deg); transform-origin: 0 50%;
+           background: linear-gradient(135deg, #ffffff2a, #ffffff08 35%, #ffffff05);
+           box-shadow: -30px 50px 120px #000000e0, 0 0 0 1px #ffffff14; }
+  .frame img { display: block; width: 100%; border-radius: 13px; }
+  .fade { position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: linear-gradient(#07080b00, #07080bd0); }
+</style></head>
+<body>
+  <div class="grid"></div>
+  <div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div>
+  <div class="stage"><div class="frame"><img src="../overview.png"></div></div>
+  <div class="fade"></div>
+  <div class="left">
+    <div class="pill"><img src="../../icons/claude.svg"><img src="../../icons/codex.svg"><img src="../../icons/antigravity.svg">A Herdr setup for macOS</div>
+    <div class="word"><span class="p">❯</span><span class="t">herdr-setup</span><span class="c"></span></div>
+    <div class="tag">Run <b>several coding agents</b> at once,<br>and stay on top of every one of them.</div>
+    <div class="chips">
+      <span class="chip"><span class="dot"></span>Who needs you</span>
+      <span class="chip">{{icon:github}}Review &amp; PRs</span>
+      <span class="chip">{{icon:ports}}Servers</span>
+      <span class="chip">{{icon:accounts}}Usage limits</span>
+      <span class="chip">{{icon:today}}Today</span>
+    </div>
+  </div>
+  <div class="url">github.com/edaywalid/herdr-setup</div>
+</body></html>
