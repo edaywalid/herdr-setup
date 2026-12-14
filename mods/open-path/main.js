@@ -1,6 +1,6 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { props, closeOverlay, theme, exec, run, home, focused, panes, terminals, checking } from "herdr";
+import { props, closeOverlay, theme, exec, run, home, appHome, focused, panes, terminals, checking } from "herdr";
 import { findPaths, resolveAll } from "./paths.js";
 
 // Files on screen: the file paths a terminal shows (an agent's answer, a build log), the newest first,
@@ -38,7 +38,9 @@ export default class OpenPath extends View {
       if (r.code !== 0) throw new Error((r.stderr || "hc read failed").trim().split("\n").pop());
       const found = findPaths(r.stdout).slice(0, 300);
       const git = await exec("git", ["rev-parse", "--show-toplevel"], { cwd: this.cwd }).catch(() => null);
-      const bases = [this.cwd, git?.code === 0 ? git.stdout.trim() : null];
+      // Then the other open panes' folders and this config: an agent may print paths relative to a
+      // repo other than the folder its terminal reports.
+      const bases = [this.cwd, git?.code === 0 ? git.stdout.trim() : null, ...panes().map(x => x.cwd), appHome()];
       const tries = found.map(c => ({ c, abs: resolveAll(c.path, home(), bases) }));
       const all = [...new Set(tries.flatMap(t => t.abs))];
       // One shell for every check: "f <path>" or "d <path>" for each that exists.
