@@ -38,6 +38,9 @@ export default class SheetSide extends View {
           // nest-<child space id>-under-<parent space id>: make a sub-space (scripts; the menu does it by hand).
           const nest = /^nest-(.+)-under-(.+)$/.exec(command ?? "");
           if (nest) { setShared("space.parents", { ...(shared("space.parents") ?? {}), [nest[1]]: nest[2] }); cx.notify(); continue; }
+          // move-agent-<terminal>: the agent "Move to" menu, as a right-click opens it.
+          const mv = /^move-agent-(.+)$/.exec(command ?? "");
+          if (mv) { openOverlay({ mod: "move-agent", kind: "popup", props: { terminal: mv[1] } }); continue; }
           if (!command?.startsWith("run-")) continue;
           // run-<space id>, run-staging-<space id>, or run-prod-<space id> (sent once prod is confirmed).
           const [, env, named] = /^run-(?:(staging|prod)-)?(.+)$/.exec(command);
