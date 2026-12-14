@@ -95,3 +95,9 @@ jsconfig.json
 *.bak
 *.tgz
 /mods/clickup-tasks/.auth-header
+
+# Tooling
+node_modules/
+__pycache__/
+/.claude/*
+!/.claude/skills/
