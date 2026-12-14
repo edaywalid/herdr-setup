@@ -1,0 +1,7 @@
+{
+  "frame.welcomed": "finished",
+  "layout": "herdr-code",
+  "workspace.panels": ["files", "changes"],
+  "ask.worktree": "on",
+  "ask.project": "bortocall"
+}

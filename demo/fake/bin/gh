@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""Stand-in for the GitHub CLI in the demo: made-up pull requests on this setup's repos."""
+import json, sys
+args = sys.argv[1:]
+if args[:2] == ["auth", "status"]:
+    print("Logged in to github.com as walid (demo)"); sys.exit(0)
+if args[:2] == ["pr", "list"]:  # tools/worktrees.py: which worktree branches have merged or open PRs
+    state = args[args.index("--state") + 1] if "--state" in args else "open"
+    import os
+    repo = os.path.basename(os.getcwd())
+    rows = {"merged": {"bortocall": [{"headRefName": "fix/audit-redaction", "number": 449}],
+                       "vinted": [{"headRefName": "fix/wilaya-list", "number": 50}]},
+            "open": {"bortocall": [{"headRefName": "feat/seat-limits", "number": 452}],
+                     "vinted": [{"headRefName": "feat/checkout-summary", "number": 52}]}}
+    print(json.dumps(rows.get(state, {}).get(repo, []))); sys.exit(0)
+if args[:2] != ["api", "graphql"]:
+    sys.exit(0)
+q = " ".join(args)
+OWNERS = {"identity-service": "Borto-Call", "dellala": "kahf-technology"}
+def pr(n, title, repo, state="SUCCESS", review=None, draft=False, author="sam", ago="2026-12-12T10:00:00Z"):
+    return {"number": n, "title": title, "url": f"https://github.com/{OWNERS.get(repo, 'edaywalid')}/{repo}/pull/{n}", "isDraft": draft,
+            "updatedAt": ago, "reviewDecision": review, "author": {"login": author},
+            "repository": {"nameWithOwner": f"{OWNERS.get(repo, 'edaywalid')}/{repo}", "name": repo},
+            "commits": {"nodes": [{"commit": {"statusCheckRollup": {"state": state} if state else None}}]}}
+review = [pr(451, "feat: org admins can transfer ownership", "identity-service", author="amine", ago="2026-12-13T08:12:00Z")]
+mine = [
+    pr(452, "feat: seat limits per plan", "identity-service", state="PENDING", author="edaywalid"),
+    pr(447, "fix: sign-in restarts on a late callback", "identity-service", state="FAILURE", author="edaywalid", ago="2026-12-12T16:40:00Z"),
+    pr(445, "perf: read people in batches for access checks", "identity-service", review="APPROVED", author="edaywalid", ago="2026-12-11T12:00:00Z"),
+    pr(52, "feat: checkout summary shows savings", "dellala", state="SUCCESS", author="edaywalid", ago="2026-12-12T09:30:00Z"),
+]
+if "merged:" in q:  # the morning recap
+    out = {"data": {"review": {"issueCount": 1, "nodes": review},
+                    "merged": {"issueCount": 1, "nodes": [pr(444, "chore: structured request logs", "identity-service")]},
+                    "viewer": {"pullRequests": {"nodes": mine}}}}
+else:  # the GitHub panel
+    out = {"data": {"viewer": {"pullRequests": {"nodes": mine}}, "search": {"nodes": review}}}
+print(json.dumps(out))

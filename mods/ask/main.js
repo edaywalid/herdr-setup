@@ -1,6 +1,6 @@
 import { View, div, image, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
-import { run, props, closeOverlay, theme, checking, spaces, knownAgents, readTextFile, appHome, home, exec } from "herdr";
+import { run, props, closeOverlay, theme, checking, spaces, knownAgents, readTextFile, appHome, home, exec, shared, setShared } from "herdr";
 import { Entrance, fadeIn } from "./motion.js";
 
 // New agent: type a task, pick the project and the agent, Enter. The agent starts in a new tab of
@@ -12,7 +12,7 @@ import { Entrance, fadeIn } from "./motion.js";
 
 const expand = (p) => (p?.startsWith("~") ? home() + p.slice(1) : p);
 const slug = (s) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9\s-]/g, "").trim().split(/\s+/).slice(0, 5).join("-").slice(0, 40).replace(/-+$/, "") || "task";
-const last = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch {} return null; };
+const last = (k, v) => { try { if (v === undefined) return shared(`ask.${k}`) ?? null; setShared(`ask.${k}`, v); } catch {} return null; };
 
 export default class Ask extends View {
   init(_props, cx) {

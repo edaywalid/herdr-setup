@@ -11,7 +11,6 @@ ICONS = {
     "ports": "mods/ports/ports.svg", "github": "mods/github/github.svg", "today": "mods/today/today.svg",
     "music": "mods/now-playing/music.svg", "discord": "my-icons/discord.svg", "accounts": "mods/ccswap-watch/accounts.svg",
 }
-PAGES = {"banner.html": ("banner.png", 1280, 640), "panels.html": ("panels.png", 1280, 490)}
 
 
 def icon(name):

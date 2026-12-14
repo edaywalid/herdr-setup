@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+"""Stand-in for ccswap in the demo: made-up accounts in ccswap's `list --json` format (providers)."""
+import json, sys, datetime as dt
+if sys.argv[1:2] == ["auto"]:
+    print("auto-switch service: running"); sys.exit(0)
+if sys.argv[1:2] != ["list"]:
+    sys.exit(0)
+now = dt.datetime.now(dt.timezone.utc)
+def win(i, pct, hours, dur):
+    at = now + dt.timedelta(hours=hours)
+    h, m = int(hours), int((hours % 1) * 60)
+    cd = f"{h // 24}d {h % 24}h" if h >= 24 else f"{h}h {m}m"
+    return {"id": i, "label": i, "pct": pct, "resetsAt": at.isoformat(), "countdown": cd, "durationS": dur}
+def acct(n, alias, plan, active, windows):
+    return {"number": n, "alias": alias, "email": f"{alias}@example.com", "active": active, "usageStatus": "ok",
+            "plan": {"label": plan}, "windows": windows}
+providers = [
+    {"id": "claude", "label": "Claude Code", "activeAccountNumber": 1, "error": None, "accounts": [
+        acct(1, "work", "Max", True, [win("5h", 38, 2.7, 18000), win("7d", 61, 76, 604800)]),
+        acct(2, "personal", "Pro", False, [win("5h", 0, 5, 18000), win("7d", 92, 30, 604800)])]},
+    {"id": "codex", "label": "Codex", "activeAccountNumber": 1, "error": None, "accounts": [
+        acct(1, "work", "Plus", True, [win("5h", 12, 4, 18000), win("7d", 33, 121, 604800)])]},
+]
+print(json.dumps({"providers": providers}))
