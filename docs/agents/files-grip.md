@@ -5,6 +5,7 @@ The Files panel: an explorer with Git colours, Source Control (Changes) and proj
 ## Behavior to preserve
 
 - Cmd-click on a path in a terminal opens it in a viewer tab (`link.js`); web pages, folders and remote files pass through.
+- A relative path missing under the terminal's folder is looked for in the other open panes' folders, this config, then their git roots (an agent may print paths relative to another repo).
 - The terminal `open` shim (`bin/open`) is on PATH only inside Herdr terminals (`$HC_TERMINAL_SOCKET`). Never change macOS default file associations.
 - No PRs tab here: PRs live in the GitHub panel.
 
