@@ -24,7 +24,8 @@ import { spaceMark } from "./spaces.js";
 import { nameOf, isAgent, serverPorts, dockerContainers, containerName } from "./detect.js";
 import { openPath } from "./sys.js";
 
-const EVERY = 3000;
+// Each look runs lsof and ps (forks of Herdr's large process): every 8 s is quick enough for a server that starts.
+const EVERY = 8000;
 const DOCKER = /(^|\/)(docker|podman)(\s+compose)?\s.*\b(up|run|start|watch)\b|(^|\/)docker-compose\s.*\bup\b/;
 const base = (p) => (p ?? "").replace(/\/+$/, "").split("/").pop();
 

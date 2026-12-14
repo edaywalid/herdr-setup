@@ -16,6 +16,9 @@ while an agent worked, mod scripts ~5%. So in our mods:
   `.frames([...], 250)` (see `working.js`). `npm run check` fails on `.loop(` in our mods.
 - `cx.notify()` from a timer only when the shown text changes (`today` redraws once a minute) and only while the
   panel is shown and the window visible.
+- Every `exec` forks Herdr's large process (~450 MB): poll only while the panel shows (`hidden(layout(), "p-x")`,
+  `isCollapsed`), at once when it shows again, and no faster than the data changes. Count launches with
+  `ps -A -o pid=,ppid=,args=` filtered on Herdr's pid.
 - Profile: `sample <Herdr pid> 10 -file out.txt`, then bucket the main thread (display_link_frame = drawing,
   scheduler = mod timers, call_render = mod render).
 

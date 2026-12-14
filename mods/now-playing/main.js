@@ -70,7 +70,7 @@ export default class NowPlaying extends View {
       if (shown && this.track?.state === "playing") {
         if (this.ticks % 3 === 0) this.poll(cx);
         else cx.notify(); // the clock and bar move every second between reads
-      } else if (this.ticks % 5 === 0) this.poll(cx);
+      } else if (this.ticks % (shown ? 5 : 30) === 0) this.poll(cx); // hidden: only the keys need it, rarely
     });
     cx.spawn(async (cx) => {
       for (;;) {

@@ -1,7 +1,12 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { exec, theme, window, checking, home, appHome, readTextFile, focused, run, panes, spaces, shared } from "herdr";
+import { exec, theme, window, checking, home, appHome, readTextFile, focused, run, panes, spaces, shared, layout } from "herdr";
 import { panelGrip, panelTitle, isCollapsed, collapsedPanel, panelFade } from "./grip.js";
+
+// Whether the layout block `id` is hidden: undefined when the layout has no such block.
+const hidden = (node, id) => node?.id === id ? Boolean(node.hidden)
+  : (node?.children ?? []).reduce((found, c) => found ?? hidden(c, id), undefined);
+
 import { fit } from "./fit.js";
 import { Scope, inside, currentProject } from "./scope.js";
 
@@ -87,7 +92,13 @@ export default class Ports extends View {
     this.commands = [];
     this.commandsKey = null;
     if (checking()) return;
-    cx.timer.every(REFRESH_MS, (cx) => { if (window()?.visible !== false) this.refresh(cx); });
+    // Polls only while the panel shows (every program run forks Herdr's large process), and at once when it shows again.
+    cx.timer.every(1000, (cx) => {
+      if (window()?.visible === false) return;
+      if (hidden(layout(), "p-ports") === true || isCollapsed("ports")) { this.away = true; return; }
+      if (this.away || Date.now() - (this.polled ?? 0) >= REFRESH_MS) { this.away = false; this.polled = Date.now(); this.refresh(cx); }
+    });
+    this.polled = Date.now();
     this.refresh(cx);
   }
 
