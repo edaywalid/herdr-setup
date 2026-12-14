@@ -85,8 +85,8 @@ export default class Today extends View {
           this.events = r.stdout.trim().split("\n").filter(Boolean).map((l) => JSON.parse(l));
         }
       } catch (e) { this.calErr = /longer than/.test(String(e)) ? "Allow Herdr to see your calendars in the macOS dialog" : null; }
-      const folder = expand(this.cfg?.study?.folder ?? "~/study/s9");
-      try {
+      const folder = expand(this.cfg?.study?.folder ?? "");
+      if (folder) try {
         const r = await exec("/usr/bin/find", [folder, "-mindepth", "1", "-maxdepth", "1", "-type", "d", "-not", "-name", ".*"], { timeout: 5000 });
         this.courses = r.stdout.trim().split("\n").filter(Boolean).map((p) => ({ name: p.split("/").pop(), path: p })).sort((a, b) => a.name.localeCompare(b.name));
       } catch {}
@@ -202,6 +202,20 @@ export default class Today extends View {
     }
   }
 
+  // Courses split into rows that fit the panel (about 34 characters of chip text per row).
+  courseRows() {
+    const rows = [];
+    let row = [], used = 0;
+    for (const c of this.courses) {
+      const w = c.name.length + 4;
+      if (row.length && used + w > 38) { rows.push(row); row = []; used = 0; }
+      row.push(c);
+      used += w;
+    }
+    if (row.length) rows.push(row);
+    return rows;
+  }
+
   openCourse(c) {
     const s = spaces().find((x) => !x.machine && (x.folder === c.path || x.folder?.startsWith(`${c.path}/`)));
     if (s) run("space.select", { id: s.id });
@@ -299,7 +313,8 @@ export default class Today extends View {
           .children(upcoming.map(event)))
         .when(this.courses.length > 0, (el) => el.child(v_flex().gap(6)
           .child(this.section(t, "Courses", null))
-          .child(h_flex().flex_wrap().gap(6).px(4).children(this.courses.map(course))))))))
+          // Fixed rows, not flex_wrap: a wrapping row measures 0 high, which broke the panel's fit height.
+          .children(this.courseRows().map((row, i) => h_flex().id(`co-row-${i}`).gap(6).px(4).children(row.map(course)))))))))
       .child(panelGrip(this, "today", t));
   }
 

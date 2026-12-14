@@ -1,170 +1,28 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
 <style>
-  :root {
-    --bg: #0a0a0b; --panel: #121212; --chrome: #0d0d0e; --raised: #1c1c1e; --line: #ffffff14;
-    --fg: #fafafa; --muted: #a1a1a1; --dim: #6b6b6b;
-    --blue: #407ed6; --pink: #d3578e; --green: #4aac62; --red: #d63e5e; --amber: #ffae00;
-    --mono: "JetBrainsMono Nerd Font Mono", "JetBrains Mono", Menlo, monospace;
-    --ui: -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif;
-  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 1280px; height: 640px; background: var(--bg); overflow: hidden; }
-  body { font-family: var(--ui); color: var(--fg); position: relative; -webkit-font-smoothing: antialiased; }
-  .glow { position: absolute; border-radius: 50%; filter: blur(90px); }
-  .g1 { width: 520px; height: 520px; left: -160px; top: -180px; background: #407ed633; }
-  .g2 { width: 560px; height: 560px; right: -120px; bottom: -260px; background: #d3578e26; }
-  .grid { position: absolute; inset: 0; background-image: radial-gradient(#ffffff0d 1px, transparent 1px); background-size: 22px 22px;
-          mask-image: linear-gradient(90deg, #000 0%, #0000 55%); }
-  .ic { width: 100%; height: 100%; }
-
-  /* left: title */
-  .copy { position: absolute; left: 64px; top: 0; bottom: 0; width: 430px; display: flex; flex-direction: column; justify-content: center; }
-  .mark { display: flex; align-items: center; gap: 12px; margin-bottom: 26px; }
-  .logo { width: 40px; height: 40px; border-radius: 11px; background: linear-gradient(140deg, #407ed6, #d3578e);
-          display: grid; place-items: center; box-shadow: 0 8px 30px #407ed640; }
-  .logo span { width: 16px; height: 16px; border: 2.5px solid #fff; border-radius: 4px; transform: rotate(45deg); }
-  .kicker { font-size: 14px; color: var(--muted); letter-spacing: .02em; }
-  h1 { font-size: 58px; font-weight: 700; letter-spacing: -0.035em; line-height: 1; }
-  h1 em { font-style: normal; background: linear-gradient(90deg, #6aabdf, #d3578e); -webkit-background-clip: text; color: transparent; }
-  .lead { margin-top: 18px; font-size: 19px; line-height: 1.45; color: #d4d4d4; }
-  .chips { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip { font-size: 12.5px; color: var(--muted); padding: 6px 11px; border-radius: 99px; border: 1px solid var(--line); background: #ffffff06; }
-  .chip b { color: var(--fg); font-weight: 600; }
-
-  /* right: the window */
-  .win { position: absolute; left: 520px; top: 58px; width: 720px; height: 524px; border-radius: 14px; overflow: hidden;
-         background: #101011ee; border: 1px solid #ffffff1c; box-shadow: 0 30px 80px #000000b0, 0 0 0 1px #00000080; display: flex; }
-  .side { width: 168px; background: #0c0c0dcc; border-right: 1px solid var(--line); padding: 14px 10px; }
-  .lights { display: flex; gap: 7px; margin: 0 0 16px 4px; }
-  .lights i { width: 11px; height: 11px; border-radius: 50%; display: block; }
-  .sec { font-size: 10.5px; color: var(--dim); margin: 12px 6px 6px; }
-  .sp { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); padding: 5px 6px; border-radius: 6px; }
-  .sp.on { background: #ffffff10; color: var(--fg); }
-  .sq { width: 14px; height: 14px; border-radius: 4px; font-size: 9px; font-weight: 700; display: grid; place-items: center; color: #fff; }
-  .ag { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); padding: 5px 6px; }
-  .ag .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
-  .ag .t { margin-left: auto; font-size: 10px; color: var(--dim); }
-
-  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-  .bar { height: 40px; display: flex; align-items: center; gap: 6px; padding: 0 10px; border-bottom: 1px solid var(--line); background: #0d0d0e; }
-  .tab { font-size: 11.5px; color: var(--dim); padding: 6px 10px; border-radius: 7px; display: flex; gap: 6px; align-items: center; white-space: nowrap; }
-  .tab.on { background: #ffffff10; color: var(--fg); }
-  .tab .d { width: 6px; height: 6px; border-radius: 50%; }
-  .icons { margin-left: auto; display: flex; gap: 2px; }
-  .icons span { width: 22px; height: 22px; padding: 4px; border-radius: 6px; color: #7a7a7a; }
-  .icons span.on { background: #ffffff14; color: var(--fg); }
-
-  .body { flex: 1; display: flex; min-height: 0; }
-  .term { flex: 1; display: flex; flex-direction: column; padding: 16px 18px; font-family: var(--mono); font-size: 12px; line-height: 1.6; color: #cfcfcf; min-width: 0; }
-  .term .p { color: var(--dim); }
-  .term .b { color: var(--fg); }
-  .term .ok { color: var(--green); }
-  .term .q { color: var(--fg); margin-top: 6px; }
-  .term .opt { color: var(--muted); padding-left: 10px; }
-  .term .opt.sel { color: var(--blue); }
-  .term .meta { color: var(--dim); font-size: 11px; margin-top: 10px; }
-  .term .box { margin-top: auto; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 6px 0; color: var(--dim); }
-  .cursor { display: inline-block; width: 7px; height: 14px; background: var(--pink); vertical-align: -2px; }
-
-  .panel { width: 218px; border-left: 1px solid var(--line); background: #0e0e0f; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-  .card { background: var(--panel); border: 1px solid #ffffff0f; border-radius: 10px; padding: 11px 12px; }
-  .ct { font-size: 11.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
-  .ct small { font-weight: 400; color: var(--dim); margin-left: auto; font-size: 10px; }
-  .now { display: flex; align-items: baseline; gap: 7px; }
-  .now b { font-size: 19px; font-weight: 650; }
-  .badge { font-size: 9.5px; padding: 2px 7px; border-radius: 8px; background: var(--blue); color: #fff; }
-  .pr { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; margin-top: 9px; text-align: center; }
-  .pr div { font-size: 9px; color: var(--dim); padding: 4px 0; border-radius: 6px; }
-  .pr div b { display: block; font-size: 10.5px; color: var(--muted); font-weight: 500; }
-  .pr div.on { background: #ffffff10; color: var(--blue); }
-  .pr div.on b { color: var(--fg); }
-  .row { display: grid; grid-template-columns: 46px 1fr 30px; align-items: center; gap: 7px; font-size: 10.5px; color: var(--dim); margin-top: 6px; }
-  .track { height: 4px; border-radius: 2px; background: #262628; overflow: hidden; }
-  .track i { display: block; height: 100%; border-radius: 2px; }
-  .row span:last-child { text-align: right; color: var(--muted); }
-  .acct { font-size: 11px; color: var(--fg); display: flex; align-items: center; gap: 6px; margin-top: 4px; }
-  .acct .p { width: 5px; height: 5px; border-radius: 50%; background: var(--blue); }
-  .acct small { color: var(--dim); font-size: 9.5px; }
-  .srv { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--fg); margin-top: 5px; }
-  .srv .port { color: var(--blue); width: 40px; }
-  .srv .lv { width: 5px; height: 5px; border-radius: 50%; background: var(--green); margin-left: auto; }
+  html, body { width: 1280px; height: 760px; overflow: hidden; background: #0a0a0b; }
+  body { font-family: -apple-system, "SF Pro Text", sans-serif; color: #fafafa; position: relative; -webkit-font-smoothing: antialiased; }
+  .glow { position: absolute; border-radius: 50%; filter: blur(110px); }
+  .g1 { width: 760px; height: 420px; left: 260px; top: 160px; background: #407ed638; }
+  .g2 { width: 420px; height: 300px; right: -60px; top: -120px; background: #d3578e26; }
+  .head { position: absolute; left: 0; right: 0; top: 48px; text-align: center; }
+  .word { font-family: "JetBrainsMono Nerd Font Mono", "JetBrains Mono", Menlo, monospace; font-size: 46px; font-weight: 700; letter-spacing: -0.02em; }
+  .word .p { color: #6aabdf; margin-right: 14px; }
+  .word .c { display: inline-block; width: 22px; height: 46px; background: #d3578e; vertical-align: -8px; margin-left: 8px; border-radius: 2px; }
+  .tag { margin-top: 14px; font-size: 19px; color: #a1a1a1; }
+  .tag b { color: #e5e5e5; font-weight: 500; }
+  .shot { position: absolute; left: 140px; top: 196px; width: 1000px; border-radius: 12px;
+          box-shadow: 0 40px 100px #000000d0, 0 0 0 1px #ffffff1a; }
+  .fade { position: absolute; left: 0; right: 0; bottom: 0; height: 160px; background: linear-gradient(#0a0a0b00, #0a0a0b); }
 </style></head>
 <body>
-  <div class="glow g1"></div><div class="glow g2"></div><div class="grid"></div>
-
-  <div class="copy">
-    <div class="mark"><div class="logo"><span></span></div><div class="kicker">A Herdr setup for macOS</div></div>
-    <h1>herdr<em>-setup</em></h1>
-    <p class="lead">Run several coding agents side by side, answer them from anywhere, and keep your projects, servers and day in view.</p>
-    <div class="chips">
-      <div class="chip"><b>Claude Code</b> · Codex · Antigravity</div>
-      <div class="chip">Agent board &amp; phone replies</div>
-      <div class="chip">Worktree per task</div>
-      <div class="chip">Live side panels</div>
-    </div>
+  <div class="glow g1"></div><div class="glow g2"></div>
+  <div class="head">
+    <div class="word"><span class="p">❯</span>herdr-setup<span class="c"></span></div>
+    <div class="tag">Run <b>several coding agents</b> at once on macOS, and stay on top of every one of them.</div>
   </div>
-
-  <div class="win">
-    <div class="side">
-      <div class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
-      <div class="sec">Spaces</div>
-      <div class="sp on"><span class="sq" style="background:#407ed6">A</span>api</div>
-      <div class="sp"><span class="sq" style="background:#d3578e">W</span>web</div>
-      <div class="sp"><span class="sq" style="background:#13b19d">M</span>mobile</div>
-      <div class="sp"><span class="sq" style="background:#ffae00">T</span>thesis</div>
-      <div class="sec">Agents · 4</div>
-      <div class="ag"><span class="dot" style="background:#d63e5e"></span>migrate db<span class="t">needs you</span></div>
-      <div class="ag"><span class="dot" style="background:#407ed6"></span>refactor auth<span class="t">2m</span></div>
-      <div class="ag"><span class="dot" style="background:#4aac62"></span>fix flaky test<span class="t">done</span></div>
-      <div class="ag"><span class="dot" style="background:#3a3a3c"></span>docs pass<span class="t">idle</span></div>
-    </div>
-
-    <div class="main">
-      <div class="bar">
-        <div class="tab on"><span class="d" style="background:#d63e5e"></span>migrate db</div>
-        <div class="tab"><span class="d" style="background:#407ed6"></span>refactor auth</div>
-        <div class="tab">dev :5173</div>
-        <div class="icons">
-          <span>{{icon:files}}</span><span>{{icon:docker}}</span><span>{{icon:ports}}</span><span>{{icon:github}}</span>
-          <span class="on">{{icon:today}}</span><span>{{icon:music}}</span><span>{{icon:discord}}</span><span>{{icon:accounts}}</span>
-        </div>
-      </div>
-      <div class="body">
-        <div class="term">
-          <div class="p">❯ add a soft-delete column to sessions and backfill it</div>
-          <div style="margin-top:8px"><span class="ok">⏺</span> <span class="b">Wrote the migration and the backfill job.</span></div>
-          <div>&nbsp;&nbsp;2 files changed · tests pass locally</div>
-          <div class="q"><span class="ok">⏺</span> Run it on staging now?</div>
-          <div class="opt sel">❯ 1. Yes</div>
-          <div class="opt">&nbsp;&nbsp;2. Yes, and don't ask again</div>
-          <div class="opt">&nbsp;&nbsp;3. No, tell Claude what to do</div>
-          <div class="meta">worktree agent/soft-delete-sessions · api</div>
-          <div class="box">❯ <span class="cursor"></span></div>
-        </div>
-
-        <div class="panel">
-          <div class="card">
-            <div class="ct">Today <small>Sat 12 Dec</small></div>
-            <div class="now"><b>Isha</b><span class="badge">now</span></div>
-            <div class="pr">
-              <div>Fajr<b>06:18</b></div><div>Dhuhr<b>12:41</b></div><div>Asr<b>15:14</b></div>
-              <div>Magh<b>17:32</b></div><div class="on">Isha<b>18:59</b></div>
-            </div>
-          </div>
-          <div class="card">
-            <div class="ct">Ports <small>api</small></div>
-            <div class="srv"><span class="port">:5173</span>vite dev<span class="lv"></span></div>
-            <div class="srv"><span class="port">:5432</span>postgres<span class="lv"></span></div>
-          </div>
-          <div class="card">
-            <div class="ct">Accounts <small>auto switch</small></div>
-            <div class="acct"><span class="p"></span>work <small>Pro</small></div>
-            <div class="row"><span>Session</span><div class="track"><i style="width:42%;background:#407ed6"></i></div><span>42%</span></div>
-            <div class="row"><span>Week</span><div class="track"><i style="width:71%;background:#407ed6"></i></div><span>71%</span></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+  <img class="shot" src="../overview.png">
+  <div class="fade"></div>
 </body></html>

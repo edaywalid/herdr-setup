@@ -7,7 +7,21 @@ import { agents, exec } from "herdr";
 // approve, deny or reply. No login secret is sent: the phone keeps its own after the first visit.
 
 const AWAY_S = 120;
-const REMOTE = "http://100.124.152.14:7429/";
+
+// This Mac's Tailscale address (asked once), for the notification's link; null without Tailscale.
+let remote;
+async function remoteUrl() {
+  if (remote !== undefined) return remote;
+  remote = null;
+  for (const bin of ["tailscale", "/Applications/Tailscale.app/Contents/MacOS/Tailscale"]) {
+    try {
+      const r = await exec(bin, ["ip", "-4"], { timeout: 5000 });
+      const ip = r.code === 0 ? r.stdout.trim().split("\n")[0] : "";
+      if (/^100\.\d+\.\d+\.\d+$/.test(ip)) { remote = `http://${ip}:7429/`; break; }
+    } catch {}
+  }
+  return remote;
+}
 
 export class PhoneAlerts {
   constructor(readTopic) {
@@ -34,6 +48,7 @@ export class PhoneAlerts {
     const topic = await this.readTopic();
     if (!topic) return;
     if ((await this.idleSeconds()) < AWAY_S) return;
+    const link = await remoteUrl();
     for (const a of fresh) {
       const key = `${a.address}:${a.status}:${a.since}`;
       if (this.sent[key]) continue;
@@ -50,8 +65,7 @@ export class PhoneAlerts {
             message: a.space_name || "Herdr",
             priority: blocked ? 4 : 3,
             tags: [blocked ? "raised_hand" : "white_check_mark"],
-            click: REMOTE,
-            actions: [{ action: "view", label: blocked ? "Answer" : "Open", url: REMOTE }],
+            ...(link ? { click: link, actions: [{ action: "view", label: blocked ? "Answer" : "Open", url: link }] } : {}),
           }),
         });
       } catch {

@@ -370,6 +370,22 @@
                   "type": "column",
                   "children": [
                     {
+                      "id": "p-ccswap",
+                      "type": "block",
+                      "content": {
+                        "mod": "ccswap-watch",
+                        "props": {
+                          "bare": true
+                        }
+                      },
+                      "size": {
+                        "px": 450
+                      },
+                      "min": 120,
+                      "background": "background",
+                      "radius": 11
+                    },
+                    {
                       "id": "p-files",
                       "type": "block",
                       "content": {
@@ -413,7 +429,7 @@
                         }
                       },
                       "size": {
-                        "px": 434
+                        "px": 310
                       },
                       "min": 120,
                       "hidden": true,
@@ -430,7 +446,7 @@
                         }
                       },
                       "size": {
-                        "px": 633
+                        "px": 717
                       },
                       "min": 120,
                       "hidden": true,
@@ -498,33 +514,17 @@
                         "weight": 1
                       },
                       "min": 120,
+                      "hidden": true,
                       "background": "background",
                       "radius": 11,
                       "padding": [
                         6,
                         4
                       ]
-                    },
-                    {
-                      "id": "p-ccswap",
-                      "type": "block",
-                      "content": {
-                        "mod": "ccswap-watch",
-                        "props": {
-                          "bare": true
-                        }
-                      },
-                      "size": {
-                        "px": 450
-                      },
-                      "min": 120,
-                      "hidden": true,
-                      "background": "background",
-                      "radius": 11
                     }
                   ],
                   "size": {
-                    "px": 721
+                    "px": 338
                   },
                   "min": 280,
                   "max": 900,

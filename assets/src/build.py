@@ -11,13 +11,14 @@ ICONS = {
     "ports": "mods/ports/ports.svg", "github": "mods/github/github.svg", "today": "mods/today/today.svg",
     "music": "mods/now-playing/music.svg", "discord": "my-icons/discord.svg", "accounts": "mods/ccswap-watch/accounts.svg",
 }
-PAGES = {"banner.html": ("banner.png", 1280, 640), "panels.html": ("panels.png", 1280, 490)}
 
 
 def icon(name):
     svg = open(os.path.join(APP, ICONS[name])).read()
     return re.sub(r"<svg ", '<svg class="ic" ', svg, count=1)
 
+
+PAGES = {"banner.html": ("banner.png", 1280, 760)}
 
 for src, (out, w, h) in PAGES.items():
     path = os.path.join(HERE, src)

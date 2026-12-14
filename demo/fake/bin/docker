@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""Stand-in for the docker CLI in the demo: made-up containers for this setup's projects.
+Answers `ps` with any --format template (the fields the panels ask for) and `inspect`."""
+import re, sys
+H = "/Users/demo"
+C = [  # id, name, state, status, ports, compose project, service, project dir
+    ("a1", "bortocall-postgres-1", "running", "Up 3 hours", "0.0.0.0:15432->5432/tcp", "bortocall", "postgres", "~/work/bortocall"),
+    ("a2", "bortocall-redis-1", "running", "Up 3 hours", "0.0.0.0:16379->6379/tcp", "bortocall", "redis", "~/work/bortocall"),
+    ("a3", "bortocall-mailpit-1", "running", "Up 3 hours", "0.0.0.0:18025->8025/tcp", "bortocall", "mailpit", "~/work/bortocall"),
+    ("b1", "vinted-postgres-1", "running", "Up 52 minutes", "0.0.0.0:25432->5432/tcp", "vinted", "postgres", "~/work/vinted"),
+    ("b2", "vinted-minio-1", "exited", "Exited (0) 2 hours ago", "", "vinted", "minio", "~/work/vinted"),
+    ("c1", "microclub-postgres-1", "running", "Up 5 minutes", "0.0.0.0:35432->5432/tcp", "microclub", "postgres", "~/work/microclub"),
+]
+args = sys.argv[1:]
+if args[:1] == ["inspect"]:
+    print("POSTGRES_USER=app\nPOSTGRES_DB=app"); sys.exit(0)
+if args[:1] != ["ps"]:
+    sys.exit(0)
+import os
+home = os.environ.get("HOME", H)
+show_all = "-a" in args
+fmt = args[args.index("--format") + 1] if "--format" in args else "{{.Names}}"
+def value(c, field):
+    i, n, st, status, ports, proj, svc, wd = c
+    f = field.strip()
+    return {".ID": i, ".Names": n, ".State": st, ".Status": status, ".Ports": ports, ".Image": "postgres:17-alpine" if "postgres" in n else svc,
+            '.Label "com.docker.compose.project"': proj, '.Label "com.docker.compose.service"': svc,
+            '.Label "com.docker.compose.project.working_dir"': wd.replace("~", home)}.get(f, "")
+for c in C:
+    if c[2] != "running" and not show_all:
+        continue
+    print(re.sub(r"\{\{(.*?)\}\}", lambda m: value(c, m.group(1)), fmt.encode().decode("unicode_escape")))
