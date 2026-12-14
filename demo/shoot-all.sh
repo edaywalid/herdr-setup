@@ -14,10 +14,10 @@ for s in json.load(sys.stdin)["spaces"]:
 panels() { do_ "logo-tabs.panel-$1"; [ -z "$2" ] || do_ "logo-tabs.panel-add-$2"; sleep 2; }
 shoot() { sh "$here/shoot.sh" "$@"; }
 
-# Overview: an agent at work in bortocall, prayer times and accounts beside it.
-space bortocall; panels today ccswap
-sleep 4
-shoot overview 4
+# Hero (the banner and link preview): an agent at work in bortocall, GitHub and accounts beside it.
+space bortocall; panels github ccswap
+sleep 8
+shoot hero 4
 
 # Docker and Music side by side with the agent, in bortocall.
 panels docker music
@@ -43,5 +43,5 @@ do_ mod.open --name worktrees; shoot worktrees 8; do_ overlay.close
 # Morning recap.
 do_ mod.open --name recap; shoot recap 5; do_ overlay.close
 
-# Back to the overview layout.
-panels today ccswap
+# Back to the hero layout.
+panels github ccswap
