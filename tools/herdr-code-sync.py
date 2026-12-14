@@ -31,7 +31,7 @@ APP = os.path.join(HOME, ".config/herdr-app")
 CACHE = os.path.join(HOME, ".cache/herdr-code-upstream")
 OURS = {
     "ask", "board", "ccswap-watch", "changes-grip", "clickup-tasks", "compose", "move-agent", "db",
-    "docker-watch", "github", "notes", "now-playing", "open-prs",
+    "docker-watch", "github", "notes", "now-playing", "open-path", "open-prs",
     "ports", "recap", "templates", "today", "worktrees",
 }  # our own mods: never replaced
 HELPERS = ("grip.js", "motion.js")  # upstream panel helpers our panels share
@@ -138,9 +138,11 @@ PATCHES = {
     "logo-side/main.js": RUN_MAIN,
     "logo-side/mod.json": RUN_PALETTE,
 }
-# Upstream files we changed a lot (panels Docker/Ports/Today/Music, content-sized panels, fold fixes):
+# Upstream files we changed a lot (panels Docker/Ports/Today/Music, content-sized panels, fold fixes,
+# viewer follows the disk for PDFs/images):
 # a 3-way merge of our live file, the upstream version it came from (tools/sync-base) and the new one.
-MERGED = ("logo-tabs/main.js", "files-grip/main.js", "files-grip/mod.json", "my-toast/main.js")
+MERGED = ("logo-tabs/main.js", "files-grip/main.js", "files-grip/mod.json", "my-toast/main.js",
+          "viewer/main.js")
 BASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sync-base")
 # Our side panels, added to the layout before Accounts when missing: (block id, mod).
 EXTRA_PANELS = (("p-docker", "docker-watch"), ("p-ports", "ports"), ("p-github", "github"), ("p-clickup", "clickup-tasks"), ("p-notes", "notes"), ("p-today", "today"), ("p-music", "now-playing"))

@@ -4,7 +4,7 @@ import { View, div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { exec, props, theme, settings, nextCommand, panes, spaces, run, checking, shared, setShared, window, openOverlay } from "herdr";
 import { kindOf, baseName, pruneCache, iconButton, message } from "./util.js";
-import { openPath, revealPath } from "./sys.js";
+import { openPath, revealPath, stat } from "./sys.js";
 import { TextKind } from "./text.js";
 import { ImageKind } from "./image.js";
 import { PdfKind } from "./pdf.js";
@@ -30,6 +30,15 @@ const firstKind = p => p.view === "diff" ? "gitdiff" : p.view === "commit" ? "co
 // New each time this source loads. A reload keeps the view but stops its tasks and timers,
 // so a copy that sees a different build restarts what it was doing.
 const BUILD = Symbol("build");
+
+// Kinds that read their file once (pictures, PDFs, documents, tables, archives): the view polls the
+// file every second and, once a change has settled, loads the new version and swaps it in, keeping the
+// zoom, page and scroll. Text and Markdown follow the disk themselves; audio and video don't reload mid-play.
+const FOLLOWS_DISK = new Set(["image", "pdf", "csv", "office", "tree", "sqlite", "archive", "font", "hex"]);
+const stampOf = async path => {
+  const r = await stat("%m %z", [path]).catch(() => null);
+  return r?.code === 0 ? r.stdout.trim() : null;
+};
 
 export default class Viewer extends View {
   init(_props, cx) {
@@ -72,6 +81,7 @@ export default class Viewer extends View {
       } catch (e) {
         console.log(`viewer tick: ${e?.message ?? e}`);
       }
+      if (n % 4 === 0) this.followDisk(cx, shown);
       if (shown && this.owed) { this.owed = false; redraw = true; }
       if (redraw) cx.notify();
     });
@@ -120,7 +130,46 @@ export default class Viewer extends View {
   // Loads run as their own task: its cx stays valid across the awaits inside.
   startLoad(cx) {
     const impl = this.impl;
-    cx.spawn(async cx => { await impl.load(cx); impl.loaded = true; cx.notify(); });
+    cx.spawn(async cx => {
+      if (this.path && !this.on && FOLLOWS_DISK.has(this.kind)) impl.stamp = await stampOf(this.path);
+      await impl.load(cx); impl.loaded = true; cx.notify();
+    });
+  }
+
+  // From the clock, once a second: has the file changed on disk since this kind loaded it? A writer
+  // (typst watch, a render, an agent) may still be at it, so it reloads only once two looks agree.
+  followDisk(cx, shown) {
+    const impl = this.impl;
+    if (!shown || !this.path || this.on || !FOLLOWS_DISK.has(this.kind) || !impl?.loaded || impl.dirty || this.diskBusy) return;
+    this.diskBusy = true;
+    cx.spawn(async cx => {
+      try {
+        const st = await stampOf(this.path);
+        if (!st || this.impl !== impl) return;
+        if (impl.stamp === undefined || impl.stamp === null) { impl.stamp = st; return; }
+        if (st === impl.stamp) { this.diskSeen = null; return; }
+        if (this.diskSeen !== st) { this.diskSeen = st; return; }
+        this.diskSeen = null;
+        await this.reloadFromDisk(cx, impl, st);
+      } finally {
+        this.diskBusy = false;
+      }
+    });
+  }
+
+  // Loads the new version beside the shown one, then swaps it in: no "Loading…" flash.
+  async reloadFromDisk(cx, old, st) {
+    const next = new KINDS[this.kind](this);
+    next.stamp = st;
+    if (old.zoom !== undefined) next.zoom = old.zoom;
+    if (this.kind === "pdf") { next.page = old.page ?? 1; next.scroll = old.scroll; next.thumbScroll = old.thumbScroll; }
+    await next.load(cx);
+    if (this.impl !== old) { next.close?.(); return; }
+    next.loaded = true;
+    if (this.kind === "pdf" && next.count && next.page > next.count) next.page = next.count;
+    old.close?.();
+    this.impl = next;
+    cx.notify();
   }
 
   // A pane mod isn't told its pane id. The Files panel names the panes it opens; for any other

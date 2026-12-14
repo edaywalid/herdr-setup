@@ -37,6 +37,9 @@
 /tools/chrome-dock.state
 /mods/logo-side/.sky/
 /mods/now-playing/art/
+/mods/viewer/.cache/
+/mods/viewer/.state/
+/mods/viewer/.bin/
 
 # =============================================================================
 # Compiled binaries, generated typings & OS noise
