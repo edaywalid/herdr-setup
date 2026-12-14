@@ -21,8 +21,6 @@ KEY_ORDER = ["id", "type", "content", "size", "min", "max", "hidden", "backgroun
 # Default sizes per layout file stem (from %f), by node id.
 SIZES = {
     "herdr-setup": {"panel": {"px": 338}, "sidebar": {"px": 287}, "spaces": {"weight": 1.25}, "agents": {"weight": 0.75}},
-    "herdr-glass": {"panel": {"px": 384}, "sidebar": {"px": 198}, "spaces": {"weight": 1}, "agents": {"weight": 1}},
-    "herdr-logos": {"panel": {"px": 338}},
 }
 
 

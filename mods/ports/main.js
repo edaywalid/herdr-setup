@@ -52,7 +52,7 @@ function project(dir) {
   return rel[rel.length - 1] || "other";
 }
 
-// Quick commands for the project you're in: its template's non-agent tabs (templates.json) and the
+// Quick commands for the project you're in: its template's non-agent tabs (projects.json) and the
 // usual package.json scripts of the repo the focused terminal is in. A click runs one in a new tab.
 const SCRIPTS = ["dev", "start", "test", "build", "lint", "typecheck", "storybook"];
 const AGENTS = /^(claude|codex|agy|antigravity|opencode|omp|pi|cursor-agent|gemini)$/;
@@ -175,7 +175,7 @@ export default class Ports extends View {
     // Where to look for package.json scripts: the repo the focused terminal is in, then the template's folders.
     const roots = [];
     try {
-      const tpl = JSON.parse(await readTextFile(`${appHome()}/mods/templates/templates.json`)).projects ?? [];
+      const tpl = JSON.parse(await readTextFile(`${appHome()}/projects.json`)).projects ?? [];
       const proj = tpl.find((x) => inside(expand(x.folder), p.folder) || inside(p.folder, expand(x.folder)));
       for (const tab of proj?.tabs ?? []) {
         if (tab.folder) roots.push(expand(tab.folder));

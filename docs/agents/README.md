@@ -5,12 +5,8 @@ the code (`tools/mod-notes.py`). Read the page before changing a mod; add to its
 person asks for something that must keep working.
 
 - [ask: New agent](ask.md)
-- [board: Agent board](board.md)
 - [ccswap-watch: ccswap-watch](ccswap-watch.md)
-- [changes-grip: changes-grip](changes-grip.md)
 - [clickup-tasks: ClickUp](clickup-tasks.md)
-- [compose: Write](compose.md)
-- [db: Database](db.md)
 - [docker-watch: docker-watch](docker-watch.md)
 - [files-grip: files-grip](files-grip.md)
 - [github: GitHub](github.md)
@@ -32,10 +28,8 @@ person asks for something that must keep working.
 - [notes: Notes](notes.md)
 - [now-playing: Music](now-playing.md)
 - [open-path: Files on screen](open-path.md)
-- [open-prs: open-prs](open-prs.md)
 - [ports: Running](ports.md)
 - [recap: Morning recap](recap.md)
-- [templates: Open project](templates.md)
 - [today: Today](today.md)
 - [video-bar: video-bar](video-bar.md)
 - [viewer: viewer](viewer.md)

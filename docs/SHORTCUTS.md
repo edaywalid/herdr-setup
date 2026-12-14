@@ -11,7 +11,7 @@ Powered by `com.herdr.hotkeys` (Carbon · no Accessibility permission required):
 | Shortcut | Action |
 | :--- | :--- |
 | `⌃⌥Space` | Bring Herdr forward & open **New agent** (`mods/ask`) |
-| `⌃⌥A` | Bring Herdr forward & open **Agent board** (`mods/board`) |
+| `⌃⌥A` | Bring Herdr forward on the agent that **needs you** (blocked first, then finished) |
 
 ---
 
@@ -19,11 +19,8 @@ Powered by `com.herdr.hotkeys` (Carbon · no Accessibility permission required):
 
 | Shortcut | Action | Mod |
 | :--- | :--- | :--- |
-| `⌘⇧A` | **Agent board**: every agent's last message; answer its choices, stop it, or write to it | `board` |
+| `⌘J` | **Who needs you** · the agent waiting on you (oldest first), then the newest finished one | `logo-side` |
 | `⌘⇧N` | **New agent** · launch Claude/Codex/Antigravity, optionally in a fresh worktree (`⌘W` inside modal) | `ask` |
-| `⌘I` | **Write box** · RTL / Arabic-joined & multi-line composer (`⌘↩` sends, `Esc` cancels) | `compose` |
-| `⌥⌘N` | **Open project** · jump to or create a project from `templates.json` | `templates` |
-| `⌥⌘D` | **Database peek** · read-only Postgres schema & query explorer | `db` |
 | `⌥⌘W` | **Worktrees** · inspect & safely clean up merged git worktrees | `worktrees` |
 | `⌘⇧P` | **Command palette** (also opens Morning Recap, Discord, etc.) | `my-palette` |
 | `⌘P` | **Quick Open** file fuzzy finder | `files-grip` |
@@ -75,7 +72,7 @@ Click a panel icon in the top-right tab bar to **solo** that panel (click again 
 | `⌥⇧⌘← ↑ → ↓` | Swap panes |
 | `⌘⇧↩` | Zoom / unzoom active pane |
 | `F2` / `⇧F2` | Rename tab / rename space |
-| `⌘⇧L` | Switch layout (`herdr-setup`, `herdr-glass`, `herdr-logos`) |
+| `⌘⇧L` | Switch layout |
 
 ---
 

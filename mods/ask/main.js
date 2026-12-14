@@ -4,7 +4,7 @@ import { run, props, closeOverlay, theme, checking, spaces, knownAgents, readTex
 import { Entrance, fadeIn } from "./motion.js";
 
 // New agent: type a task, pick the project and the agent, Enter. The agent starts in a new tab of
-// that project's space (made from templates.json when it isn't open) with the task as its first
+// that project's space (made from projects.json when it isn't open) with the task as its first
 // message. Tab / shift-tab: project; ⌘1-9: agent. Opened with ⌘⇧N, or ⌃⌥Space from any app.
 // "Separate worktree" (⌘W) gives the agent its own branch (agent/<task words>) and checkout, made from the
 // remote's latest default branch in Herdr's worktree folder (settings.json worktrees.directory), so
@@ -34,7 +34,7 @@ export default class Ask extends View {
     if (checking()) return;
     cx.spawn(async (cx) => {
       let tpl = [];
-      try { tpl = JSON.parse(await readTextFile(`${appHome()}/mods/templates/templates.json`)).projects ?? []; } catch {}
+      try { tpl = JSON.parse(await readTextFile(`${appHome()}/projects.json`)).projects ?? []; } catch {}
       const list = tpl.map((x) => ({ name: x.name, folder: expand(x.folder) }));
       for (const s of spaces()) {
         if (s.machine || !s.folder || list.some((x) => x.folder === s.folder || s.folder.startsWith(`${x.folder}/`) || x.folder.startsWith(`${s.folder}/`))) continue;

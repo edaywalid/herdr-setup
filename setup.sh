@@ -91,7 +91,7 @@ if (( DO_CONFIGS )); then
   step "Seeding personal config templates"
   pairs=(
     "space-logos.example.json:space-logos.json"
-    "mods/templates/templates.example.json:mods/templates/templates.json"
+    "projects.example.json:projects.json"
     "mods/today/today.example.json:mods/today/today.json"
   )
   for pair in "${pairs[@]}"; do
@@ -242,4 +242,4 @@ if (( DO_CHECK )); then
   fi
 fi
 
-printf "\n${GREEN}${BOLD}Done.${RESET} Next: customize ${BOLD}space-logos.json${RESET}, ${BOLD}mods/templates/templates.json${RESET}, and ${BOLD}mods/today/today.json${RESET}.\n"
+printf "\n${GREEN}${BOLD}Done.${RESET} Next: customize ${BOLD}space-logos.json${RESET}, ${BOLD}projects.json${RESET}, and ${BOLD}mods/today/today.json${RESET}.\n"

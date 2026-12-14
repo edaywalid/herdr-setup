@@ -1,6 +1,0 @@
-{
-  "place": "none",
-  "title": "Agent board",
-  "overlay": { "width": 880, "height": 600 },
-  "palette": [{ "title": "Agent board", "command": "mod.open", "args": { "name": "board" }, "words": "agents board mission control reply approve" }]
-}

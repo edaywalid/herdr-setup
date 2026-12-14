@@ -63,16 +63,13 @@
     "cmd-shift-g": "logo-tabs.panel-changes",
     "cmd-shift-o": "logo-tabs.panel-docker",
     "cmd-shift-u": "logo-tabs.panel-ccswap",
-    "cmd-alt-n": "mod.open:templates",
     "cmd-shift-m": "logo-tabs.panel-music",
     "cmd-alt-space": "now-playing.toggle",
     "cmd-alt-.": "now-playing.next",
     "cmd-alt-,": "now-playing.prev",
-    "cmd-shift-a": "mod.open:board",
     "cmd-shift-n": "mod.open:ask",
-    "cmd-alt-d": "mod.open:db",
-    "cmd-alt-w": "mod.open:worktrees",
-    "cmd-i": "mod.open:compose"
+    "cmd-j": "logo-side.needs-you",
+    "cmd-alt-w": "mod.open:worktrees"
   },
   "terminal": {
     "cmd-f": "terminal.search",

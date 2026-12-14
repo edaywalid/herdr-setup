@@ -21,7 +21,7 @@ for (const m of mods) {
 
 // Kept out of git on purpose (see .gitignore): tokens, personal presets, runtime state.
 const FORBIDDEN = [/(^|\/)token\.txt$/, /remote-token\.txt$/, /ntfy-topic\.txt$/, /\.auth-header$/, /^space-logos\.json$/,
-  /^mods\/templates\/templates\.json$/, /^mods\/today\/today\.json$/, /^(shared|view|window|seen|installed)\.json$/, /^data\//, /^telemetry\//];
+  /^projects\.json$/, /^mods\/today\/today\.json$/, /^(shared|view|window|seen|installed)\.json$/, /^data\//, /^telemetry\//];
 for (const f of tracked) if (FORBIDDEN.some(re => re.test(f))) problems.push(`${f}: must not be tracked`);
 
 for (const f of tracked.filter(f => f.endsWith(".md")))

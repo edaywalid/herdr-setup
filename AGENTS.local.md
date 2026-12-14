@@ -1,7 +1,7 @@
 # Herdr Setup, Agent & Maintainer Notes
 
 This directory (`~/.config/herdr-app`) is the live Herdr Desktop configuration and a Git repository.
-Herdr's shipped built-ins (`frame/`, `icons/`, default `mods/*`, default `layouts/*`), runtime state (`shared.json`, `view.json`, `telemetry/`, `data/`), secrets (`tools/remote-token.txt`, `mods/ccswap-watch/ntfy-topic.txt`), and personal presets (`space-logos.json`, `mods/templates/templates.json`, `mods/today/today.json`) are intentionally gitignored.
+Herdr's shipped built-ins (`frame/`, `icons/`, default `mods/*`, default `layouts/*`), runtime state (`shared.json`, `view.json`, `telemetry/`, `data/`), secrets (`tools/remote-token.txt`, `mods/ccswap-watch/ntfy-topic.txt`), and personal presets (`space-logos.json`, `projects.json`, `mods/today/today.json`) are intentionally gitignored.
 
 **Per-mod notes:** `docs/agents/<mod>.md` (index: `docs/agents/README.md`). Read a mod's page before changing it and
 add to its "Behavior to preserve" when the user asks for something that must keep working. Facts below the marker are
@@ -21,12 +21,11 @@ while an agent worked, mod scripts ~5%. So in our mods:
 
 ## Core Invariants
 
-- **Active layout**: `layouts/herdr-setup.json` (with `obsidian` dark glass + time-of-day tint from `mods/ccswap-watch/wallpaper.js`; pause tint with `touch tools/wallpaper.off`). Alternative layouts: `herdr-glass`, `herdr-logos`. Alternative themes: `aura` (`#15141b`, `#a277ff`), `ayu-glass`, `paper` (light).
+- **Active layout**: `layouts/herdr-setup.json` (with `obsidian` dark glass + time-of-day tint from `mods/ccswap-watch/wallpaper.js`; pause tint with `touch tools/wallpaper.off`). Alternative themes: `aura` (`#15141b`, `#a277ff`), `ayu-glass`, `paper` (light).
 - **Terminal & Arabic/RTL**:
   - Font: `JetBrainsMono Nerd Font Mono`, weights 500/800.
   - `keys.json` `terminal.shift-enter` sends `ESC CR` for newlines in coding agents.
   - `settings.json` `terminal_rtl: true` orders Arabic text right-to-left (cells cannot ligate in Ghostty/Herdr terminals).
-  - **Write box (`mods/compose`, `⌘I`)**: native GPUI textarea (joins Arabic + RTL) that sends to the focused terminal via `hc send`. **Never** send on `submit` or `Escape`: only on `⌘Enter` or the Send button.
 - **Sidebar (`mods/logo-side`)**:
   - Groups spaces by `CODE_ROOTS = ["work", "study"]` in `spaces.js` (also scanned by `tools/worktrees.py`).
   - `detect.js` includes `agy` / `antigravity` in `AGENTS` so the Servers list ignores agent ports. Run `node mods/logo-side/detect.test.mjs` after editing `detect.js`.
@@ -36,7 +35,7 @@ while an agent worked, mod scripts ~5%. So in our mods:
   - Docker, Ports, GitHub, and Notes share `scope.js` (`currentProject()` resolves focused terminal `cwd`, never trusts `space.folder` alone).
   - Files panel has no PRs tab, PRs live in `mods/github` with isolated worktree checkout (`tools/pr-worktree.sh`).
 - **Mods**: all maintained here, no upstream (independent since 2026-12-14; provenance in NOTICE.md). Our own:
-  - `ask`, `board`, `ccswap-watch`, `clickup-tasks`, `compose`, `db`, `docker-watch`, `github`, `notes`, `now-playing`, `open-path`, `ports`, `recap`, `templates`, `today`, `worktrees` (16). The rest (logo-side, logo-tabs, files-grip, viewer, my-*, changes-grip, open-prs, video-bar) began as copies of other code (NOTICE.md) and are now ours to change freely.
+  - `ask`, `ccswap-watch`, `clickup-tasks`, `docker-watch`, `github`, `notes`, `now-playing`, `open-path`, `ports`, `recap`, `today`, `worktrees` (12). The rest (logo-side, logo-tabs, files-grip, viewer, my-*, video-bar) began as copies of other code (NOTICE.md) and are now ours to change freely.
   - `ccswap-watch` stays minimal: one line per limit, thin bar, hover actions only, Dock badge = blocked agent count, optional `ntfy.sh` idle alerts (`phone-alerts.js` sends only program + space name, never terminal text or tokens).
   - `now-playing` checks `pgrep -x Spotify` before `osascript` so it never launches Spotify. It shows synced lyrics from
     lrclib.net beside the cover (only the song's name, artist, album and length are sent; click a line to seek), and has no

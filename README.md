@@ -31,17 +31,17 @@ you; you don't watch them type.
 - **New agent** (`⌘⇧N`, or `⌃⌥Space` from any app): type the task, pick the project and the agent, Enter.
 - **A worktree per task**: switch on *Separate worktree* and the agent gets its own branch and checkout, made from the
   latest `main`, so parallel agents never touch each other's files or yours.
-- **Project templates** (`⌥⌘N`): open a project with its usual tabs (an agent, the dev server) in one go.
 ![New agent: type the task, pick the project and the agent, with Separate worktree on](assets/new-agent.png)
 
 - **Write box** (`⌘I`): a real text box for long prompts and Arabic (joined letters, right to left) that types into
   the agent you're on.
 
 ### Stay in the loop
-- **Agent board** (`⌘⇧A`): every agent, what it last said, and only the buttons that make sense: its own choices
-  when it asks something, *Stop* while it works, a message box otherwise.
-![The Agent board: vinted's agent asks whether to update the snapshots, with its three choices as buttons](assets/board.png)
-
+- **Who needs you** (`⌘J`, or `⌃⌥A` from any app): jumps to the agent waiting on you, then to the newest finished one.
+  Right-click an agent to **Mark unread** or **Settle** it; **Clean up finished agents** (palette) ends the ones that
+  have been done and quiet for half an hour, after showing you the list.
+- **Desktop alerts**: while Herdr is in the back, a macOS notification says which agent needs you or finished; click
+  it to land on that agent (needs `terminal-notifier`).
 - **Smart notifications**: the pop-up shows the agent's actual question or result, with distinct sounds for
   "done" and "needs you".
 - **Your phone**: when you're away, a notification goes to your phone; tap *Answer* to see the agent and reply,
@@ -63,7 +63,7 @@ you; you don't watch them type.
 - **Viewer** for code, Markdown, PDFs, images, CSV and more. PDFs and images reload by themselves when the file
   changes (a `typst watch`, a render, an agent's output). **Files on screen** (`⌥⌘O`, or right-click a terminal)
   lists the files an agent just mentioned, to open in Herdr or the default app.
-- **Docker**, **Files & Changes**, **Notes** per project, **Database peek** (`⌥⌘D`, read-only) and **Worktrees**
+- **Docker**, **Files & Changes**, **Notes** per project and **Worktrees**
   (`⌥⌘W`: see them all, remove merged ones safely).
 
 ![GitHub panel in bortocall: a review request and your PRs with their checks](assets/github.png)
@@ -101,7 +101,7 @@ git clone https://github.com/edaywalid/herdr-setup.git ~/.config/herdr-app
 cd ~/.config/herdr-app && ./setup.sh
 
 # 5. Make it yours: your projects, your city for prayer times, your logos
-open mods/templates/templates.json mods/today/today.json space-logos.json
+open projects.json mods/today/today.json space-logos.json
 ```
 
 Herdr shows its own welcome the first time; click through it and the panels appear on the right.
@@ -112,15 +112,13 @@ Herdr shows its own welcome the first time; click through it and the panels appe
 | Key | Does |
 |---|---|
 | `⌘⇧N` · `⌃⌥Space` | New agent with a task (the second works from any app) |
-| `⌘⇧A` · `⌃⌥A` | Agent board |
 | `⌘]` / `⌘[` | Next / previous agent |
 | `⌘I` | Write box (Arabic, long prompts) |
-| `⌥⌘N` | Open a project from its template |
 | `⌘T` · `⌘N` | New tab · new space |
 | `⌃1`…`⌃9` | Jump to a space |
 | `⌘P` · `⌘⇧F` | Go to a file · search in files |
 | `⌘⇧P` | Command palette: everything is in there |
-| `⌥⌘W` · `⌥⌘D` | Worktrees · Database peek |
+| `⌥⌘W` | Worktrees |
 
 Side panels live as icons in the top-right corner: **click** shows one, click again closes it, **⇧-click** adds it
 below another. Every key is in **[docs/SHORTCUTS.md](docs/SHORTCUTS.md)**.
@@ -130,7 +128,7 @@ below another. Every key is in **[docs/SHORTCUTS.md](docs/SHORTCUTS.md)**.
 ```text
 ~/.config/herdr-app/          this repo is Herdr's own config folder
 ├── layouts/  themes/         the window (herdr-setup layout) and its look (obsidian theme)
-├── mods/                     panels and windows (board, ask, files, viewer, ports, today, …)
+├── mods/                     panels and windows (ask, files, viewer, ports, today, …)
 ├── tools/                    helper scripts: setup checks, worktrees, phone page
 ├── services/                 the three background services (keep awake, phone page, hotkeys)
 ├── docs/                     setup guide, phone, how it works, shortcuts
@@ -140,7 +138,7 @@ below another. Every key is in **[docs/SHORTCUTS.md](docs/SHORTCUTS.md)**.
 └── keys.json · settings.json · programs.json
 ```
 
-Your personal files (`templates.json`, `today.json`, `space-logos.json`) and anything Herdr writes by itself stay out
+Your personal files (`projects.json`, `today.json`, `space-logos.json`) and anything Herdr writes by itself stay out
 of git. Details for maintainers: **[How it works](docs/HOW-IT-WORKS.md)**.
 
 ## Screenshots

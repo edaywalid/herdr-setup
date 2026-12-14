@@ -23,8 +23,6 @@ shoot overview 4
 panels docker music
 shoot docker-music 5
 
-# The Agent board: vinted's agent asks a question with choices.
-do_ mod.open --name board; shoot board 4; do_ overlay.close
 
 # Ports with the project's script buttons, in vinted.
 space vinted; panels ports github

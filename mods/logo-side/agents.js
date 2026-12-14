@@ -2,7 +2,7 @@ import { div, image, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { agents, terminals, panes, focused, spaces, hc, run, shared, setAgentOrder, window, layoutOptions, openOverlay } from "herdr";
 import { railBadge } from "./spaces.js";
-import { workingMark } from "./working.js";
+import { workingMark, markedStatus } from "./working.js";
 
 const rank = { blocked: 4, done: 3, working: 2, idle: 1 };
 const urgency = status => rank[status] ?? 0;
@@ -262,7 +262,9 @@ export class AgentList {
   rows(t, rail, markOf) {
     const all = terminals();
     if (this.persist) this.restorePins(all);
-    const list = agents().map(agent => {
+    const marks = shared("agents.marks");
+    const list = agents().map(a0 => {
+      const agent = marks ? { ...a0, status: markedStatus(a0, marks) } : a0;
       const request = this.pendingPins.get(agent.address);
       if (!request?.visible) return agent;
       if (request.accepted && agent.pinned === request.pinned) {

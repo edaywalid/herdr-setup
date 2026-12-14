@@ -15,9 +15,9 @@ Accounts panel: every ccswap account (Claude Code, Codex, Antigravity) as a card
 
 ## Facts
 
-- **Files:** `account.sh`, `fit.js`, `grip.js`, `main.js`, `mod.json`, `motion.js`, `phone-alerts.js`, `scope.js`, `wallpaper.js`
+- **Files:** `account.sh`, `desktop-alerts.js`, `fit.js`, `grip.js`, `main.js`, `mod.json`, `motion.js`, `phone-alerts.js`, `scope.js`, `wallpaper.js`
 - **Docks:** `none`
-- **Runs:** `agy`, `ioreg`, `test`
+- **Runs:** `agy`, `ioreg`, `osascript`, `test`
 - **Network:** `http:`, `https://api.openai.com/auth`, `https://ntfy.sh`
 - **Reads shared:** `panel.drag`, `panels.collapsed`, `panels.heights`, `panels.wants`
 - **Writes shared:** `panel.drag`, `panel.swap`, `panels.collapsed`, `panels.heights`, `panels.wants`

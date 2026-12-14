@@ -1,6 +1,6 @@
 # ask: New agent
 
-New agent: type a task, pick the project and the agent, Enter. The agent starts in a new tab of that project's space (made from templates.json when it isn't open) with the task as its first message. Tab / shift-tab: project; ⌘1-9: agent. Opened with ⌘⇧N, or ⌃⌥Space from any app. "Separate worktree" (⌘W) gives the agent its own branch (agent/<task words>) and checkout, made from the remote's latest default branch in Herdr's worktree folder (settings.json worktrees.directory), so parallel agents never touch each other's files. In a folder of several repos, pick the repo.
+New agent: type a task, pick the project and the agent, Enter. The agent starts in a new tab of that project's space (made from projects.json when it isn't open) with the task as its first message. Tab / shift-tab: project; ⌘1-9: agent. Opened with ⌘⇧N, or ⌃⌥Space from any app. "Separate worktree" (⌘W) gives the agent its own branch (agent/<task words>) and checkout, made from the remote's latest default branch in Herdr's worktree folder (settings.json worktrees.directory), so parallel agents never touch each other's files. In a folder of several repos, pick the repo.
 
 ## Behavior to preserve
 

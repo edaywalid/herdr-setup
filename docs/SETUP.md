@@ -30,7 +30,7 @@ Everything you need to get this setup running on a Mac, make it yours, and fix w
 | Coding agents: `claude`, `codex`, `agy`, `opencode`… | The agents themselves; New agent offers the ones installed | each agent's installer |
 | **GitHub CLI** (`gh`) | GitHub panel, PR checkout, *Review with an agent*, the morning recap's PRs | `brew install gh && gh auth login` |
 | **ripgrep** (`rg`) | Code search in the Files panel (`⌃⌥F`) | `brew install ripgrep` |
-| **OrbStack** or Docker | Docker panel, containers in Ports, Database peek (it runs `psql` inside the container) | `brew install --cask orbstack` |
+| **OrbStack** or Docker | Docker panel, containers in Ports | `brew install --cask orbstack` |
 | **[ccswap](https://github.com/errhythm/ccswap)** | Accounts panel (usage of Claude, Codex and Antigravity) and switching Claude accounts before a limit. Add your accounts with `ccswap add` | `uv tool install ccswap` (or `pipx install ccswap`) |
 | **Tailscale** | Reaching the phone page from anywhere | `brew install --cask tailscale` |
 | **Discordo** | Discord panel and tab | `go install github.com/ayn2op/discordo@latest` (not in Homebrew) |
@@ -62,7 +62,7 @@ cd ~/.config/herdr-app && ./setup.sh
 
 `./setup.sh` does seven things and is safe to run again:
 
-1. **Personal files**: creates `templates.json`, `today.json` and `space-logos.json` from their `*.example.json`
+1. **Personal files**: creates `projects.json`, `today.json` and `space-logos.json` from their `*.example.json`
    versions, never overwriting ones you already have.
 2. **Your old setup**: from `~/.config/herdr-app.before` it brings back your key bindings (only those whose keys
    this setup leaves free; clashes are listed), and your own mods, layouts and themes whose names are free here.
@@ -82,9 +82,9 @@ layout) or `--check`. Add `--dry-run` to see what it would do.
 
 ## Make it yours
 
-### Your projects: `mods/templates/templates.json`
+### Your projects: `projects.json`
 
-Used by **Open project** (`⌥⌘N`), **New agent** and the ▶ buttons in **Ports**.
+Used by **New agent** and the ▶ buttons in **Ports**.
 
 ```json
 {
@@ -157,5 +157,4 @@ The `herdr-setup` layout uses **obsidian** in dark mode and **paper** in light m
 | `⌃⌥Space` does nothing | `launchctl list \| grep herdr` should list `com.herdr.hotkeys`; rerun `./setup.sh --services` |
 | The phone page doesn't load | Tailscale must be on, on the Mac and the phone; see [PHONE.md](PHONE.md) |
 | The Mac still sleeps | It stays awake only while an agent works (+10 min), and closing the lid always sleeps |
-| Arabic letters look separated in terminals | Terminals can't join Arabic letters; type with the Write box (`⌘I`), read replies on the Agent board |
 | `viewer` fails `doctor --mods` once | It's a big panel; run the check again |

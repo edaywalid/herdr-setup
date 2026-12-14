@@ -154,7 +154,7 @@ head "Setup artifacts & configs"
 [[ -x "$APP/tools/bin/cal-today.sh" ]] && ok "tools/bin/cal-today.sh" "present" || warn "tools/bin/cal-today.sh" "Missing, run ./setup.sh --build"
 [[ -x "$APP/tools/discord-run.sh" ]] && ok "tools/discord-run.sh" "executable" || warn "tools/discord-run.sh" "Missing or not executable"
 
-for cfg in "space-logos.json" "mods/templates/templates.json" "mods/today/today.json"; do
+for cfg in "space-logos.json" "projects.json" "mods/today/today.json"; do
   if [[ -f "$APP/$cfg" ]]; then
     ok "$cfg" "configured"
   else

@@ -14,5 +14,5 @@ Context menus (Herdr's items). Opened as a popup with props { tab: "pane" | "tab
 - **Copy of Herdr's** `menu` (version 0.1.21); see `.claude/skills/herdr-update`.
 - **Docks:** `none`
 - **Runs:** `git`, `sh`
-- **Reads shared:** `viewer.tabs`
+- **Reads shared:** `agents.marks`, `viewer.tabs`
 - **Writes shared:** `tab.close-request`, `tab.rename-request`
