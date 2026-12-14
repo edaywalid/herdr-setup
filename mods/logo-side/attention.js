@@ -65,9 +65,11 @@ export function cleanUp() {
   const list = finished();
   if (!list.length) { notify({ title: "Nothing to clean up", body: "No agent has been finished and quiet for 30 minutes.", level: "info", timeout: 3000 }); return; }
   setShared(CLEAN, list.map((a) => a.address));
-  const names = list.map((a) => `${a.space_name} › ${a.pane_name || a.title || a.address}`);
-  const shown = names.slice(0, 4).join(", ") + (names.length > 4 ? `, and ${names.length - 4} more` : "");
-  openOverlay({ mod: "my-confirm", kind: "dialog", frame: "none", width: 460, height: 190, props: {
+  // Titles can be a whole prompt: a short name each, at most three, so the dialog keeps its buttons in view.
+  const short = (s) => (s.length > 32 ? `${s.slice(0, 31).trimEnd()}…` : s);
+  const names = list.map((a) => short(`${a.space_name} › ${a.pane_name || a.title || a.address}`));
+  const shown = names.slice(0, 3).join(", ") + (names.length > 3 ? ` and ${names.length - 3} more` : "");
+  openOverlay({ mod: "my-confirm", kind: "dialog", frame: "none", width: 460, height: 220, props: {
     title: `End ${list.length} finished agent${list.length === 1 ? "" : "s"}?`,
     detail: `${shown}. Their terminals close; pinned agents and anything working, waiting or unread stay.`,
     confirm: "Clean up", command: { name: "logo-side.clean-up-now" } } });
