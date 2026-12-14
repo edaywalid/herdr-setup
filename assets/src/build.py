@@ -18,6 +18,8 @@ def icon(name):
     return re.sub(r"<svg ", '<svg class="ic" ', svg, count=1)
 
 
+PAGES = {"banner.html": ("banner.png", 1280, 760)}
+
 for src, (out, w, h) in PAGES.items():
     path = os.path.join(HERE, src)
     if not os.path.exists(path):
