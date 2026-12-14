@@ -5,7 +5,7 @@ import { SkyLayer } from "./sky-layer.js";
 import { keepLayoutIndexClean } from "./layout-index.js";
 import { Entrance, popIn, below } from "./motion.js";
 import { SIDEBAR, DEFAULT_SIDEBAR_WIDTH, expanded, findNode, railWidth, sidebarMode, sidebarWidthKey, resizeSidebar, rememberWidth, toggleSidebar, hideSidebar, showSidebar } from "./sidebar.js";
-import { workingMark } from "./working.js";
+import { workingMark, groupStatus } from "./working.js";
 
 
 // Same as the agents mod: drops a status glyph, keeps a leading bracket or quote.
@@ -14,9 +14,18 @@ const TAB_HEIGHT = 35;
 
 // A tab Herdr named (unnamed, or after its program) follows its agent's live
 // title, as the agents list does; a name the person gave stays.
+// An unnamed tab with a plain shell is called after its folder, and its git branch when that is not the default
+// one ("api · feat/login"), so a row of "zsh" tabs tells them apart. Herdr reports both live; nothing is polled.
+function shellName(lead) {
+  const folder = (lead?.cwd ?? "").replace(/\/+$/, "").split("/").pop();
+  if (!folder) return null;
+  const branch = lead.branch && !["main", "master", "develop", "dev"].includes(lead.branch) ? lead.branch : null;
+  return branch ? `${folder} · ${branch}` : folder;
+}
+
 function label(tab, lead) {
   const prog = lead?.program?.name;
-  const base = tab.named ? tab.name : prog ?? "Terminal";
+  const base = tab.named ? tab.name : (lead?.program?.shell && shellName(lead)) || (prog ?? "Terminal");
   if (!lead?.program?.agent) return base;
   const live = clean(lead.title);
   // clean() would strip a path's leading ~ or /: test the title with only its status glyph gone.
@@ -490,7 +499,8 @@ export default class Tabs extends View {
   renderMenu(t) {
     const close = () => closeOverlay(props().overlay);
     const allPanes = panes();
-    const tabs = (spaces().find(s => s.active)?.tabs ?? []).filter(tab => this.menu.ids.includes(tab.id));
+    const tabs = (spaces().find(s => s.active)?.tabs ?? []).filter(tab => this.menu.ids.includes(tab.id))
+      .map(tab => ({ ...tab, status: groupStatus(tab.status, (a) => a.tab === tab.id) }));
     const pick = tab => { close(); run("tab.select", { id: tab.id }); };
     // Near-black panel with hairlines in dark appearances; light ones take the theme's own colours.
     const l = settings().dark
@@ -563,7 +573,7 @@ export default class Tabs extends View {
     const t = theme();
     if (this.menu) return this.renderMenu(t);
     const space = spaces().find(p => p.active);
-    const shown = space?.tabs ?? [];
+    const shown = (space?.tabs ?? []).map(tab => ({ ...tab, status: groupStatus(tab.status, (a) => a.tab === tab.id) }));
     this.sendNewTabsLast();
     const active = shown.findIndex(tab => tab.active);
     const selected = shown[active]?.id;

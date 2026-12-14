@@ -1,5 +1,6 @@
 import { View, div, image, svg } from "gpui-kit";
 import { h_flex, v_flex, ScrollHandle } from "gpui-base";
+import { needsYou, markUnread, settle, unmark, cleanUp, cleanUpNow } from "./attention.js";
 import { agents, checking, keys, layout, machines, nextCommand, openOverlay, props, run, setShared, shared, settings, spaces, theme, updates, window } from "herdr";
 import { Entrance, fadeIn, below, above } from "./motion.js";
 import { SkyPainter } from "./skyview.js";
@@ -35,6 +36,11 @@ export default class SheetSide extends View {
       if (persist) cx.spawn(async cx => {
         for (;;) {
           const command = await nextCommand();
+          if (command === "needs-you") { needsYou(); continue; }
+          if (command === "clean-up") { cleanUp(); continue; }
+          if (command === "clean-up-now") { cleanUpNow(); continue; }
+          const marked = /^(mark-unread|settle|unmark)-(.+)$/.exec(command ?? "");
+          if (marked) { ({ settle, unmark, "mark-unread": markUnread })[marked[1]](marked[2]); cx.notify(); continue; }
           // nest-<child space id>-under-<parent space id>: make a sub-space (scripts; the menu does it by hand).
           const nest = /^nest-(.+)-under-(.+)$/.exec(command ?? "");
           if (nest) { setShared("space.parents", { ...(shared("space.parents") ?? {}), [nest[1]]: nest[2] }); cx.notify(); continue; }

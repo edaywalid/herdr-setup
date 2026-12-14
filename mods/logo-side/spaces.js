@@ -8,7 +8,8 @@ import { v_flex, h_flex } from "gpui-base";
 import { spaces, machines, panes, run, openOverlay, exec, hc, shared, setShared, watchFolder, window, checking, layoutOptions, pickFiles, notify, home } from "herdr";
 import { Logos } from "./logos.js";
 import { Runner } from "./runner.js";
-import { workingMark } from "./working.js";
+import { workingMark, groupStatus } from "./working.js";
+import { pruneMarks } from "./attention.js";
 
 // A picture drawn for the first time paints a frame or two late, with nothing to say when: the sidebar
 // redraws shortly after a new logo appears (or it can stay blank until something else redraws).
@@ -208,6 +209,7 @@ export class SpaceList {
 
   checkNew(cx) {
     this.logos.start(cx);
+    pruneMarks();
     const request = shared("space.logo-request");
     if (request) {
       setShared("space.logo-request", null);
@@ -688,6 +690,7 @@ export class SpaceList {
   }
 
   row({ w, i, g, tree, sub, kids }, t, fill, fromIndex, sp) {
+    w = { ...w, status: groupStatus(w.status, (a) => a.space === w.id) };
     const on = w.active;
     return v_flex()
       .relative()
@@ -759,6 +762,7 @@ export class SpaceList {
   }
 
   compact({ w }, t, fill) {
+    w = { ...w, status: groupStatus(w.status, (a) => a.space === w.id) };
     return railCell(h_flex()
       .id(`space-${w.id}`)
       .relative()

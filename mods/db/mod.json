@@ -1,6 +1,0 @@
-{
-  "place": "none",
-  "title": "Database",
-  "overlay": { "width": 980, "height": 620 },
-  "palette": [{ "title": "Database peek", "command": "mod.open", "args": { "name": "db" }, "words": "database postgres psql tables sql peek" }]
-}

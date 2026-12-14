@@ -65,8 +65,6 @@ flowchart LR
 │
 ├── layouts/
 │   ├── herdr-setup.json          # Primary layout: dark glass + all custom side panels
-│   ├── herdr-glass.json          # Frosted glass alternative layout
-│   └── herdr-logos.json          # Classic logo-sidebar alternative layout
 │
 ├── themes/
 │   ├── obsidian.json             # Neutral dark obsidian glass theme
@@ -78,17 +76,13 @@ flowchart LR
 │
 ├── mods/
 │   ├── ask/                      # New agent launcher + isolated git worktree creation (⌘⇧N)
-│   ├── board/                    # Agent Board mission-control overlay (⌘⇧A)
 │   ├── ccswap-watch/             # Minimal Accounts panel + Dock badge + ntfy alerts + living wallpaper
-│   ├── compose/                  # GPUI RTL Write box for Arabic & long prompts (⌘I)
-│   ├── db/                       # Read-only Postgres database peek (⌥⌘D)
 │   ├── docker-watch/             # OrbStack/Docker containers grouped by compose project
 │   ├── github/                   # Live GitHub PRs panel with 1-click worktree checkout
 │   ├── notes/                    # Per-project scratchpad Markdown notes (data/notes/)
 │   ├── now-playing/              # Spotify mini-player with artwork cache, synced lyrics & media keys
 │   ├── ports/                    # Active local ports & per-project quick-run script chips
 │   ├── recap/                    # Daily morning recap overlay
-│   ├── templates/                # Project workspace templates picker (⌥⌘N)
 │   ├── today/                    # Prayer times (Aladhan API + local fallback) & macOS Calendar
 │   ├── worktrees/                # Safe git worktree manager & merged cleanup (⌥⌘W)
 │   ├── logo-side/                # Sidebar: spaces, agents, ~/work & ~/study grouping + agy detection
@@ -124,4 +118,4 @@ Herdr's shipped ones keep `cloned_from` in their `mod.json` (Herdr's own record)
 `./tools/doctor.sh --mods`: it runs `herdr-app check` on every mod. Where code came from: [NOTICE.md](../NOTICE.md).
 
 ### 4. Zero-Leak Config Separation
-Secrets (`tools/remote-token.txt`, `mods/ccswap-watch/ntfy-topic.txt`) and personal presets (`space-logos.json`, `mods/templates/templates.json`, `mods/today/today.json`) are strictly gitignored. Clean `*.example.json` templates are tracked and seeded automatically by `./setup.sh --configs` without ever overwriting existing files.
+Secrets (`tools/remote-token.txt`, `mods/ccswap-watch/ntfy-topic.txt`) and personal presets (`space-logos.json`, `projects.json`, `mods/today/today.json`) are strictly gitignored. Clean `*.example.json` templates are tracked and seeded automatically by `./setup.sh --configs` without ever overwriting existing files.

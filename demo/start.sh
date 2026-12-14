@@ -15,7 +15,7 @@ mkdir -p "$app/data/logo-tabs" "$app/tools/bin" "$demo/.local/bin" "$demo/.local
 # This setup, installed as a person would, minus everything personal or secret.
 rsync -a --delete \
   --exclude 'ntfy-topic.txt' --exclude 'now-playing/art/' --exclude '.sky/' --exclude '.cache/' \
-  --exclude 'templates/templates.json' --exclude 'today/today.json' \
+  --exclude '/projects.json' --exclude 'today/today.json' \
   "$repo/mods/" "$app/mods/"
 rsync -a "$repo/layouts/" "$app/layouts/" --exclude '.state/'
 rsync -a "$repo/themes/" "$app/themes/"
@@ -23,7 +23,7 @@ rsync -a "$repo/sounds/" "$app/sounds/"
 rsync -a "$repo/my-icons/" "$app/my-icons/"
 cp "$repo/keys.json" "$repo/programs.json" "$app/"
 for f in new-worktree.sh pr-worktree.sh worktrees.py; do cp "$repo/tools/$f" "$app/tools/"; done
-cp "$here/fake/templates.json" "$app/mods/templates/templates.json"
+cp "$here/fake/projects.json" "$app/projects.json"
 cp "$here/fake/today.json" "$app/mods/today/today.json"
 cp "$here/fake/cal-today.sh" "$app/tools/bin/cal-today.sh"
 cp "$here/fake/space-logos.json" "$app/space-logos.json"

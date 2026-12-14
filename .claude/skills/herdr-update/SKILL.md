@@ -37,7 +37,6 @@ Shipped mods live in `defaults/mods/<name>/` upstream. Our copies:
 | `logo-tabs` | `sheet-tabs` |
 | `logo-pane` | `sheet-pane` |
 | `files-grip` | `files` |
-| `changes-grip` | `changes` |
 | `my-menu`, `my-new-menu` | `menu`, `new-menu` |
 | `my-confirm`, `my-prompt`, `my-picker` | `confirm`, `prompt`, `picker` |
 | `my-toast`, `my-worktree`, `my-machine-add` | `toast`, `worktree`, `machine-add` |

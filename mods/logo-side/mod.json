@@ -5,7 +5,25 @@
     "version": "0.1.21"
   },
   "palette": [
-    { "title": "Run or stop project", "command": "logo-side.run-project", "words": "start dev server launch" },
-    { "title": "Sky: show every state", "command": "logo-side.sky-tour", "words": "weather gradient sidebar preview" }
+    {
+      "title": "Run or stop project",
+      "command": "logo-side.run-project",
+      "words": "start dev server launch"
+    },
+    {
+      "title": "Sky: show every state",
+      "command": "logo-side.sky-tour",
+      "words": "weather gradient sidebar preview"
+    },
+    {
+      "title": "Go to the agent that needs you",
+      "command": "logo-side.needs-you",
+      "words": "next waiting blocked attention inbox"
+    },
+    {
+      "title": "Clean up finished agents",
+      "command": "logo-side.clean-up",
+      "words": "close idle settled tidy"
+    }
   ]
 }

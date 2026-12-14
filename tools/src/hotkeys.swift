@@ -1,20 +1,20 @@
-// Herdr hotkeys from any app: ⌃⌥Space opens "New agent", ⌃⌥A the Agent board. Brings Herdr forward
-// and runs the command through `herdr-app do`. Carbon hotkeys need no Accessibility permission.
+// Herdr hotkeys from any app: ⌃⌥Space opens "New agent", ⌃⌥A shows the agent that needs you. Brings Herdr
+// forward and runs the command through `herdr-app do`. Carbon hotkeys need no Accessibility permission.
 // Run by launchd: ~/Library/LaunchAgents/com.herdr.hotkeys.plist
 import Carbon
 import AppKit
 
 let herdrApp = ProcessInfo.processInfo.environment["HOME"]! + "/.local/bin/herdr-app"
-let bindings: [(UInt32, UInt32, String)] = [
-  (UInt32(kVK_Space), UInt32(controlKey | optionKey), "ask"),
-  (UInt32(kVK_ANSI_A), UInt32(controlKey | optionKey), "board"),
+let bindings: [(UInt32, UInt32, [String])] = [
+  (UInt32(kVK_Space), UInt32(controlKey | optionKey), ["mod.open", "--name", "ask"]),
+  (UInt32(kVK_ANSI_A), UInt32(controlKey | optionKey), ["logo-side.needs-you"]),
 ]
 
-func open(_ mod: String) {
+func open(_ command: [String]) {
   NSWorkspace.shared.launchApplication("Herdr")
   let p = Process()
   p.executableURL = URL(fileURLWithPath: herdrApp)
-  p.arguments = ["do", "mod.open", "--name", mod]
+  p.arguments = ["do"] + command
   try? p.run()
 }
 
@@ -32,7 +32,7 @@ for (i, b) in bindings.enumerated() {
   var ref: EventHotKeyRef?
   let hid = EventHotKeyID(signature: OSType(0x48524452), id: UInt32(i))
   let status = RegisterEventHotKey(b.0, b.1, hid, GetApplicationEventTarget(), 0, &ref)
-  if status != noErr { FileHandle.standardError.write("hotkey \(b.2) taken (\(status))\n".data(using: .utf8)!) }
+  if status != noErr { FileHandle.standardError.write("hotkey \(b.2.joined(separator: " ")) taken (\(status))\n".data(using: .utf8)!) }
 }
 NSApplication.shared.setActivationPolicy(.prohibited)
 NSApplication.shared.run()

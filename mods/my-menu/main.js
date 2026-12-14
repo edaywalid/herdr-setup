@@ -5,7 +5,7 @@
 
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { run, props, closeOverlay, openOverlay, theme, keys, window, terminals, spaces, panes, exec, checking, settings, shared, setShared } from "herdr";
+import { run, props, closeOverlay, openOverlay, theme, keys, window, terminals, spaces, panes, agents, exec, checking, settings, shared, setShared } from "herdr";
 import { Entrance, popIn } from "./motion.js";
 import { copyText } from "./sys.js";
 
@@ -39,6 +39,8 @@ function items(p, git) {
       const parent = term?.parent && all.find((t) => t.address === term.parent);
       // Once they go to the program, Shift+right-click still opens this menu.
       const toProgram = term?.labels?.["herdr.right-click"] === "program";
+      // Mark unread / Settle: the agent's dot as the person wants it (logo-side/attention.js).
+      const agent = term && agents().find((a) => a.address === term.address);
       // A terminal shown outside a tab (a layout terminal block, a window) has
       // no pane to split, zoom or close: its pane is the block's id.
       const inTab = panes().some((pane) => pane.pane === tg.pane);
@@ -60,6 +62,9 @@ function items(p, git) {
           : []),
         // The paths this terminal shows (an agent's answer), to open in Herdr or the default app.
         ...(term ? [["Files on screen", "open-path", { terminal: term.address, cwd: term.cwd ?? null }]] : []),
+        ...(agent?.status === "idle" ? [shared("agents.marks")?.[agent.address]?.mark === "unread"
+          ? ["Mark read", `logo-side.unmark-${agent.address}`, {}] : ["Mark unread", `logo-side.mark-unread-${agent.address}`, {}]] : []),
+        ...(agent?.status === "done" ? [["Settle", `logo-side.settle-${agent.address}`, {}]] : []),
         ...(parent ? [[`Send back to ${parent.name || parent.address}`, "terminal.park", { terminal: term.address }]] : []),
         ...(inTab ? [["Close pane", "pane.close", { pane: tg.pane }]] : []),
       ];
@@ -89,6 +94,8 @@ function items(p, git) {
 function menuIcon(command, args) {
   if (command === "copy-path") return "mods/files-grip/i/copy.svg";
   if (command === "open-path") return "mods/files-grip/i/file-symlink.svg";
+  if (command.startsWith("logo-side.settle-")) return "mods/workspace-chrome/check.svg";
+  if (command.startsWith("logo-side.mark-unread-") || command.startsWith("logo-side.unmark-")) return "mods/workspace-chrome/circle-check.svg";
   const name = command.endsWith(".close") ? "x" : command.endsWith(".rename") ? "square-pen" : command.endsWith(".new") ? "plus" : command === "worktree" ? "git-branch" : command === "app.help" ? "terminal" : command === "app.theme" ? "settings" : command === "pane.split" ? (args?.direction === "down" ? "panel-bottom" : "panel-right") : command === "pane.zoom" ? "square" : "terminal";
   return `mods/workspace-chrome/${name}.svg`;
 }
