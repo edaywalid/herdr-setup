@@ -122,8 +122,25 @@ export default class Ports extends View {
             if (l[0] === "p") at = l.slice(1);
             else if (l[0] === "n" && at) dirs[at] = l.slice(1);
           }
+          // Servers an agent started for itself (a preview, a test server) are the agent's business: not listed.
+          const tree = {};
+          try {
+            const all = await exec("/bin/ps", ["-axo", "pid=,ppid=,comm="], { timeout: 5000 });
+            for (const l of all.stdout.split("\n")) {
+              const m = l.trim().match(/^(\d+)\s+(\d+)\s+(.*)$/);
+              if (m) tree[m[1]] = { ppid: m[2], comm: m[3] };
+            }
+          } catch {}
+          const AGENT = /(^|\/)(claude|codex|agy|antigravity|opencode|omp|gemini|cursor-agent|goose|amp)$/i;
+          const byAgent = (pid) => {
+            for (let at = tree[pid]?.ppid, n = 0; at && at !== "1" && n < 40; at = tree[at]?.ppid, n++) {
+              if (AGENT.test(tree[at]?.comm ?? "")) return true;
+            }
+            return false;
+          };
           for (const p of pids) {
             const it = byPid[p], dir = dirs[p] ?? "";
+            if (byAgent(p) || dir.includes("/scratchpad") || /herdr-remote\.py/.test(cmds[p] ?? "")) continue;
             const mine = dir.startsWith(`${home()}/work`) || dir.startsWith(`${home()}/study`) || dir.includes("/scratchpad");
             if (!DEV.test(it.name) && !mine) continue;
             const ports = [...new Set([...it.addrs].map((a) => a.split(":").pop()))].sort((a, b) => a - b);
@@ -263,20 +280,23 @@ export default class Ports extends View {
       .tooltip(it.kind === "docker" ? `${it.name} (Docker)` : `${pretty(it.dir)} · pid ${it.pid}${it.open ? " · reachable from other devices" : ""}`)
       .on_hover((h, cx) => { if (h) this.hot = it.key; else if (this.hot === it.key) this.hot = null; cx.notify(); })
       .on_click(() => this.openUrl(this.url(it)))
+      .when(it.kind === "docker", (el) => el.child(svg("mods/docker-watch/docker.svg").size(12).flex_none().text_color(t.dim)))
       .child(div().w(44).flex_none().text_size(12).font_medium().text_color(it.kind === "docker" ? t.muted : t.accent)
         .child(`:${it.ports[0]}`))
       .child(div().flex_1().min_w(0).truncate().text_size(12).text_color(t.foreground).child(it.what))
       .when(!hot && !asking, (el) => el
         .when(it.ports.length > 1, (r) => r.child(div().flex_none().text_size(11).text_color(t.dim).child(`+${it.ports.length - 1}`)))
-        .when(Boolean(it.open), (r) => r.child(div().flex_none().size(5).rounded(3).bg(t.blocked).opacity(0.8))))
+        .when(Boolean(it.open), (r) => r.child(div().flex_none().px(5).rounded(4).bg(t.raised).text_size(9.5).text_color(t.ansi3)
+          .tooltip("Reachable from other devices on your network (it listens on all addresses)").child("LAN"))))
       .when(hot || asking, (el) => el
         .child(this.icon(t, `cp-${it.key}`, "copy.svg", "Copy URL", (cx) => { cx.write_to_clipboard(this.url(it)); this.note = `Copied ${this.url(it)}`; cx.notify(); cx.timer.after(2000, (cx) => { this.note = null; cx.notify(); }); }))
         .child(this.icon(t, `op-${it.key}`, "open.svg", "Open in your browser", () => this.openUrl(this.url(it))))
-        .child(asking
+        // Only containers can be stopped from here: a process started outside Herdr isn't ours to end.
+        .when(it.kind === "docker", (r) => r.child(asking
           ? h_flex().id(`sure-${it.key}`).h(22).px(8).rounded(6).items_center().bg(t.blocked).cursor_pointer()
             .on_click((_e, cx) => { cx.stop_propagation(); this.stop(cx, it); })
             .child(div().text_size(11).font_medium().text_color(t.background).child("Stop?"))
-          : this.icon(t, `st-${it.key}`, "stop.svg", "Stop", (cx) => this.stop(cx, it))));
+          : this.icon(t, `st-${it.key}`, "stop.svg", "Stop this container (docker stop, data kept)", (cx) => this.stop(cx, it)))));
   }
 
   body() {
@@ -326,7 +346,9 @@ export default class Ports extends View {
         .children(Object.keys(runGroups).sort().map((g) => v_flex().gap(1)
           .child(div().px(6).h(20).text_size(11.5).text_color(t.dim).child(g))
           .children(runGroups[g].map((x) => this.runRow(t, x)))))
-        .when(items.length > 0 && running.length > 0, (el) => el.child(div().px(6).pt(4).text_size(10.5).font_semibold().text_color(t.dim).child("OUTSIDE HERDR")))
+        .when(items.length > 0, (el) => el.child(div().px(6).pt(running.length ? 6 : 0).text_size(10.5).font_semibold().text_color(t.dim)
+          .tooltip("Servers you started outside Herdr's tabs, and Docker containers")
+          .child(running.length ? "OUTSIDE HERDR" : "NOTHING RUNNING IN YOUR TABS · OUTSIDE HERDR:")))
         .when(!items.length && !running.length && this.loading && !this.items.length, (el) => el.child(div().px(6).text_size(12).text_color(t.dim).child("Loading…")))
         .when(!items.length && !running.length && !this.loading, (el) => el.child(div().px(6).text_size(12).text_color(t.dim)
           .child(p ? `Nothing running in ${p.name}` : "Nothing running")))
