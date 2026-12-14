@@ -39,13 +39,16 @@ export class DesktopAlerts {
       const title = a.status === "blocked" ? `${who} needs you` : `${who} finished`;
       const where = [a.space_name, a.pane_name || a.title].filter(Boolean).join(" · ") || "Herdr";
       try {
+        // terminal-notifier exits 3 until macOS allows its notifications: fall back to a plain one then.
+        let shown = false;
         if (notifier) {
-          await exec(notifier, [
+          shown = (await exec(notifier, [
             "-title", title, "-message", where, "-group", `herdr-${a.address}`,
             "-activate", "dev.herdr.app",
             "-execute", `${home()}/.local/bin/herdr-app do agent.focus --terminal ${a.address}`,
-          ], { timeout: 5000 });
-        } else {
+          ], { timeout: 5000 })).code === 0;
+        }
+        if (!shown) {
           await exec("/usr/bin/osascript", ["-e", "on run argv", "-e", "display notification (item 2 of argv) with title (item 1 of argv)",
             "-e", "end run", title, where], { timeout: 5000 });
         }
