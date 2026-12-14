@@ -41,6 +41,8 @@ const parseLrc = (lrc) => {
   }
   return out.sort((a, b) => a.at - b.at);
 };
+const EQ = ["▃▆▄", "▅▃▇", "▇▅▂", "▄▇▅", "▂▄▆", "▆▂▄"];
+
 const hidden = (node, id) => node?.id === id ? Boolean(node.hidden)
   : (node?.children ?? []).reduce((found, c) => found ?? hidden(c, id), undefined);
 
@@ -340,13 +342,12 @@ export default class NowPlaying extends View {
       .when(on === true, (el) => el.relative().child(div().absolute().bottom(3).size(3).rounded(2).bg(t.accent)));
   }
 
-  // Three bars that dance while music plays.
+  // Three bars that dance while music plays: block glyphs stepped natively 4 times a second (.frames). A .loop() on
+  // their height looked smoother but redrew the whole window at 30 fps for as long as music played.
   bars(t, playing) {
-    const bar = (i, period) => div().id(`eq-${i}${playing ? "p" : ""}`).w(2).rounded(1).bg(playing ? t.accent : t.dim)
-      .h(playing ? 8 : 3)
-      .when(playing, (el) => el.loop("height", { from: 3, to: 11, period }));
-    return h_flex().h(12).gap(2).items_end().flex_none()
-      .child(bar(0, 700)).child(bar(1, 520)).child(bar(2, 860));
+    const box = h_flex().h(12).items_end().flex_none().text_size(11).line_height(12);
+    if (!playing) return box.text_color(t.dim).child("▁▁▁");
+    return box.text_color(t.accent).child(div().frames(EQ, 250).child(EQ[0]));
   }
 
   body() {

@@ -13,7 +13,7 @@ Same as the agents mod: drops a status glyph, keeps a leading bracket or quote.
 
 ## Facts
 
-- **Files:** `layout-index.js`, `main.js`, `mod.json`, `motion.js`, `sidebar.js`, `sky-layer.js`
+- **Files:** `layout-index.js`, `main.js`, `mod.json`, `motion.js`, `sidebar.js`, `sky-layer.js`, `working.js`
 - **Copy of Herdr's** `sheet-tabs` (version 0.1.21); see `.claude/skills/herdr-update`.
 - **Docks:** `none`
 - **Runs:** `git`

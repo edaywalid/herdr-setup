@@ -7,6 +7,18 @@ Herdr's shipped built-ins (`frame/`, `icons/`, default `mods/*`, default `layout
 add to its "Behavior to preserve" when the user asks for something that must keep working. Facts below the marker are
 generated: run `python3 tools/mod-notes.py` after changing a mod (CI checks it).
 
+## Smoothness
+
+Every redraw of any mod redraws the whole window. Measured 2026-12-14 with `sample`: drawing was ~18% of the main thread
+while an agent worked, mod scripts ~5%. So in our mods:
+
+- No `.loop()` and no `.spin()` on anything shown for long (working agents, music, running programs). Step with
+  `.frames([...], 250)` (see `working.js`). `npm run check` fails on `.loop(` in our mods.
+- `cx.notify()` from a timer only when the shown text changes (`today` redraws once a minute) and only while the
+  panel is shown and the window visible.
+- Profile: `sample <Herdr pid> 10 -file out.txt`, then bucket the main thread (display_link_frame = drawing,
+  scheduler = mod timers, call_render = mod render).
+
 ## Core Invariants
 
 - **Active layout**: `layouts/herdr-setup.json` (with `obsidian` dark glass + time-of-day tint from `mods/ccswap-watch/wallpaper.js`; pause tint with `touch tools/wallpaper.off`). Alternative layouts: `herdr-glass`, `herdr-logos`. Alternative themes: `aura` (`#15141b`, `#a277ff`), `ayu-glass`, `paper` (light).

@@ -13,7 +13,7 @@ TODO: what it is, in one paragraph.
 
 ## Facts
 
-- **Files:** `.sky-v1.js`, `agents.js`, `detect.js`, `detect.test.mjs`, `logos.js`, `main.js`, `menus.js`, `mod.json`, `motion.js`, `png.js`, `runner.js`, `servers.js`, `sidebar.js`, `sky-layer.js`, `sky.js`, `sky.test.mjs`, `skyview.js`, `spaces.js`, `sys.js`
+- **Files:** `.sky-v1.js`, `agents.js`, `detect.js`, `detect.test.mjs`, `logos.js`, `main.js`, `menus.js`, `mod.json`, `motion.js`, `png.js`, `runner.js`, `servers.js`, `sidebar.js`, `sky-layer.js`, `sky.js`, `sky.test.mjs`, `skyview.js`, `spaces.js`, `sys.js`, `working.js`
 - **Copy of Herdr's** `sheet-side` (version 0.1.21); see `.claude/skills/herdr-update`.
 - **Docks:** `none`
 - **Runs:** `bash`, `docker`, `find`, `git`, `lsof`, `ps`, `sh`

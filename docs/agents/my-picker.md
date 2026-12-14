@@ -10,7 +10,7 @@ Go to a tab (⌘K): a copy of the shipped picker, drawn as the near-black card o
 
 ## Facts
 
-- **Files:** `fuzzy.js`, `main.js`, `main.test.mjs`, `mod.json`, `motion.js`
+- **Files:** `fuzzy.js`, `main.js`, `main.test.mjs`, `mod.json`, `motion.js`, `working.js`
 - **Docks:** `none`
 - **Reads shared:** `space.colors`, `space.logos`
 - **Writes shared:** `space.colors`, `tab.close-request`

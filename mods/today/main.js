@@ -1,6 +1,6 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { exec, theme, window, checking, appHome, home, readTextFile, writeTextFile, run, spaces, notify } from "herdr";
+import { exec, theme, window, checking, appHome, home, readTextFile, writeTextFile, run, spaces, notify, layout } from "herdr";
 import { panelGrip, panelTitle, isCollapsed, collapsedPanel, panelFade } from "./grip.js";
 import { fit } from "./fit.js";
 
@@ -46,6 +46,9 @@ function prayerTimes(date, p) {
   return hours.map((h, i) => Math.round(fix(h * 60, 24 * 60) + (off[NAMES[i].toLowerCase()] ?? 0)));
 }
 
+// Whether the layout block `id` is hidden: undefined when the layout has no such block.
+const hidden = (node, id) => node?.id === id ? Boolean(node.hidden)
+  : (node?.children ?? []).reduce((found, c) => found ?? hidden(c, id), undefined);
 const hhmm = (min) => `${String(Math.floor(min / 60) % 24).padStart(2, "0")}:${String(Math.floor(min % 60)).padStart(2, "0")}`;
 const clockOf = (ms) => { const d = new Date(ms); return hhmm(d.getHours() * 60 + d.getMinutes()); };
 const left = (ms) => {
@@ -65,7 +68,15 @@ export default class Today extends View {
     this.told = {}; // alerts already given, by key
     if (checking()) return;
     this.load(cx);
-    cx.timer.every(1000, (cx) => { if (window()?.visible !== false) cx.notify(); this.alerts(cx); });
+    // Every redraw of a mod redraws the whole window, so redraw only when the text would change: once a minute,
+    // and every second only in the last minute before a prayer (the countdown shows seconds then).
+    cx.timer.every(1000, (cx) => {
+      this.alerts(cx);
+      if (window()?.visible === false || hidden(layout(), "p-today") !== false) return;
+      const now = new Date(), minute = Math.floor(now.getTime() / 60000);
+      const next = this.prayers(now)?.next?.at;
+      if (minute !== this.drawnMinute || (next && next - now.getTime() < 61000)) { this.drawnMinute = minute; cx.notify(); }
+    });
     cx.timer.every(5 * 60 * 1000, (cx) => this.load(cx));
   }
 

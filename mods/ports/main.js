@@ -255,7 +255,7 @@ export default class Ports extends View {
       .hover((s) => s.bg(t.hover)).tooltip(`${x.title || x.program?.name} · ${(x.cwd ?? "").replace(home(), "~")}`)
       .on_hover((h, cx) => { this.hot = h ? key : this.hot === key ? null : this.hot; cx.notify(); })
       .on_click(() => run("pane.focus", { pane: x.pane }))
-      .child(div().size(6).flex_none().rounded(3).bg(t.ansi2).loop("opacity", { from: 0.45, to: 1, period: 1600 }))
+      .child(div().size(6).flex_none().rounded(3).bg(t.ansi2)) // static: a native .loop() redraws the whole window at 30 fps
       .child(v_flex().flex_1().min_w(0)
         .child(div().truncate().text_size(12).text_color(t.foreground).child(label))
         .child(div().truncate().text_size(10.5).text_color(t.dim).child(x.program?.name ?? "")))
