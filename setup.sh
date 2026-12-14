@@ -105,6 +105,11 @@ if (( DO_CONFIGS )); then
     fi
   done
   run_cmd mkdir -p "$APP/data/notes"
+  # Layouts are committed without this machine's state (open panels, drag sizes, terminal addresses).
+  if git -C "$APP" rev-parse --git-dir >/dev/null 2>&1; then
+    note "${CYAN}git${RESET}    layout filter (tools/layout-clean.py)"
+    run_cmd git -C "$APP" config filter.herdr-layout.clean "python3 tools/layout-clean.py %f"
+  fi
 fi
 
 # -----------------------------------------------------------------------------
