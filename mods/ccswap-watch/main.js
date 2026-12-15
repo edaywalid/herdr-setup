@@ -372,7 +372,7 @@ export default class CcswapWatch extends View {
   section(t, p) {
     const meta = PROVIDERS[p.id] ?? { title: p.label ?? p.id, icon: null };
     const accounts = p.accounts ?? [];
-    const ambiguous = /backend is ambiguous/.test(p.error ?? "");
+    const ambiguous = /backend is ambiguous|fallback file conflict/.test(p.error ?? "");
     return v_flex().gap(6)
       .child(h_flex().gap(7).items_center().px(6).h(22)
         .when(Boolean(meta.icon), (el) => el.child(image(meta.icon).size(12).flex_none()))

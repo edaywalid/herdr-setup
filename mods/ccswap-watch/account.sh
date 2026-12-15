@@ -8,13 +8,15 @@ action=$1 provider=$2 num=$3
 CC="$HOME/.local/bin/ccswap"
 AGY_FILE="$HOME/.gemini/antigravity-cli/antigravity-oauth-token"
 
-# Antigravity can leave an identical copy of its Keychain login in a file; ccswap then refuses
-# to pick one ("backend is ambiguous"). Only the identical case says that, so moving the file
-# aside loses nothing: the Keychain keeps the same login.
+# Antigravity's login also writes a copy of its Keychain login to a file. ccswap then refuses to
+# pick one: "backend is ambiguous" when the copies match, "Keychain and fallback file conflict"
+# when the tokens differ (same login, written seconds apart). The Keychain copy is the one
+# Antigravity uses, so the file is moved aside, under a dated name so older backups stay.
 fix_agy() {
-  if [ -f "$AGY_FILE" ] && "$CC" agy status 2>&1 | grep -q 'backend is ambiguous'; then
-    mv "$AGY_FILE" "$AGY_FILE.ccswap-bak"
-    echo "Moved Antigravity's duplicate token file aside (kept as $AGY_FILE.ccswap-bak)."
+  if [ -f "$AGY_FILE" ] && "$CC" agy status 2>&1 | grep -qE 'backend is ambiguous|fallback file conflict'; then
+    local bak="$AGY_FILE.ccswap-bak-$(date +%Y%m%d-%H%M%S)"
+    mv "$AGY_FILE" "$bak"
+    echo "Moved Antigravity's extra token file aside (kept as $bak)."
   fi
 }
 
@@ -34,8 +36,9 @@ case "$action:$provider" in
   fix:agy)       fix_agy; "$CC" agy status ;;
   *) echo "usage: account.sh add|remove|fix <claude|codex|agy> [number]"; exit 2 ;;
 esac
-status=$?
+# zsh reserves $status, so the exit code goes in rc.
+rc=$?
 echo
-[ $status -eq 0 ] && echo "Done. The Accounts panel updates within a few seconds; you can close this tab." \
-                  || echo "That didn't finish (exit $status). Nothing else was changed."
-exit $status
+[ $rc -eq 0 ] && echo "Done. The Accounts panel updates within a few seconds; you can close this tab." \
+                  || echo "That didn't finish (exit $rc). Nothing else was changed."
+exit $rc
