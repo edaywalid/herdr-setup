@@ -11,6 +11,7 @@ iOS simulators, Android emulators and connected phones in a side panel, with a l
   - `herdr-app do devices.open-<device>` (name, UDID, serial or AVD) starts a device if needed and shows its screen. The device list must be showing.
   - Clicking a running row shows its screen (upstream only selects it); the user could not find the monitor icon.
   - Split (the bar's first icon, or `devices.split`) moves the viewer into a pane of the shown tab with `terminal.keep` and frees the panel, so several devices show side by side. Labels `devices.name` and `devices.port` let `logo-pane` name the pane and draw Home, Lock and Rotate. `devices.back` is Back.
+  - `reload`: a read of the list older than 60 s no longer blocks the next ones, and opening a started device's screen is not awaited inside it. On 2026-12-23, at a load near 100, the list stood still for ten minutes ("booting…" on a booted simulator, a deleted one still listed).
   - `runApart` in `screen-term.mjs`: stream helpers start in their own session. Their interactive shell took over the viewer's terminal, which closed the screen on every cold start.
 - Known: a device that shuts down while its screen is open can leave the last picture until Back.
 - The upstream test "commands are argument lists" fails by design (it expects the boot windows).

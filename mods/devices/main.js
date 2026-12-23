@@ -25,6 +25,7 @@ function panelHidden() {
 const wantScreen = (d) => setShared("devices.autoscreen", { key: deviceKey(d), at: Date.now() });
 // "iPhone 17", "iphone-17", a UDID, a serial or an AVD name.
 const slug = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const READ_STUCK_MS = 60000; // simctl and adb are given up after 30 s
 const MENU_ROW = 30, MENU_DIVIDER = 9;
 
 // Per-copy conveniences (the last list, the folds); never required.
@@ -206,13 +207,24 @@ class Panel {
   // A reload asked for during one runs right after it.
   reload(cx, which, shown = false) {
     const s = this.parts[which];
-    if (s.loading) { s.again = true; return; }
+    // herdr-setup: a read that never ends must not block the next ones for good (seen under heavy load: the list stood
+    // still for ten minutes, Refresh included). After READ_STUCK_MS another takes over and the old one's result is dropped.
+    if (s.loading && Date.now() - s.since < READ_STUCK_MS) { s.again = true; return; }
+    const run = s.run = (s.run ?? 0) + 1, current = () => s.run === run;
     s.loading = true;
+    s.since = Date.now();
     if (shown) this.spinning++;
     cx.spawn(async (cx) => {
       try {
         const prev = this[which] && this.rows(which), before = JSON.stringify(this[which]);
-        do { s.again = false; this[which] = await (which === "ios" ? loadIos() : loadAndroid()); } while (s.again);
+        // Twice at most: a booting simulator asks for reads faster than a busy Mac answers them.
+        for (let i = 0; i < 2; i++) {
+          s.again = false;
+          const read = await (which === "ios" ? loadIos() : loadAndroid());
+          if (!current()) return;
+          this[which] = read;
+          if (!s.again) break;
+        }
         s.quiet = JSON.stringify(this[which]) === before ? (s.quiet ?? 0) + 1 : 0;
         // MCP drives simulators and iPhones only: one ps per iOS read.
         if (which === "ios") {
@@ -229,10 +241,10 @@ class Panel {
         const nextUsed = updateUsed(used, which, prev, this.rows(which), this.refreshedAt, complete);
         if (JSON.stringify(nextUsed) !== JSON.stringify(used)) setShared("devices.used", nextUsed);
         store.set("cache", { ios: this.ios, android: this.android, at: this.refreshedAt }, NO_APPS);
-        await this.settle();
+        await this.settle(cx);
       } finally {
-        s.loading = false;
         if (shown) this.spinning--;
+        if (current()) s.loading = false;
         cx.notify();
       }
     });
@@ -250,7 +262,7 @@ class Panel {
   // Ends the booting / stopping phases that got where they were going, and an
   // AVD launch whose emulator exited (toasting the last line it printed). An
   // erase's wipe that booted is stopped; one past three minutes is given up.
-  async settle() {
+  async settle(cx) {
     const pending = shared("devices.pending") ?? {};
     if (!Object.keys(pending).length) return;
     const byKey = new Map(this.devices().map((d) => [deviceKey(d), d]));
@@ -276,9 +288,12 @@ class Panel {
     setShared("devices.autoscreen", null);
     const d = byKey.get(want.key);
     if (d?.state !== "on" || Date.now() - want.at > 180000) return;
-    // "Booted" comes before the simulator can be streamed: wait for the rest of its start.
-    if (d.kind === "sim") await exec("xcrun", ["simctl", "bootstatus", d.id], { timeout: 150000 }).catch(() => null);
-    if (!panelHidden() && !this.showing) { this.showing = true; try { await showScreen(d); } finally { this.showing = false; } }
+    // On its own, not awaited: this runs inside a read of the list, which would stand still until the screen is up.
+    cx.spawn(async () => {
+      // "Booted" comes before the simulator can be streamed: wait for the rest of its start.
+      if (d.kind === "sim") await exec("xcrun", ["simctl", "bootstatus", d.id], { timeout: 150000 }).catch(() => null);
+      if (!panelHidden() && !this.showing) { this.showing = true; try { await showScreen(d); } finally { this.showing = false; } }
+    });
   }
 
   act(action, d, cx) {
