@@ -23,6 +23,9 @@ for (const m of mods) {
 const FORBIDDEN = [/(^|\/)token\.txt$/, /remote-token\.txt$/, /ntfy-topic\.txt$/, /\.auth-header$/, /^space-logos\.json$/,
   /^projects\.json$/, /^mods\/today\/today\.json$/, /^(shared|view|window|seen|installed)\.json$/, /^data\//, /^telemetry\//];
 for (const f of tracked) if (FORBIDDEN.some(re => re.test(f))) problems.push(`${f}: must not be tracked`);
+// Anything .gitignore excludes (the viewer's cache holds pictures of opened files) must not be tracked either.
+for (const f of execFileSync("git", ["ls-files", "-ci", "--exclude-standard"], { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean))
+  if (!FORBIDDEN.some(re => re.test(f))) problems.push(`${f}: ignored by .gitignore, must not be tracked`);
 
 for (const f of tracked.filter(f => f.endsWith(".md")))
   if (readFileSync(join(root, f), "utf8").includes("\u2014")) problems.push(`${f}: has an em dash`);
