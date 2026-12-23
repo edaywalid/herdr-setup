@@ -39,6 +39,7 @@ services that make running three or four agents in parallel feel calm instead of
 - **New agent** (`⌘⇧N`, or `⌃⌥Space` from any app): type the task, pick the project and the agent, Enter.
 - **A worktree per task**: switch on *Separate worktree* and the agent gets its own branch and checkout, made from
   the latest `main`, so parallel agents never touch each other's files or yours.
+- **Sub-agents**: the ones Claude Code starts by itself show under their agent, with what each is doing.
 - **Worktrees** (`⌥⌘W`): see them all, remove merged ones safely.
 
 ### 🔔 Stay in the loop
@@ -68,6 +69,10 @@ services that make running three or four agents in parallel feel calm instead of
 
 - **Ports**: the dev servers and containers running for the project you're in, with ▶ buttons for its scripts.
 - **Docker**, **Files & Changes** and **Notes** per project.
+- **Devices**: iOS simulators, Android emulators and connected phones. Start one and its live screen opens in the side
+  panel; the split icon puts several side by side. From [herdr-devices](https://github.com/ernestjsf/herdr-devices);
+  needs Xcode or the Android SDK, and downloads `serve-sim` from npm for iOS screens.
+- **Show & hide** (Settings, or right-click a panel icon): a checklist of panels, sidebar parts and reminders.
 - **Accounts**: Claude and Codex usage limits, and an automatic switch to another Claude account before you hit one.
 - **Today**: prayer times with the next one highlighted, your calendar and your courses.
 - **Music** (Spotify), **Discord** (through [Discordo](https://github.com/ayn2op/discordo)), and a frosted dark theme

@@ -20,6 +20,7 @@ export class SkyLayer {
   }
 
   render(cx, left, top) {
+    if ((shared("setup.hidden") ?? []).includes("sky")) return null;
     const sky = shared(KEY);
     if (!sky?.file || !sky.width) return null;
     const pic = { file: sky.file, width: sky.width, height: sky.height };

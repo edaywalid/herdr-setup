@@ -52,16 +52,19 @@ function mix(background, foreground, weight) {
 }
 
 // Source Control is a mode of the Files panel.
-const PANELS = ["files", "notes", "docker", "ports", "github", "clickup", "today", "music", "discord", "ccswap"];
+const PANELS = ["files", "notes", "docker", "ports", "devices", "github", "clickup", "today", "music", "discord", "ccswap"];
 // A folded panel (shared "panels.collapsed", set by the panel's title) keeps only its title line: the
 // panels' grip.js COLLAPSED_HEIGHT. PANEL_MIN is the layout's min height for an open panel.
 const COLLAPSED_HEIGHT = 34, PANEL_MIN = 120;
 // The column's width for each panel on top until it is dragged: narrow for widgets, wider for lists.
-const PANEL_WIDTHS = { files: 340, changes: 340, notes: 320, docker: 320, ports: 300, github: 360, today: 300, music: 300, discord: 480, clickup: 340, ccswap: 320 };
+const PANEL_WIDTHS = { files: 340, changes: 340, notes: 320, docker: 320, ports: 300, devices: 380, github: 360, today: 300, music: 300, discord: 480, clickup: 340, ccswap: 320 };
 // Panels that show a program running in a background terminal (hc name = the panel id, no tab): its argv.
 const TERM_PANELS = {
   discord: (h) => [`${h}/.config/herdr-app/tools/discord-run.sh`],
 };
+// What Settings > Show & hide has unchecked: panel ids, and other things' ids (shared "setup.hidden").
+const hiddenThings = () => shared("setup.hidden") ?? [];
+const openShowHide = () => openOverlay({ mod: "my-settings", kind: "dialog", frame: "none", width: 820, props: { frameless: true, section: "show" } });
 const collapsedPanels = () => shared("panels.collapsed") ?? [];
 // A size someone dragged is kept as a "click" that outranks layout.set: resizing records the new one.
 const resizeAll = (column) => {
@@ -105,6 +108,15 @@ export default class Tabs extends View {
     if (!checking()) cx.spawn(async cx => {
       for (;;) {
         const c = await nextCommand();
+        if (c === "show-hide") { openShowHide(); continue; }
+        // hide-<id>, show-<id>: what Settings > Show & hide does (scripts and agents).
+        const vis = /^(hide|show)-(.+)$/.exec(c);
+        if (vis) {
+          const rest = hiddenThings().filter(id => id !== vis[2]);
+          setShared("setup.hidden", vis[1] === "hide" ? [...rest, vis[2]] : rest);
+          cx.notify();
+          continue;
+        }
         if (c === "sidebar") { toggleSidebar(); cx.notify(); continue; }
         // ⌘⇧E, ⌘⇧F, ⌃⇧G: the Files panel in that mode, opened if it's off.
         // Pull requests are the GitHub panel's now (the Files panel has no PRs tab).
@@ -183,6 +195,7 @@ export default class Tabs extends View {
   // A click shows only that panel (again: closes the column). With add (⇧-click) it joins the panels
   // already shown, at the bottom, or leaves them. Opening a folded panel unfolds it.
   toggle(id, add = false) {
+    if (hiddenThings().includes(id)) return;
     const shown = this.open.filter((x) => this.enabledNow?.includes(x) ?? true);
     const at = this.open.indexOf(id);
     if (add) {
@@ -595,7 +608,7 @@ export default class Tabs extends View {
       this.selectedIndex = active;
       if (active >= 0) this.scroll.scroll_to_item(active);
     }
-    const enabled = [...(shared("workspace.panels") ?? ["files"]).filter(id => PANELS.includes(id)), "notes", "docker", "ports", "github", "clickup", "today", "music", "discord", "ccswap"];
+    const enabled = [...(shared("workspace.panels") ?? ["files"]).filter(id => PANELS.includes(id)), "notes", "docker", "ports", "devices", "github", "clickup", "today", "music", "discord", "ccswap"].filter(id => !hiddenThings().includes(id));
     const windows = w?.platform === "windows";
     const rowWidth = (this.rowWidth ?? Infinity) / settings().zoom;
     const captions = w?.buttons ? 3 * (windows ? 28 : 22) + 2 * 8 + 16 : 0;
@@ -615,6 +628,8 @@ export default class Tabs extends View {
     const panelIcons = panelLabels || tabRoom >= 110 + iconWidths;
     const tabWidth = tabRoom - (panelLabels ? panelWidths : panelIcons ? iconWidths : 0);
     const narrowTab = tabWidth < 145;
+    // A title gets an even share of the row (icon, close button and gaps are about 75), within reason.
+    const titleRoom = Number.isFinite(tabWidth) ? Math.max(170, Math.min(340, tabWidth / Math.max(1, shown.length) - 75)) : 170;
 
     const stop = (_e, cx) => cx.stop_propagation();
     // Popups open from the control that was pressed: its bounds, kept from the press for the click.
@@ -661,7 +676,7 @@ export default class Tabs extends View {
         .when(Boolean(file?.icon), el => el.child(div().flex_none().opacity(c.active ? 1 : 0.6).child(image(file.icon).size(14))))
         .when(!file && Boolean(program?.icon), el => el.child(div().flex_none().opacity(c.active ? 1 : 0.6)
           .child(program.tint ? svg(program.icon).size(14).text_color(ink) : image(program.icon).size(14))))
-        .child(div().min_w(0).max_w(170).truncate().when(Boolean(file?.preview), el => el.italic()).child(name))
+        .child(div().min_w(0).max_w(titleRoom).truncate().when(Boolean(file?.preview), el => el.italic()).child(name))
         .when(!squeeze && Boolean(c.zoomed), el => el.child(svg("mods/pane/unzoom.svg").size(12).flex_none().text_color(t.muted)))
         .on_hover((hovered, cx) => {
           if (hovered) this.hoverTab = c.id;
@@ -723,9 +738,10 @@ export default class Tabs extends View {
     const panelButton = (id, label, icon) => {
       const on = visible.includes(id);
       return h_flex().id(`panel-${id}`).h(28).w(30).flex_none().items_center().justify_center().rounded(8)
-        .accessibility_label(label).tooltip(on ? `${label} · click to close, ⇧-click to add another` : `${label} · ⇧-click to add below`)
+        .accessibility_label(label).tooltip(on ? `${label} · click to close, ⇧-click to add another, right-click to choose icons` : `${label} · ⇧-click to add below, right-click to choose icons`)
         .bg(on ? t.selected : "#00000000")
         .hover(s => s.bg(on ? t.selected : t.hover)).on_mouse_down("left", stop)
+        .on_mouse_down("right", (_e, cx) => { cx.stop_propagation(); openShowHide(); })
         .on_click((e, cx) => { this.toggle(id, Boolean(e.modifiers?.shift)); cx.notify(); })
         .child(svg(icon).size(15).text_color(on ? t.foreground : t.dim));
     };
@@ -764,6 +780,7 @@ export default class Tabs extends View {
         .when(panelIcons && enabled.includes("notes"), el => el.child(panelButton("notes", "Notes", "mods/notes/notes.svg")))
         .when(panelIcons && enabled.includes("docker"), el => el.child(panelButton("docker", "Docker", "mods/docker-watch/docker.svg")))
         .when(panelIcons && enabled.includes("ports"), el => el.child(panelButton("ports", "Running", "mods/ports/activity.svg")))
+        .when(panelIcons && enabled.includes("devices"), el => el.child(panelButton("devices", "Devices", "mods/devices/icons/smartphone.svg")))
         .when(panelIcons && enabled.includes("github"), el => el.child(panelButton("github", "GitHub", "mods/github/github.svg")))
         .when(panelIcons && enabled.includes("clickup"), el => el.child(panelButton("clickup", "ClickUp", "mods/clickup-tasks/clickup.svg")))
         .when(panelIcons && enabled.includes("today"), el => el.child(panelButton("today", "Today", "mods/today/today.svg")))

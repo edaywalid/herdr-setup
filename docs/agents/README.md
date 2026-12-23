@@ -7,6 +7,7 @@ person asks for something that must keep working.
 - [ask: New agent](ask.md)
 - [ccswap-watch: ccswap-watch](ccswap-watch.md)
 - [clickup-tasks: ClickUp](clickup-tasks.md)
+- [devices: Devices](devices.md)
 - [docker-watch: docker-watch](docker-watch.md)
 - [files-grip: files-grip](files-grip.md)
 - [github: GitHub](github.md)

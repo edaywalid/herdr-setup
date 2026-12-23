@@ -438,6 +438,20 @@
                       "radius": 11
                     },
                     {
+                      "id": "p-devices",
+                      "type": "block",
+                      "content": {
+                        "mod": "devices"
+                      },
+                      "size": {
+                        "weight": 1
+                      },
+                      "min": 120,
+                      "hidden": true,
+                      "background": "background",
+                      "radius": 11
+                    },
+                    {
                       "id": "p-github",
                       "type": "block",
                       "content": {

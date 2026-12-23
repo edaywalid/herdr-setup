@@ -146,7 +146,7 @@ export class SkyPainter {
   }
 
   update(cx) {
-    if (!this.width) return;
+    if (!this.width || (shared("setup.hidden") ?? []).includes("sky")) return;
     cx.spawn(async cx => {
       if (!this.tour) await this.refreshWeather();
       const state = { ...this.wanted(), light: !settings().dark };

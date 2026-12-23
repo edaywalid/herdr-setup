@@ -6,7 +6,9 @@
     "version": "0.1.21"
   },
   "palette": [
+    { "title": "Show or hide things", "command": "logo-tabs.show-hide", "group": "View", "words": "checklist panels icons today reminders recap sky sub-agents customize" },
     { "title": "Toggle File system panel", "command": "logo-tabs.panel-files", "group": "View", "words": "show hide side" },
+    { "title": "Toggle Devices panel", "command": "logo-tabs.panel-devices", "group": "View", "words": "show hide simulator emulator ios android iphone ipad tablet" },
     { "title": "Toggle Accounts panel", "command": "logo-tabs.panel-ccswap", "group": "View", "words": "show hide usage ccswap claude codex" },
     { "title": "Toggle Nutrition panel", "command": "logo-tabs.panel-meals", "group": "View", "words": "show hide meals calories" }
   ]

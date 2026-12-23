@@ -78,6 +78,7 @@ flowchart LR
 │   ├── ask/                      # New agent launcher + isolated git worktree creation (⌘⇧N)
 │   ├── ccswap-watch/             # Minimal Accounts panel + Dock badge + ntfy alerts + living wallpaper
 │   ├── docker-watch/             # OrbStack/Docker containers grouped by compose project
+│   ├── devices/                  # Simulators, emulators and phones, with live screens (from herdr-devices)
 │   ├── github/                   # Live GitHub PRs panel with 1-click worktree checkout
 │   ├── notes/                    # Per-project scratchpad Markdown notes (data/notes/)
 │   ├── now-playing/              # Spotify mini-player with artwork cache, synced lyrics & media keys
