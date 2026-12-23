@@ -14,11 +14,39 @@ const SCRIM = { mod: "my-scrim", kind: "window", frame: "none", width: 8000, hei
 
 const SECTIONS = [
   { id: "look", title: "Look", icon: "palette" },
+  { id: "show", title: "Show & hide", icon: "checklist" },
   ...(window()?.platform === "macos" ? [{ id: "keyboard", title: "Keyboard", icon: "keyboard" }] : []),
   { id: "machines", title: "Machines", icon: "server" },
   { id: "alerts", title: "Alerts", icon: "bell" },
   { id: "updates", title: "Updates", icon: "refresh" },
   { id: "privacy", title: "Privacy", icon: "shield" },
+];
+
+// Show & hide: [id, title, about, icon]. Unchecked ids are kept in shared "setup.hidden", which each mod reads.
+// The panel ids are logo-tabs' PANELS.
+const THINGS = [
+  ["Side panels", "An unchecked panel loses its icon in the top bar and closes. Checking it brings both back.", [
+    ["files", "Files", "Files, search and changes", "mods/files/file.svg"],
+    ["notes", "Notes", "Notes per project", "mods/notes/notes.svg"],
+    ["docker", "Docker", "Containers", "mods/docker-watch/docker.svg"],
+    ["ports", "Running", "Programs and servers in your tabs", "mods/ports/activity.svg"],
+    ["devices", "Devices", "iOS simulators, Android emulators and phones", "mods/devices/icons/smartphone.svg"],
+    ["github", "GitHub", "Pull requests and checks", "mods/github/github.svg"],
+    ["clickup", "ClickUp", "Tasks", "mods/clickup-tasks/clickup.svg"],
+    ["today", "Today", "Prayer times, calendar and courses", "mods/today/today.svg"],
+    ["music", "Music", "Spotify and lyrics", "mods/now-playing/music.svg"],
+    ["discord", "Discord", "Discordo", "my-icons/discord.svg"],
+    ["ccswap", "Accounts", "Usage limits", "mods/ccswap-watch/accounts.svg"],
+  ]],
+  ["Sidebar", null, [
+    ["subagents", "Sub-agents", "Claude Code's own sub-agents, under the agent that started them"],
+    ["sky", "Sky", "The weather behind the top of the sidebar"],
+  ]],
+  ["Reminders", null, [
+    ["recap", "Morning recap", "Opens by itself once a day. The palette can always open it"],
+    ["prayer-reminders", "Prayer reminders", "Before and at each prayer, and pausing Spotify then"],
+    ["calendar-reminders", "Calendar reminders", "A few minutes before an event"],
+  ]],
 ];
 
 const LOOKS = { main: "Herdr", terminals: "Terminals", win98: "Herdr 98" };
@@ -996,6 +1024,30 @@ export default class Settings extends View {
 
   // Alerts ---------------------------------------------------------------
 
+  // Show & hide: a checklist, applied at once.
+  showHide(t) {
+    const hidden = shared("setup.hidden") ?? [];
+    const item = ([id, title, about, glyph]) => {
+      const on = !hidden.includes(id);
+      return h_flex().id(`st-show-${id}`).w_full().h(40).px(16).gap(12).items_center().cursor_pointer()
+        .role("check_box").accessibility_label(`${title}, ${on ? "shown" : "hidden"}`)
+        .hover((s) => s.bg(t.hover))
+        .on_click((_e, cx) => {
+          const rest = (shared("setup.hidden") ?? []).filter((x) => x !== id);
+          setShared("setup.hidden", on ? [...rest, id] : rest);
+          cx.notify();
+        })
+        .child(div().size(17).flex_none().flex().items_center().justify_center().rounded(5)
+          .border_1().border_color(on ? t.accent : t.dim).bg(on ? t.accent : "#00000000")
+          .when(on, (el) => el.child(svg(I("check")).size(12).text_color(t.accent_foreground))))
+        .when(Boolean(glyph), (el) => el.child(svg(glyph).size(15).flex_none().text_color(on ? t.foreground : t.dim)))
+        .child(div().flex_none().text_size(13.5).text_color(on ? t.foreground : t.muted).child(title))
+        .child(div().flex_1().min_w(0).truncate().text_size(12).text_color(t.muted).child(about));
+    };
+    return v_flex().w_full().gap(26)
+      .children(THINGS.map(([title, caption, items]) => this.group(t, title, items.map(item), caption)));
+  }
+
   alerts(t) {
     const sounds = this.person.sounds ?? {};
     const on = sounds.enabled !== false;
@@ -1280,6 +1332,8 @@ export default class Settings extends View {
                   .child(
                     this.section === "look"
                       ? this.look(t, cx)
+                      : this.section === "show"
+                        ? this.showHide(t)
                       : this.section === "keyboard"
                         ? this.keyboard(t)
                       : this.section === "machines"

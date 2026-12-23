@@ -6,6 +6,7 @@ import { Entrance, fadeIn, below, above } from "./motion.js";
 import { SkyPainter } from "./skyview.js";
 import { SkyLayer } from "./sky-layer.js";
 import { AgentList, groupedBySpace } from "./agents.js";
+import { subagentsHidden } from "./subagents.js";
 import { SidebarMenu, formatShortcut, icon } from "./menus.js";
 import { SpaceList, repaintNewMarks, sharedMark } from "./spaces.js";
 import { ServerList } from "./servers.js";
@@ -57,6 +58,7 @@ export default class SheetSide extends View {
     } else if (this.part === "agents") {
       this.agents = new AgentList(cx, persist);
       this.servers = new ServerList(cx);
+      this.agentScroll = ScrollHandle.new();
     }
   }
 
@@ -103,9 +105,13 @@ export default class SheetSide extends View {
   agentsTitle(t) {
     const list = agents();
     const needs = groupedBySpace() ? list.filter(a => a.status === "blocked").length : 0;
+    const working = list.filter(a => a.status === "working").length;
+    const subs = subagentsHidden() ? 0 : Object.values(shared("agents.subs") ?? {}).flat().filter(s => s.running).length;
     return h_flex().gap(6).items_center().child("Agents")
       .when(list.length > 0, el => el.child(div().text_color(t.dim).opacity(0.8).child(String(list.length))))
-      .when(needs > 0, el => el.child(div().text_color(t.blocked).child(`${needs} ${needs === 1 ? "needs" : "need"} you`)));
+      .when(needs > 0, el => el.child(div().text_color(t.blocked).child(`${needs} ${needs === 1 ? "needs" : "need"} you`)))
+      .when(working > 0, el => el.child(div().text_color(t.working).child(`${working} working`)))
+      .when(subs > 0, el => el.child(div().text_color(t.dim).child(`+${subs} sub`)));
   }
 
   heading(t, title) {
@@ -183,13 +189,20 @@ export default class SheetSide extends View {
     const sort = this.button(t, "sheet-agent-sort", grouped ? "layers" : "clock",
       `Sort agents: ${grouped ? "Grouped by space" : "Priority"}`,
       () => openOverlay({ mod: "logo-side", kind: "popup", frame: "none", width: 210, height: 84, at: below(this.anchor, 210, "end"), props: { menu: "sort" } }));
+    const rows = this.agents.rows(t, narrow, sharedMark);
+    // Another agent focused, or its sub-agents came or went: bring its last row into view.
+    const at = narrow ? -1 : this.agents.focusAt ?? -1;
+    if (at !== this.agentAt) {
+      this.agentAt = at;
+      if (at >= 0) this.agentScroll.scroll_to_item(at);
+    }
     return v_flex().size_full().min_h(0).text_size(13)
       .when(!narrow, el => el.child(this.heading(t, this.agentsTitle(t)).mx(8).mt(6).child(sort)))
       .when(!narrow && agents().length === 0, el => el.child(div().px(16).text_size(12).line_height("18px").text_color(t.dim)
         .tooltip("Older versions and agents inside tmux may not report it.")
         .child("Agents show up here once they report their status.")))
       .child(v_flex().id("sheet-agents").flex_1().min_h(0).px(narrow ? 0 : 8).when(narrow, el => el.pt(8).gap(2))
-        .overflow_y_scrollbar().mode("hover").children(this.agents.rows(t, narrow, sharedMark)))
+        .overflow_y_scrollbar().mode("hover").track_scroll(this.agentScroll).children(rows))
       // Servers moved to the Running panel (top bar), with everything else that runs in a tab.
       .when(narrow, el => el.child(h_flex().h(28).flex_none().items_center().justify_center()
         .child(div().id("sheet-agents-expand").text_color(t.dim).hover(s => s.text_color(t.foreground)).tooltip("Expand sidebar")

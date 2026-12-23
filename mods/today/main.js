@@ -1,6 +1,6 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { exec, theme, window, checking, appHome, home, readTextFile, writeTextFile, run, spaces, notify, layout } from "herdr";
+import { exec, theme, window, checking, appHome, home, readTextFile, writeTextFile, run, spaces, notify, layout, shared } from "herdr";
 import { panelGrip, panelTitle, isCollapsed, collapsedPanel, panelFade } from "./grip.js";
 import { fit } from "./fit.js";
 
@@ -177,11 +177,13 @@ export default class Today extends View {
     return { list, next, current, row: list, hijri: today.hijri };
   }
 
+  // Settings > Show & hide turns prayer and calendar reminders off (shared "setup.hidden").
   alerts(cx) {
     const now = new Date();
+    const muted = shared("setup.hidden") ?? [];
     const pr = this.prayers(now);
     const p = this.cfg?.prayer;
-    if (pr && p?.alert !== false) {
+    if (pr && p?.alert !== false && !muted.includes("prayer-reminders")) {
       for (const x of pr.list) {
         if (x.name === "Sunrise") continue;
         const key = `p-${x.at}`;
@@ -202,7 +204,7 @@ export default class Today extends View {
       }
     }
     const ahead = (this.cfg?.calendar?.heads_up_minutes ?? 5) * 60000;
-    for (const e of this.events) {
+    for (const e of muted.includes("calendar-reminders") ? [] : this.events) {
       if (e.allDay) continue;
       const until = e.start - now.getTime();
       const key = `e-${e.title}-${e.start}`;

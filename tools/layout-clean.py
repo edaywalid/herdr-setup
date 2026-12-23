@@ -16,7 +16,7 @@ Anything that isn't valid JSON passes through untouched. Reads stdin, writes std
 import json
 import sys
 
-PANEL_ORDER = ["files", "changes", "prs", "notes", "docker", "ports", "github", "clickup", "today", "music", "ccswap"]
+PANEL_ORDER = ["files", "changes", "prs", "notes", "docker", "ports", "devices", "github", "clickup", "today", "music", "ccswap"]
 KEY_ORDER = ["id", "type", "content", "size", "min", "max", "hidden", "background", "radius", "padding"]
 # Default sizes per layout file stem (from %f), by node id.
 SIZES = {
@@ -33,6 +33,11 @@ def walk(node, sizes):
     if not isinstance(kids, list):
         return
     if node.get("id") == "panel":
+        # An open device screen (mods/devices) turns its block into a column: a bar over a terminal. Commit the block.
+        for i, k in enumerate(kids):
+            if isinstance(k, dict) and k.get("id") == "p-devices" and k.get("type") == "column":
+                rest = {key: v for key, v in k.items() if key not in ("type", "children")}
+                kids[i] = {**rest, "type": "block", "content": {"mod": "devices"}}
         kept = [k for k in kids if not (isinstance(k, dict) and "terminal" in (k.get("content") or {}))]
         for i, k in enumerate(kept):
             if isinstance(k, dict) and str(k.get("id", "")).startswith("p-"):

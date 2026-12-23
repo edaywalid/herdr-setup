@@ -19,5 +19,5 @@ Accounts panel: every ccswap account (Claude Code, Codex, Antigravity) as a card
 - **Docks:** `none`
 - **Runs:** `agy`, `ioreg`, `osascript`, `test`
 - **Network:** `http:`, `https://api.openai.com/auth`, `https://ntfy.sh`
-- **Reads shared:** `panel.drag`, `panels.collapsed`, `panels.heights`, `panels.wants`
+- **Reads shared:** `panel.drag`, `panels.collapsed`, `panels.heights`, `panels.wants`, `setup.hidden`
 - **Writes shared:** `panel.drag`, `panel.swap`, `panels.collapsed`, `panels.heights`, `panels.wants`

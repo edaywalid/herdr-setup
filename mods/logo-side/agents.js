@@ -3,6 +3,7 @@ import { h_flex } from "gpui-base";
 import { agents, terminals, panes, focused, spaces, hc, run, shared, setAgentOrder, window, layoutOptions, openOverlay } from "herdr";
 import { railBadge } from "./spaces.js";
 import { workingMark, markedStatus } from "./working.js";
+import { SubAgents, asHelpers } from "./subagents.js";
 
 const rank = { blocked: 4, done: 3, working: 2, idle: 1 };
 const urgency = status => rank[status] ?? 0;
@@ -98,6 +99,7 @@ export class AgentList {
     catch { this.changed = {}; }
     if (!this.changed || typeof this.changed !== "object" || Array.isArray(this.changed)) this.changed = {};
 
+    if (persist) this.subs = new SubAgents(cx);
     if (persist) cx.timer.every(30000, cx => { if (window()?.visible && agents().length) cx.notify(); });
   }
 
@@ -246,15 +248,20 @@ export class AgentList {
   }
 
   subRow(t, parent, { terminal: k, status, lines }, shown, listed, byPriority) {
-    const pic = appIcon(k.program, 14, t);
+    const pic = appIcon(k.program, k.sub ? 12 : 14, t);
+    const s = k.sub;
     return h_flex().id(`helper-${parent}-${k.address}`).h(26).pl(28).pr(8).rounded(7).flex_none().items_center()
       .when(k.address === shown, el => el.bg(t.selected)).hover(s => s.bg(t.hover)).cursor_pointer()
-      .on_click(() => run(listed.has(k.address) ? "pane.focus" : "terminal.peek", { terminal: k.address }))
+      // Claude's own sub-agents have no terminal: go to the agent running them.
+      .when(Boolean(s), el => el.tooltip([s.name, s.type, s.model && s.model !== "inherit" ? s.model : null, s.doing ? `using ${s.doing}` : null,
+        s.running ? null : "finished"].filter(Boolean).join(" · ")))
+      .on_click(() => run(!s && !listed.has(k.address) ? "terminal.peek" : "pane.focus", { terminal: s ? k.parent : k.address }))
       .children(lines.map(line => div().self_start().mt(-4).w(9).h(17).mr(4).flex_none()
         .when(Boolean(line), el => el.border_l(1.5).border_color(t.input))
         .when(line === "└" || line === "├", el => el.border_b(1.5).rounded_bl(6))))
       .when(Boolean(pic), el => el.child(div().mr(8).child(pic)))
       .child(div().flex_1().min_w(0).truncate().text_color(k.address === shown ? t.foreground : t.muted).child(k.name || k.template || k.program?.name || k.address))
+      .when(Boolean(s), el => el.child(div().flex_none().ml(6).mr(7).text_size(11.5).text_color(t.dim).child(age((s.ended ?? Date.now()) - s.started))))
       .child(mark(t, status, byPriority));
   }
 
@@ -279,6 +286,11 @@ export class AgentList {
       if (!k.parent || k.state !== "live") continue;
       if (!families.has(k.parent)) families.set(k.parent, []);
       families.get(k.parent).push(k);
+    }
+    // Claude Code's own sub-agents join the ones started with hc run.
+    for (const a of [...list, ...all.filter(k => k.parent && k.state === "live" && !listed.has(k.address))]) {
+      const subs = asHelpers(a.address, a.program);
+      if (subs.length) families.set(a.address, [...(families.get(a.address) ?? []), ...subs]);
     }
     const tree = (parent, lead = []) => {
       const members = families.get(parent) ?? [];
@@ -323,7 +335,9 @@ export class AgentList {
       if (groups.at(-1)?.id === id) groups.at(-1).members.push(item);
       else groups.push({ id, label: byPriority ? sections[section] : spaceLabel(agent), members: [item], state: byPriority ? section : null });
     }
-    return groups.flatMap(({ id, label, members, state }) => {
+    // The focused agent's last row (its last helper, or itself), for main.js to scroll to.
+    let focusLast = null;
+    const drawn = groups.flatMap(({ id, label, members, state }) => {
       const idle = state === "idle";
       const open = idle ? this.idleOpen : !this.folded.has(id);
       const top = members.reduce((top, { agent }) => urgency(agent.status) > urgency(top) ? agent.status : top, null);
@@ -348,9 +362,13 @@ export class AgentList {
         const forced = kids.some(k => k.status === "blocked");
         // Until the person chooses, the layout's option decides; a helper that needs you always shows.
         const folded = (choices[a.address] ?? layoutOptions().helpers === "folded") && !forced;
-        return [this.row(t, a, titles.get(a.address), kids, now, byPriority, folded, forced),
+        const own = [this.row(t, a, titles.get(a.address), kids, now, byPriority, folded, forced),
           ...(folded ? [] : kids.map(k => this.subRow(t, a.address, k, shown, listed, byPriority)))];
+        if (a.focused) focusLast = own.at(-1);
+        return own;
       }) : [])];
     });
+    this.focusAt = focusLast ? drawn.indexOf(focusLast) : -1;
+    return drawn;
   }
 }

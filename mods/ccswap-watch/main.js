@@ -5,7 +5,7 @@ import { PhoneAlerts } from "./phone-alerts.js";
 import { DesktopAlerts } from "./desktop-alerts.js";
 import { Wallpaper } from "./wallpaper.js";
 import { v_flex, h_flex } from "gpui-base";
-import { notify, exec, home, appHome, theme, window, settings, checking, run, readTextFile, writeTextFile, watchFolder, agents, setBadge } from "herdr";
+import { notify, exec, home, appHome, theme, window, settings, checking, run, readTextFile, writeTextFile, watchFolder, agents, setBadge, shared } from "herdr";
 
 // Accounts panel: every ccswap account (Claude Code, Codex, Antigravity) as a card with its
 // usage windows, pace, plan state and actions. Switch / disable / enable run here; add and
@@ -396,6 +396,7 @@ export default class CcswapWatch extends View {
   async recapOnce() {
     const now = new Date();
     if (this.recapBusy || now.getHours() < 5 || !window()?.active) return;
+    if ((shared("setup.hidden") ?? []).includes("recap")) return;
     const day = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
     const file = `${appHome()}/tools/recap-last.txt`;
     this.recapBusy = true;
